@@ -1,0 +1,55 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17272c;
+  background: #f3f0e7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --color-ink: #17272c;
+  --color-teal: #176b68;
+  --color-clay: #b85b40;
+  --color-brass: #bd984f;
+  --color-paper: #f3f0e7;
+  --color-surface: #fffdf7;
+  --color-muted: #687579;
+  --color-border: #d8d3c7;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, a { font: inherit; }
+:focus-visible { outline: 3px solid var(--color-brass); outline-offset: 3px; }
+
+.welcome {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(24px, 8vw, 112px);
+  background: radial-gradient(ellipse at 88% 15%, #dce9e2 0, transparent 34%), var(--color-paper);
+}
+.welcome__mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-bottom: 44px;
+  transform: rotate(45deg);
+  background: var(--color-teal);
+  color: white;
+  font: 28px Georgia, serif;
+}
+.welcome__mark span { transform: rotate(-45deg); }
+.eyebrow { color: var(--color-clay); font: 700 11px ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+h1 { max-width: 760px; margin: 10px 0 16px; font: 500 clamp(42px, 8vw, 82px)/.98 Georgia, "Times New Roman", serif; letter-spacing: -.055em; }
+.welcome__copy { max-width: 500px; margin: 0; color: var(--color-muted); font-size: clamp(16px, 2vw, 19px); }
+.status { display: inline-flex; align-items: center; gap: 9px; margin-top: 36px; padding: 9px 12px; border: 1px solid var(--color-border); background: var(--color-surface); font: 12px ui-monospace, monospace; }
+.status__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-teal); }

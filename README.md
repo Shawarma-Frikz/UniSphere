@@ -1,0 +1,531 @@
+# UniSphere
+
+> A role-aware university operations platform built as a modular monolith.
+
+UniSphere brings students, professors and university administrators into one secure digital environment for academic management, course enrollment, scheduling, campus resources, complaints and communication.
+
+**Project status:** In active development  
+**Backend:** Java 21 · Spring Boot 3.5.x · Maven  
+**Frontend:** React · TypeScript · Vite  
+**Data & infrastructure:** PostgreSQL · Redis · Docker Compose  
+**API style:** REST / JSON · `/api/v1`  
+**Primary language:** English
+
+---
+
+## 1. Read this first (including coding agents)
+
+Before making changes, read these project documents in order:
+
+1. `README.md` — product context, conventions, commands and engineering rules.
+2. `roadmap.html` — full scope, architecture, data domains, acceptance criteria and phased implementation plan.
+3. `graphic-charter.html` — visual identity and UI implementation rules.
+
+**The roadmap is the implementation source of truth. The graphic charter is the visual source of truth.** Do not invent a different architecture or design language without documenting and agreeing on the change.
+
+Work in small, complete vertical slices. Inspect the repository before editing. Do not claim a feature is complete unless it runs and has been verified.
+
+## 2. Product overview
+
+UniSphere supports four primary roles:
+
+| Role | Main responsibilities |
+|---|---|
+| `STUDENT` | Profile, course discovery, enrollment, timetable, grades, attendance, reservations, complaints and notifications |
+| `PROFESSOR` | Assigned courses, student rosters, attendance, grade entry and course announcements |
+| `ADMIN` | Academic catalogue, enrollment windows, schedules, rooms, reservations and complaint processing |
+| `SUPER_ADMIN` | User administration, role/permission management, system configuration and audit visibility |
+
+Role checks are not sufficient by themselves. Ownership and assignment rules must also be enforced. For example, a professor may access only courses assigned to them, and a student may access only their own private academic records.
+
+### Product boundaries
+
+The initial release is a single-university deployment. Prioritize reliable academic and administrative workflows. Do not add microservices, service mesh, payment processing, mobile applications, biometric attendance or speculative AI features until the core roadmap is complete.
+
+## 3. Technology choices
+
+### Backend
+
+- Java 21
+- Spring Boot 3.5.x (use a compatible current patch release)
+- Maven
+- Spring Web / Spring MVC
+- Spring Security
+- Spring Data JPA and Hibernate
+- Jakarta Bean Validation
+- PostgreSQL 17
+- Flyway migrations
+- Redis 7 and Spring Cache
+- Spring Mail (SMTP adapter)
+- JWT access tokens and opaque rotating refresh tokens
+- OpenAPI / Swagger
+- Spring Boot Actuator
+- JUnit 5, Mockito and Spring Boot Test
+- Testcontainers where practical
+
+### Frontend
+
+- React + TypeScript + Vite
+- Tailwind CSS
+- React Router
+- TanStack Query
+- Axios
+- React Hook Form + Zod
+- Recharts
+- Lucide React
+- shadcn/ui components where useful
+
+### Local infrastructure
+
+- Docker Compose
+- PostgreSQL
+- Redis
+- Optional local SMTP testing server (for example, Mailpit)
+
+The frontend must not use Java. Java is used only for the backend.
+
+## 4. Architecture principles
+
+UniSphere is a **modular monolith**, not a microservice system.
+
+The backend is one deployable Spring Boot application with clear business modules:
+
+- `identity`
+- `organization`
+- `academic`
+- `enrollment`
+- `scheduling`
+- `resources`
+- `complaints`
+- `communication`
+- `audit`
+- `security`
+- `common`
+
+Use domain-oriented package boundaries. A complex module may follow:
+
+```text
+module/
+├── api/             # REST controllers and request/response DTOs
+├── application/     # application services and use cases
+├── domain/          # entities, enums and business rules
+└── infrastructure/  # persistence and external adapters
+```
+
+Keep dependencies flowing inward:
+
+- Controllers call application services.
+- Services coordinate domain operations and repositories.
+- Controllers never call repositories directly.
+- DTOs are API contracts; do not serialize JPA entities directly.
+- Modules must not reach into another module's internal repositories.
+- Avoid circular dependencies and giant “god” services.
+- Put shared code in `common` only when it is genuinely shared.
+
+### Repository layout
+
+```text
+UniSphere/
+├── backend/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/unisphere/
+│       │   └── resources/
+│       │       ├── application.yml
+│       │       └── db/migration/
+│       └── test/java/com/unisphere/
+├── frontend/
+│   ├── package.json
+│   └── src/
+│       ├── app/
+│       ├── components/
+│       ├── features/
+│       ├── layouts/
+│       ├── lib/
+│       ├── routes/
+│       ├── styles/
+│       └── types/
+├── infrastructure/
+│   ├── docker-compose.yml
+│   └── .env.example
+├── docs/
+│   ├── architecture/
+│   ├── database/
+│   ├── api/
+│   └── decisions/
+├── roadmap.html
+├── graphic-charter.html
+└── README.md
+```
+
+Preserve this layout unless there is a clear engineering reason to adjust it. If it changes, update the documentation.
+
+## 5. Core domain capabilities
+
+Implement the following in roadmap order:
+
+1. Identity: registration, email verification, login, logout, JWT, refresh rotation, password recovery, account status.
+2. User administration: profiles, roles, permissions and account lifecycle.
+3. Organization: faculties and departments.
+4. Academics: academic years, semesters, courses, course offerings and professor assignments.
+5. Enrollment: registration windows, prerequisites, capacity, credit limits and duplicate prevention.
+6. Scheduling: classrooms, class sessions, timetable and conflict detection.
+7. Attendance: professor recording and student self-view.
+8. Resources: rooms, laboratories, equipment and reservations with approval workflow.
+9. Complaints: ticket creation, assignment, comments, status history and resolution.
+10. Communication: announcements, in-app notifications and SMTP email.
+11. Audit and analytics: traceable sensitive actions, operational statistics and reports.
+12. Infrastructure: caching, rate limiting, health, metrics and structured logging.
+
+See `roadmap.html` for the full requirements and acceptance criteria.
+
+## 6. Security requirements
+
+Security is a backend responsibility. Frontend route guards are for user experience only and must never be treated as authorization.
+
+### Authentication
+
+- Hash passwords using BCrypt or Argon2. Never store plaintext passwords.
+- Use short-lived signed JWT access tokens.
+- Use high-entropy opaque refresh tokens; store only their hashes.
+- Rotate refresh tokens on use and detect reuse.
+- Revoke refresh sessions on logout.
+- Keep secrets out of source control.
+- Prefer HttpOnly, Secure, SameSite cookies for refresh tokens; apply CSRF protection to cookie-authenticated state-changing endpoints.
+- Avoid storing long-lived refresh tokens in browser localStorage.
+
+### OTP and email
+
+- Generate OTPs using a cryptographically secure random generator.
+- Store a hash of the OTP, never its plaintext.
+- Enforce expiry, single-use, attempt limits and resend cooldown.
+- Invalidate previous active OTPs when a new one is issued.
+- Rate-limit OTP send and verify endpoints.
+- Never log OTP values.
+- Use SMTP through configuration/environment variables. Do not commit provider credentials.
+
+### Authorization
+
+- Use role-based access control and granular permissions where appropriate.
+- Use method-level authorization for sensitive operations.
+- Enforce ownership and assignment checks in the backend service layer.
+- Return 401 for missing/invalid authentication and 403 for authenticated users lacking permission.
+- Never trust user IDs, roles or ownership values sent by the browser.
+
+### Other protections
+
+- Validate all incoming data.
+- Use restrictive CORS origins.
+- Limit request and upload sizes.
+- Do not leak stack traces, SQL or internal details to clients.
+- Rate-limit login, OTP, password reset and expensive endpoints.
+- Do not log passwords, tokens, authorization headers, OTPs or sensitive personal information.
+
+## 7. API conventions
+
+- Prefix application endpoints with `/api/v1`.
+- Use resource-oriented nouns and correct HTTP methods.
+- Use DTOs for input and output.
+- Paginate collection endpoints. Default page size should be 20 and maximum size should be bounded (for example, 100).
+- Validate sort fields against an allowlist.
+- Document endpoints and security schemes with OpenAPI.
+- Use consistent response conventions across the API.
+
+Recommended endpoints include:
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Register |
+| POST | `/api/v1/auth/verify-email` | Verify email OTP |
+| POST | `/api/v1/auth/login` | Login |
+| POST | `/api/v1/auth/refresh` | Refresh session |
+| POST | `/api/v1/auth/logout` | Revoke session |
+| GET | `/api/v1/users/me` | Current profile |
+| GET | `/api/v1/courses` | Search course catalogue |
+| POST | `/api/v1/enrollments` | Enroll current student |
+| GET | `/api/v1/timetable/me` | Current timetable |
+| POST | `/api/v1/reservations` | Request reservation |
+| POST | `/api/v1/complaints` | Submit complaint |
+| GET | `/api/v1/notifications` | Current notifications |
+
+Do not implement routes that are not connected to working business logic.
+
+## 8. Error contract
+
+Use RFC 9457 Problem Details (Spring `ProblemDetail`) as the base error format, with stable application-specific error codes and safe extension fields.
+
+Example:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Resource not found",
+  "status": 404,
+  "detail": "The requested course was not found.",
+  "code": "COURSE_NOT_FOUND",
+  "instance": "/api/v1/courses/42",
+  "timestamp": "2026-11-30T10:15:30Z",
+  "requestId": "correlation-id",
+  "fieldErrors": []
+}
+```
+
+Handle relevant cases deliberately:
+
+- `400` malformed input and validation errors
+- `401` unauthenticated/invalid token
+- `403` insufficient permissions
+- `404` missing route or resource
+- `405` unsupported method
+- `409` duplicate/conflicting state
+- `413` request too large
+- `415` unsupported media type
+- `422` domain/business rule violation
+- `429` rate limit exceeded
+- `500` unexpected server failure
+- `503` required service unavailable
+
+Use `@RestControllerAdvice` for application exceptions and validation. Security filter-chain errors require an `AuthenticationEntryPoint` and `AccessDeniedHandler`; they do not reach controller advice. Proxy-level statuses such as 502/504 belong to infrastructure when a proxy exists, not arbitrary controller handlers.
+
+Every error must be safe, consistent and testable. Include a request ID. Do not return stack traces.
+
+## 9. Database and migrations
+
+- PostgreSQL is the source of truth; Redis is not persistent business storage.
+- Use Flyway versioned migrations.
+- Set Hibernate schema mode to `validate` in normal development.
+- Do not use `ddl-auto=update`.
+- Add foreign keys, unique constraints and indexes deliberately.
+- Model many-to-many relationships explicitly when the relationship has attributes or lifecycle.
+- Use transactions for enrollment, reservation and other multi-step operations.
+- Consider concurrency: database constraints/locking must protect capacity and overlapping reservations.
+- Use UTC timestamps.
+- Define deletion/archival behavior for academic records.
+
+## 10. Redis caching and rate limiting
+
+Cache only data where caching is justified:
+
+- Public course catalogue
+- Faculty/department reference data
+- Public announcements
+- Selected aggregate dashboard statistics
+
+For each cache define:
+
+- Cache name and key
+- TTL
+- Owner module
+- Invalidation trigger
+- Behavior when Redis is unavailable
+
+Invalidate cache after successful writes, ideally after transaction commit. Never place OTPs, JWTs, private grades or sensitive user-specific data in shared caches.
+
+Protect login, OTP, password reset and expensive search endpoints with a Redis-backed rate limiter. Return `429` and `Retry-After`.
+
+Do not claim performance gains without measuring them.
+
+## 11. Frontend rules
+
+- Follow `graphic-charter.html` as the visual source of truth.
+- Use TypeScript; avoid `any` unless justified and isolated.
+- Use a shared Axios client and typed API services.
+- Use TanStack Query for server state.
+- Use React Hook Form and Zod for form handling.
+- Implement loading, empty, success and error states.
+- Implement role-aware navigation and route guards, but rely on backend authorization.
+- Use accessible labels, semantic HTML, keyboard support and visible focus states.
+- Build responsive layouts for desktop, tablet and mobile.
+- Do not hardcode fake dashboard statistics when real API data exists.
+- Any placeholder/demo data must be clearly isolated and identified.
+
+## 12. Local development setup
+
+### Prerequisites
+
+- Java 21
+- Maven (or use the Maven wrapper generated with the backend)
+- Node.js LTS and npm
+- Docker Desktop / Docker Engine with Compose
+- Git
+
+### Start infrastructure
+
+From the repository root:
+
+Copy `infrastructure/.env.example` to `infrastructure/.env`, adjust local values if needed, then run:
+
+```bash
+docker compose --env-file infrastructure/.env -f infrastructure/docker-compose.yml up -d
+```
+
+Check containers:
+
+```bash
+docker compose -f infrastructure/docker-compose.yml ps
+```
+
+### Backend
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+On Windows PowerShell:
+
+The backend foundation includes an initial Flyway baseline and exposes dependency-aware health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is only a temporary scaffold response; product endpoints are added in their roadmap phases.
+
+The API should be available at:
+
+```text
+http://localhost:8080
+```
+
+Swagger UI should be exposed at the configured springdoc path, normally:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite normally serves the frontend at:
+
+```text
+http://localhost:5173
+```
+
+Configure the frontend API base URL through an environment variable (for example, `VITE_API_BASE_URL`) and keep it consistent with the backend CORS configuration.
+
+### Environment variables
+
+Compose reads `infrastructure/.env` for its container settings. When running the backend directly on your machine, Spring reads process environment variables (not the `.env` file); its defaults match the example values. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, and `APP_PORT` in your shell if you change those settings. Typical configuration names are:
+
+```dotenv
+DB_URL=jdbc:postgresql://localhost:5432/unisphere_db
+DB_USERNAME=unisphere_user
+DB_PASSWORD=change-me-locally
+REDIS_HOST=localhost
+REDIS_PORT=6379
+JWT_SECRET=replace-with-a-long-random-secret
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_USERNAME=
+SMTP_PASSWORD=
+APP_CORS_ALLOWED_ORIGINS=http://localhost:5173
+```
+
+The checked-in Compose file provides PostgreSQL 17 and Redis 7 with persistent named volumes and container health checks. The frontend root route is a styled placeholder; no product workflow is implemented in Phase 00.
+
+### Phase 00 implementation note
+
+The backend is pinned to Spring Boot 3.5.16 to follow the project’s explicit 3.5.x architecture choice. This was the final open-source 3.5.x release; that line no longer receives open-source maintenance updates. Before Phase 01, resolve whether the project will move to a supported Spring Boot 4.x line or obtain commercial support for 3.5.x. The current baseline intentionally includes no domain tables; each domain phase owns its versioned migrations.
+
+These are variable names and local examples, not production secrets. Never commit real `.env` files, passwords, API keys or signing secrets.
+
+## 13. Testing and quality gates
+
+Before marking a backend task complete:
+
+```bash
+cd backend
+./mvnw test
+./mvnw verify
+```
+
+Before marking a frontend task complete:
+
+```bash
+cd frontend
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Only run scripts that are actually defined in `package.json`; add them if missing. Report the exact commands and results. Add tests for business rules, security, validation, error responses and critical workflows.
+
+A task is not done merely because it compiles. It must satisfy its acceptance criteria and have relevant tests.
+
+## 14. Coding-agent operating protocol
+
+The coding agent must follow this workflow for every task:
+
+1. Read this README, `roadmap.html` and `graphic-charter.html`.
+2. Inspect the current repository and git status before editing.
+3. Identify the current roadmap phase and its unfinished acceptance criteria.
+4. State a concise implementation plan and files expected to change.
+5. Implement the smallest complete vertical slice.
+6. Add or update tests alongside the implementation.
+7. Run relevant tests, type checks and builds.
+8. Fix failures rather than hiding, skipping or weakening tests.
+9. Update docs and roadmap status when verified.
+10. Report what changed, what was tested, known gaps and the next task.
+
+### Non-negotiable agent rules
+
+- Do not overwrite working code without inspecting it.
+- Do not invent features, test results or integration success.
+- Do not add unnecessary dependencies.
+- Do not introduce microservices.
+- Do not expose JPA entities directly from controllers.
+- Do not bypass service-layer business rules.
+- Do not put secrets in source code.
+- Do not use frontend checks as a replacement for backend security.
+- Do not mark a phase complete while its exit criteria fail.
+- Do not replace real functionality with hardcoded demo responses without clearly labelling the limitation.
+- If a requirement is ambiguous but not blocking, choose the simplest safe option and record the decision.
+- If a requirement is genuinely blocking or affects security/data integrity, ask before making an irreversible assumption.
+
+### Required end-of-task report
+
+```text
+## Summary
+What was implemented.
+
+## Files changed
+List of created/modified files.
+
+## Verification
+Exact commands run and their results.
+
+## Security and data considerations
+Relevant authorization, validation, transaction and privacy notes.
+
+## Remaining gaps
+Anything incomplete or mocked.
+
+## Next roadmap item
+The next acceptance criterion to implement.
+```
+
+## 15. Definition of done
+
+A feature is complete only when:
+
+- Its acceptance criteria are satisfied.
+- Its backend behavior is implemented and validated.
+- Authorization and ownership rules are enforced server-side.
+- Success, invalid input, missing resource and forbidden cases are handled.
+- Relevant automated tests pass.
+- Database changes are represented by migrations.
+- Frontend loading, empty, error and success states are implemented where applicable.
+- Documentation is updated.
+- No secrets or sensitive data leak into logs or responses.
+
+## 16. Project delivery principle
+
+**Build fewer things completely rather than many things superficially.**
+
+The aim is a coherent, secure and demonstrable university management system with engineering decisions that can be explained and defended. The roadmap defines the order; the tests prove behavior; the documentation explains the design.
+
+---
+
+*UniSphere · Product & Engineering Specification · Version 1.0*

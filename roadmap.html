@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The implementation blueprint and delivery roadmap for UniSphere.">
+<title>UniSphere — Product & Engineering Roadmap</title>
+<style>
+:root{--ink:#17252b;--muted:#65747a;--paper:#f4f1e9;--panel:#fffdf8;--line:#d9d5ca;--teal:#176b68;--teal2:#dcebe6;--rust:#bd593d;--gold:#c79a43;--shadow:0 12px 36px #1b2b3010;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--teal)}.shell{max-width:1180px;margin:auto;padding:0 28px}.mast{padding:20px 0;border-bottom:1px solid var(--line);font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between}.hero{padding:76px 0 56px;display:grid;grid-template-columns:1.3fr .7fr;gap:42px;align-items:end}.eyebrow{color:var(--rust);font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase}.hero h1{font:500 clamp(42px,7vw,82px)/.98 Georgia,serif;letter-spacing:-.055em;margin:18px 0}.hero p{font-size:18px;color:var(--muted);max-width:660px}.hero-note{border-left:3px solid var(--rust);padding:14px 18px;background:#fff9ef}.hero-note strong{display:block;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}.hero-note span{color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 38px}.stat{background:var(--panel);border:1px solid var(--line);padding:16px 18px}.stat b{display:block;font:500 27px Georgia,serif}.stat small{color:var(--muted);font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:38px;padding-bottom:90px}.side{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;padding:18px 0}.side h2{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}.side a{display:block;text-decoration:none;padding:7px 10px;border-left:2px solid transparent;color:#4e5c61;font-size:13px}.side a:hover{color:var(--teal);border-color:var(--teal);background:#e9eee8}.content section{scroll-margin-top:24px;margin-bottom:34px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:30px 34px}.content h2{font:500 32px/1.1 Georgia,serif;letter-spacing:-.025em;margin:0 0 8px}.content h3{font:650 17px/1.3 system-ui;margin:25px 0 8px}.lead{color:var(--muted);margin:0 0 20px}.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;background:var(--teal2);color:var(--teal);margin:0 6px 8px 0}.tag.rust{background:#f5e4dc;color:#97432f}.tag.gold{background:#f5edda;color:#86621e}ul,ol{padding-left:22px}li{margin:5px 0}.checklist{list-style:none;padding:0}.checklist li{padding:7px 0;border-bottom:1px dashed #e6e1d7}.checklist input{accent-color:var(--teal);margin-right:9px}.checklist label{cursor:pointer}.checklist input:checked+span{text-decoration:line-through;color:#87918e}.code{font:12px/1.65 var(--mono);white-space:pre-wrap;background:#1c2b30;color:#e6eee8;padding:18px;overflow:auto;border-radius:3px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px;border-bottom:2px solid var(--line)}td{padding:11px 10px;border-bottom:1px solid #e9e5dc;vertical-align:top}.phase{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #e9e5dc}.phase-no{font:500 24px Georgia,serif;color:var(--rust)}.callout{padding:15px 18px;background:#edf3ed;border-left:3px solid var(--teal);margin:18px 0}.warning{background:#fbefe8;border-color:var(--rust)}.footer{border-top:1px solid var(--line);padding:25px 0 45px;color:var(--muted);font:11px var(--mono);display:flex;justify-content:space-between}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:48px}.layout{grid-template-columns:1fr}.side{position:static;max-height:none;border-bottom:1px solid var(--line);padding:8px 0 16px}.side nav{display:grid;grid-template-columns:repeat(2,1fr)}.content section{padding:23px 20px}.stats{grid-template-columns:1fr}.mast{font-size:10px}}
+@media print{body{background:white}.side{display:none}.layout{display:block}.content section{box-shadow:none;break-inside:avoid}.hero{padding:30px 0}.checklist input{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="mast"><span>UniSphere / Engineering dossier</span><span>Product blueprint · v1.0 · 30 Nov 2026</span></header>
+<section class="hero">
+ <div><div class="eyebrow">A university, connected</div><h1>Build the system<br>behind campus life.</h1><p>UniSphere is a modular university operations platform connecting students, professors and administrative teams through one secure, coherent digital service.</p></div>
+ <aside class="hero-note"><strong>How to use this document</strong><span>This is the source of truth for implementation. Work phase by phase, keep the acceptance criteria, update the checkboxes, and never mark a feature complete until it is implemented and verified.</span></aside>
+</section>
+<div class="stats"><div class="stat"><b>4</b><small>Primary roles</small></div><div class="stat"><b>10</b><small>Product domains</small></div><div class="stat"><b>1</b><small>Modular monolith</small></div></div>
+<div class="layout">
+<aside class="side"><h2>Contents</h2><nav>
+<a href="#north-star">01 · Product definition</a><a href="#scope">02 · Scope & priorities</a><a href="#architecture">03 · Architecture</a><a href="#structure">04 · Repository structure</a><a href="#domains">05 · Domain modules</a><a href="#data">06 · Data model</a><a href="#security">07 · Security</a><a href="#api">08 · API conventions</a><a href="#errors">09 · Error handling</a><a href="#performance">10 · Performance</a><a href="#frontend">11 · Frontend</a><a href="#quality">12 · Testing & quality</a><a href="#delivery">13 · Delivery phases</a><a href="#acceptance">14 · Definition of done</a><a href="#agent">15 · Agent operating rules</a><a href="#demo">16 · Demo plan</a>
+</nav></aside>
+<main class="content">
+<section id="north-star"><span class="tag">01 / Product</span><h2>Product definition</h2><p class="lead">UniSphere is a role-aware university management platform. It is not just a student dashboard: it coordinates academic information and operational workflows.</p>
+<h3>Product goals</h3><ul><li>Provide a single, consistent interface for core university workflows.</li><li>Protect personal and academic data with server-enforced authorization.</li><li>Make workflows traceable through notifications, statuses and audit events.</li><li>Demonstrate sound engineering: modularity, validation, testing, performance and maintainability.</li></ul>
+<h3>Primary personas</h3><ul><li><b>STUDENT:</b> manage profile, discover courses, enroll, view timetable and grades, submit requests, reserve resources and receive notices.</li><li><b>PROFESSOR:</b> manage assigned courses, publish course materials/notices, record attendance and submit grades within assigned teaching scope.</li><li><b>ADMIN:</b> manage academic catalogues, enrollment windows, schedules, facilities, reservations and complaint queues within assigned administrative scope.</li><li><b>SUPER_ADMIN:</b> manage users, role assignments, system configuration, permissions and audit visibility.</li></ul>
+<div class="callout"><b>Authorization principle:</b> a role grants broad capabilities, but ownership and assignment rules still apply. A professor may manage only courses assigned to them; a student may see only their own private academic records.</div>
+<h3>Product boundaries</h3><p>Version 1 is a single university deployment. Do not add payment processing, biometric attendance, AI advising, mobile apps, microservices or external SIS integrations unless the core acceptance criteria are complete and there is explicit time.</p></section>
+
+<section id="scope"><span class="tag">02 / Scope</span><h2>Scope & priorities</h2><p class="lead">Ambitious architecture, controlled delivery. Build vertical slices that work end to end rather than many disconnected screens.</p>
+<div class="table-wrap"><table><thead><tr><th>Priority</th><th>Capability</th><th>Release expectation</th></tr></thead><tbody>
+<tr><td><span class="tag rust">P0</span></td><td>Identity, authentication, authorization, user administration, academic catalogue, enrollment, global errors, API documentation</td><td>Must work end to end</td></tr>
+<tr><td><span class="tag">P1</span></td><td>Timetable, attendance, complaints, reservations, notifications, Redis cache, email OTP</td><td>Implement core workflows</td></tr>
+<tr><td><span class="tag gold">P2</span></td><td>Analytics, audit search, advanced filters, exports, richer dashboards</td><td>Implement if time permits</td></tr>
+</tbody></table></div>
+<h3>Explicit non-goals for the first delivery</h3><ul><li>No distributed microservice architecture or service mesh.</li><li>No production-grade high availability or multi-region deployment.</li><li>No claim of compliance certification or penetration-test completion.</li><li>No fake integrations: SMTP, Redis and JWT must be configured and exercised, or clearly documented as local/demo configuration.</li></ul></section>
+
+<section id="architecture"><span class="tag">03 / Architecture</span><h2>System architecture</h2><p class="lead">A modular monolith: one deployable Spring Boot application, internally separated by business domain and dependency direction.</p>
+<div class="code">Browser
+  └── React + TypeScript SPA
+       └── HTTPS / REST / JSON
+            └── Spring Boot application
+                 ├── Web/API layer (controllers, DTOs)
+                 ├── Application layer (use cases, services)
+                 ├── Domain layer (rules, entities, value objects)
+                 ├── Persistence adapters (Spring Data JPA)
+                 ├── Security filters and authorization
+                 └── Infrastructure adapters
+                      ├── PostgreSQL (system of record)
+                      ├── Redis (cache / rate-limit support)
+                      └── SMTP provider (email)
+</div>
+<h3>Dependency rules</h3><ol><li>Controllers depend on application services, never directly on repositories.</li><li>Application services coordinate domain operations and persistence.</li><li>Domain rules must not depend on web, Redis, SMTP or framework classes where practical.</li><li>Infrastructure implementations are called through narrow interfaces where that improves testability.</li><li>Modules may reference another module's public API, not its internal repositories or entities.</li><li>Do not introduce circular module dependencies.</li></ol>
+<h3>Architecture choices</h3><ul><li>Java 21; Spring Boot 3.5.x; Maven; Spring MVC; Spring Security; Spring Data JPA; Hibernate.</li><li>PostgreSQL 17; Redis 7; Flyway migrations.</li><li>React + TypeScript + Vite; Tailwind CSS; React Router; TanStack Query; Axios.</li><li>OpenAPI/Swagger; JUnit 5; Mockito; Spring Boot Test; Testcontainers if available.</li><li>Docker Compose for local infrastructure.</li></ul>
+<div class="callout warning"><b>Compatibility check:</b> use a currently supported patch release within the selected Spring Boot 3.5 line and verify Java/dependency compatibility before implementation. Do not mix Spring Boot 3 and Spring Boot 4 dependency versions.</div></section>
+
+<section id="structure"><span class="tag">04 / Repository</span><h2>Repository structure</h2><p class="lead">Keep the repository navigable. Prefer domain packages over giant technical-layer folders.</p>
+<div class="code">UniSphere/
+├── backend/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/unisphere/
+│       │   │   ├── UniSphereApplication.java
+│       │   │   ├── common/
+│       │   │   │   ├── api/             # response envelopes, pagination
+│       │   │   │   ├── exception/       # error model and shared exceptions
+│       │   │   │   ├── config/
+│       │   │   │   └── util/
+│       │   │   ├── security/
+│       │   │   │   ├── config/
+│       │   │   │   ├── jwt/
+│       │   │   │   ├── filter/
+│       │   │   │   └── handler/
+│       │   │   ├── identity/
+│       │   │   ├── organization/
+│       │   │   ├── academic/
+│       │   │   ├── enrollment/
+│       │   │   ├── scheduling/
+│       │   │   ├── resources/
+│       │   │   ├── complaints/
+│       │   │   ├── communication/
+│       │   │   └── audit/
+│       │   └── resources/
+│       │       ├── application.yml
+│       │       └── db/migration/
+│       └── test/java/com/unisphere/
+├── frontend/
+│   ├── package.json
+│   └── src/
+│       ├── app/                 # providers, router, app shell
+│       ├── components/          # shared UI primitives
+│       ├── features/
+│       │   ├── auth/
+│       │   ├── dashboard/
+│       │   ├── users/
+│       │   ├── academics/
+│       │   ├── enrollment/
+│       │   ├── timetable/
+│       │   ├── resources/
+│       │   ├── complaints/
+│       │   └── notifications/
+│       ├── layouts/
+│       ├── lib/                 # axios, query client, helpers
+│       ├── routes/
+│       ├── styles/
+│       └── types/
+├── infrastructure/
+│   ├── docker-compose.yml
+│   └── .env.example
+├── docs/
+│   ├── architecture/
+│   ├── database/
+│   ├── api/
+│   └── decisions/
+├── roadmap.html
+├── graphic-charter.html
+├── README.md
+└── .gitignore</div>
+<h3>Backend module convention</h3><div class="code">module/
+  ├── api/             # controllers and request/response DTOs
+  ├── application/     # services and use cases
+  ├── domain/          # entities, enums, domain rules
+  └── infrastructure/  # JPA repositories and adapters</div>
+<p>Use this fuller convention for complex modules. Small modules may use fewer packages, but must preserve the same separation of responsibilities.</p></section>
+
+<section id="domains"><span class="tag">05 / Product domains</span><h2>Domain modules & workflows</h2>
+<h3>Identity & access</h3><ul><li>Register with institutional email; verify email through expiring OTP.</li><li>Login, logout/revocation, refresh token rotation and password reset.</li><li>Manage profiles, account status, roles and permissions.</li><li>Track security-relevant events without logging secrets or tokens.</li></ul>
+<h3>Organization & academics</h3><ul><li>Faculty and department hierarchy.</li><li>Academic year, semester, course catalogue and course offering.</li><li>Professor assignment, course capacity, credits and prerequisites.</li><li>Administrative CRUD with validation and archival rules.</li></ul>
+<h3>Enrollment</h3><ol><li>Student views open course offerings.</li><li>System validates registration window, prerequisites, duplicate enrollment, capacity and credit limit.</li><li>Enrollment is persisted transactionally.</li><li>Capacity changes safely under concurrent requests; enforce critical uniqueness/consistency in the database too.</li><li>Student receives an in-app and/or email confirmation.</li></ol>
+<h3>Timetable & attendance</h3><ul><li>Schedule course sessions and assign rooms.</li><li>Detect room, professor and student timetable conflicts.</li><li>Professor records attendance only for an assigned course/session.</li><li>Student views their own attendance history.</li></ul>
+<h3>Resources & reservations</h3><ul><li>Manage rooms, labs and equipment with availability and status.</li><li>Submit, approve, reject and cancel reservations.</li><li>Prevent overlapping reservations through transaction-safe checks and appropriate database constraints/locking.</li></ul>
+<h3>Complaints & requests</h3><ul><li>Student submits categorized ticket with description and optional attachment metadata.</li><li>Staff assigns, comments, changes status and resolves ticket.</li><li>Student sees status and permitted conversation history.</li><li>Record status transitions and actor timestamps.</li></ul>
+<h3>Communication & audit</h3><ul><li>In-app notifications, announcements and email notifications.</li><li>Read/unread state and notification preferences where feasible.</li><li>Audit actor, action, entity type/id, timestamp and safe metadata.</li><li>Never put passwords, OTP values, refresh tokens or sensitive personal data in logs.</li></ul></section>
+
+<section id="data"><span class="tag">06 / Data</span><h2>Data model & integrity</h2><p class="lead">PostgreSQL is the source of truth. Redis is disposable acceleration, never the only copy of important business data.</p>
+<h3>Core entities and relationships</h3><div class="code">User ──< many-to-many >── Role ──< many-to-many >── Permission
+User ──< Enrollment >── CourseOffering ──> Course
+Course ──< Prerequisite >── Course
+Faculty ──< Department ──< Course
+Professor(User) ──< TeachingAssignment >── CourseOffering
+CourseOffering ──< ClassSession ──> Classroom
+ClassSession ──< Attendance >── Student(User)
+User ──< Reservation >── Resource
+User ──< Complaint ──< ComplaintComment
+User ──< Notification
+User ──< RefreshToken
+User ──< AuditEvent</div>
+<h3>Data rules</h3><ul><li>Use generated primary keys; choose UUID or identity consistently and document the choice.</li><li>Use unique constraints for institutional email, role name, enrollment(student, offering), and other natural uniqueness rules.</li><li>Use foreign keys and indexes on foreign keys and common query filters.</li><li>Use `Instant`/UTC for timestamps; render local time in the client.</li><li>Use `BigDecimal` for decimal quantities; never use floating point for grades/financial values.</li><li>Use optimistic locking (`@Version`) where concurrent edits are plausible.</li><li>Use Flyway versioned migrations; do not use Hibernate `ddl-auto=update`.</li><li>Define deletion policy. Prefer status/archival for academic records that must remain historically traceable.</li></ul>
+<h3>Initial migration sequence</h3><ol><li>V1: identity, roles, permissions and join tables.</li><li>V2: organization, academic years, semesters, courses and offerings.</li><li>V3: teaching assignments and enrollments.</li><li>V4: rooms, sessions, attendance and resources.</li><li>V5: reservations, complaints and comments.</li><li>V6: notifications, refresh tokens and audit events.</li><li>V7+: indexes, constraints or additive changes as needed.</li></ol></section>
+
+<section id="security"><span class="tag">07 / Security</span><h2>Authentication & authorization</h2>
+<h3>JWT session model</h3><ul><li>Short-lived signed access token containing subject, issuer, audience, issued/expiry times and minimal authorities.</li><li>Opaque, high-entropy refresh token; store only a cryptographic hash server-side.</li><li>Rotate refresh tokens on use; detect reuse and revoke the token family/session.</li><li>Logout revokes refresh session. Access token remains valid until expiry unless a denylist/version strategy is deliberately added.</li><li>Keep signing secrets outside source control. Use environment variables locally and a secret manager in deployment.</li></ul>
+<h3>Token storage</h3><p>Prefer an HttpOnly, Secure, SameSite refresh-token cookie with CSRF protection for cookie-based refresh/logout endpoints. Keep access tokens in memory on the client where practical. Do not store long-lived refresh tokens in localStorage. Configure CORS to explicit trusted origins with credentials only where required.</p>
+<h3>OTP controls</h3><ul><li>Generate with a cryptographically secure random generator; store a hash, not plaintext.</li><li>Expire quickly (e.g. 5 minutes), single-use, with bounded attempts and resend cooldown.</li><li>Rate-limit by account and IP; avoid account-enumeration messages.</li><li>Invalidate previous active OTP when a new one is issued.</li><li>Do not log OTP values. Email is for verification, not a substitute for strong authentication.</li></ul>
+<h3>Authorization</h3><ul><li>Use method-level authorization (`@PreAuthorize`) for sensitive operations and service-level ownership checks.</li><li>Enforce role and resource ownership on the backend for every protected operation.</li><li>Return 401 for missing/invalid authentication; 403 for authenticated but unauthorized users.</li><li>Do not trust a role, user ID, faculty ID or ownership claim supplied by the browser.</li><li>Seed only safe demo accounts in development; force password change or use documented demo-only credentials.</li></ul>
+<h3>Other protections</h3><ul><li>BCrypt or Argon2 password hashing; never reversible encryption.</li><li>Input validation, output encoding, upload size/type limits and parameterized persistence.</li><li>CSRF protection when browser cookies authenticate state-changing requests; stateless bearer-only APIs may disable CSRF only with a documented threat model.</li><li>Restrictive CORS, security headers, TLS in deployment and dependency updates.</li><li>Secrets in `.env` (ignored by Git), never committed.</li></ul></section>
+
+<section id="api"><span class="tag">08 / API</span><h2>REST API conventions</h2><p class="lead">Prefix all endpoints with `/api/v1`. Use nouns, HTTP semantics and predictable pagination.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>POST</td><td>/auth/register</td><td>Create account / initiate verification</td></tr><tr><td>POST</td><td>/auth/verify-email</td><td>Verify OTP</td></tr><tr><td>POST</td><td>/auth/login</td><td>Authenticate</td></tr><tr><td>POST</td><td>/auth/refresh</td><td>Rotate session tokens</td></tr><tr><td>POST</td><td>/auth/logout</td><td>Revoke refresh session</td></tr><tr><td>GET</td><td>/users/me</td><td>Current user profile</td></tr><tr><td>GET</td><td>/courses</td><td>Search/paginate course catalogue</td></tr><tr><td>POST</td><td>/enrollments</td><td>Enroll current student</td></tr><tr><td>GET</td><td>/timetable/me</td><td>Current user's timetable</td></tr><tr><td>POST</td><td>/reservations</td><td>Request resource reservation</td></tr><tr><td>POST</td><td>/complaints</td><td>Submit complaint</td></tr><tr><td>GET</td><td>/notifications</td><td>List current user's notifications</td></tr><tr><td>GET</td><td>/admin/audit-events</td><td>Authorized audit search</td></tr>
+</tbody></table></div>
+<h3>Response conventions</h3><p>Use one documented success envelope consistently, or use standard resource responses consistently; do not wrap some endpoints and not others without reason. Include pagination metadata. Errors use the standardized problem response described below. Never expose stack traces, SQL, internal class names or secrets.</p>
+<h3>Query conventions</h3><ul><li>Pagination: `page` (zero-based), `size` (bounded, default 20), `sort`.</li><li>Filtering uses documented query parameters; validate sort fields against an allowlist.</li><li>Use 201 + `Location` for creation, 204 for successful deletion with no body, 400 for malformed input.</li><li>Use OpenAPI descriptions, examples, security schemes and response codes.</li></ul></section>
+
+<section id="errors"><span class="tag">09 / Reliability</span><h2>Error handling & HTTP status coverage</h2><p class="lead">The backend must distinguish transport, validation, security, business and infrastructure failures. A custom 404 page is only the frontend counterpart; it is not the error architecture.</p>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>When to use</th><th>Handling</th></tr></thead><tbody>
+<tr><td>200</td><td>Successful retrieval/update with representation</td><td>Return resource envelope</td></tr><tr><td>201</td><td>Resource created</td><td>Return created representation + Location</td></tr><tr><td>204</td><td>Successful action, no response body</td><td>Empty response</td></tr><tr><td>400</td><td>Malformed request / binding error</td><td>Field/global validation details</td></tr><tr><td>401</td><td>Missing, invalid or expired access token</td><td>AuthenticationEntryPoint</td></tr><tr><td>403</td><td>Authenticated but lacks permission</td><td>AccessDeniedHandler</td></tr><tr><td>404</td><td>Route or domain resource absent</td><td>Not-found handler / JSON API error</td></tr><tr><td>405</td><td>Unsupported HTTP method</td><td>Method-not-allowed response</td></tr><tr><td>409</td><td>Duplicate or state conflict</td><td>Conflict exception / DB constraint mapping</td></tr><tr><td>413</td><td>Request body/file too large</td><td>Server/proxy upload limit</td></tr><tr><td>415</td><td>Unsupported content type</td><td>Media type handler</td></tr><tr><td>422</td><td>Well-formed request violates a domain rule</td><td>Business-rule error</td></tr><tr><td>429</td><td>Rate limit exceeded</td><td>Rate-limit response + Retry-After</td></tr><tr><td>500</td><td>Unexpected application failure</td><td>Safe generic response + server log</td></tr><tr><td>503</td><td>Required dependency unavailable</td><td>Health/readiness and dependency policy</td></tr></tbody></table></div>
+<p>3xx redirects are primarily handled by browser/proxy routing and are not a checklist of controller exceptions. 501, 502 and 504 are usually infrastructure/proxy concerns. Support them at the appropriate layer if that infrastructure exists; do not manufacture controller handlers for statuses the application does not own.</p>
+<h3>Error response contract</h3><div class="code">{
+  "type": "about:blank",
+  "title": "Resource not found",
+  "status": 404,
+  "detail": "The requested course was not found.",
+  "code": "COURSE_NOT_FOUND",
+  "instance": "/api/v1/courses/42",
+  "timestamp": "2026-11-30T10:15:30Z",
+  "requestId": "correlation-id",
+  "fieldErrors": []
+}</div>
+<p>Prefer RFC 9457 Problem Details (`ProblemDetail`) with stable application error codes and safe extensions. Include request/correlation IDs. Validation errors may include field names and safe messages, never rejected secrets.</p>
+<h3>Implementation components</h3><ul><li>`@RestControllerAdvice` for application, validation and persistence exceptions.</li><li>`AuthenticationEntryPoint` and `AccessDeniedHandler` for security filter-chain failures.</li><li>Explicit handlers for missing routes, unsupported methods/media types and request-size failures where the framework/server exposes them.</li><li>Frontend route-level 404 and error boundaries, plus API error mapping.</li><li>Tests asserting both status code and response shape for each supported case.</li></ul></section>
+
+<section id="performance"><span class="tag">10 / Performance</span><h2>Cache, limits & observability</h2>
+<h3>Redis cache policy</h3><ul><li>Cache read-heavy, low-volatility data first: public course catalogue, department list, public announcements and selected aggregate dashboard statistics.</li><li>Use explicit cache names, key builders and TTLs; document the owner and invalidation event for each cache.</li><li>Invalidate/update cache after successful writes, preferably after transaction commit.</li><li>Never cache private student grades, OTPs, access tokens or sensitive user-specific responses in shared caches.</li><li>Handle Redis unavailability gracefully: cache failure must not corrupt primary database behavior.</li><li>Measure cache hit/miss and database query impact; do not claim speed improvements without measurements.</li></ul>
+<h3>Rate limiting</h3><ul><li>Protect login, OTP send/verify, password reset and expensive search endpoints.</li><li>Use a Redis-backed token-bucket/sliding-window implementation or a well-maintained library.</li><li>Return 429 and `Retry-After`; avoid locking out all users behind a shared IP without thought.</li></ul>
+<h3>Observability</h3><ul><li>Structured logs with timestamp, level, request ID and safe context.</li><li>Spring Boot Actuator health and metrics endpoints; restrict sensitive endpoints in deployment.</li><li>Record latency and error rates for important workflows.</li><li>Use correlation IDs across controller/service logs. Do not log authorization headers, passwords, OTPs or tokens.</li></ul></section>
+
+<section id="frontend"><span class="tag">11 / Frontend</span><h2>Frontend product structure</h2><h3>Required screens</h3><ul><li>Public: landing page, login, registration, email verification, forgot/reset password.</li><li>Shared: profile, notifications, settings, unauthorized page, not-found page and error fallback.</li><li>Student: overview, course catalogue, enrollment, timetable, grades, attendance, reservations, complaints.</li><li>Professor: overview, assigned courses, roster, attendance, grade entry, course announcements.</li><li>Admin: overview, users, faculties/departments, courses/offerings, enrollment controls, schedules, rooms/resources, reservations and complaint queue.</li><li>Super admin: role/permission management, system configuration and audit events.</li></ul>
+<h3>Frontend rules</h3><ul><li>Use typed API clients and shared DTO types; never duplicate API URLs across components.</li><li>TanStack Query owns server state; local component state owns ephemeral UI state.</li><li>Handle loading, empty, error and success states for every data-driven screen.</li><li>Forms validate client-side for usability, but server validation remains authoritative.</li><li>Protect routes for user experience, but never treat frontend guards as security.</li><li>Use accessible labels, keyboard navigation, focus states and semantic HTML.</li><li>Use the supplied graphic charter as the design source of truth.</li></ul></section>
+
+<section id="quality"><span class="tag">12 / Quality</span><h2>Testing, code quality & documentation</h2>
+<h3>Backend tests</h3><ul><li>Unit tests for domain rules and service decisions.</li><li>Web/controller tests for request validation, status codes and response contracts.</li><li>Security tests for anonymous, authenticated, wrong-role and wrong-owner access.</li><li>Repository/integration tests against PostgreSQL (prefer Testcontainers when available).</li><li>Integration tests for registration, OTP verification, login, refresh rotation, enrollment and reservation conflict handling.</li><li>Cache tests for hit, miss, invalidation and Redis-unavailable fallback.</li><li>SMTP tests using a local test mail server or mocked mail adapter; do not depend on a personal mailbox in automated tests.</li></ul>
+<h3>Frontend checks</h3><ul><li>TypeScript typecheck and production build.</li><li>Component tests for forms, loading/error states and role-sensitive navigation.</li><li>End-to-end smoke test for login and one core workflow if time allows.</li><li>Check responsive layouts and keyboard accessibility.</li></ul>
+<h3>Quality gates</h3><ul><li>No committed secrets, debug prints or stack traces in API responses.</li><li>No controller-to-repository shortcuts.</li><li>No unbounded list endpoints; paginate collections.</li><li>No frontend-only authorization.</li><li>No disabled tests used to hide failures.</li><li>Build and tests must pass before a phase is marked complete.</li></ul>
+<h3>Required documentation</h3><ul><li>Setup instructions and environment variables.</li><li>Architecture and module responsibilities.</li><li>ERD and key UML/use-case diagrams.</li><li>API docs via Swagger plus a concise endpoint overview.</li><li>Security model, roles/permissions matrix and error contract.</li><li>Known limitations and demo credentials clearly labelled development-only.</li></ul></section>
+
+<section id="delivery"><span class="tag">13 / Delivery</span><h2>Implementation phases</h2><p class="lead">Follow the sequence. Each phase ends with a working, verifiable state.</p>
+<div class="phase"><div class="phase-no">00</div><div><h3>Repository & infrastructure</h3><p>Generate Spring Boot and React apps; establish Git ignore, environment template, Docker Compose, PostgreSQL, Redis, Flyway and health checks.</p><span class="tag">Exit: both apps start</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Repository scaffold and README exist</span></label></li><li><label><input type="checkbox"><span>PostgreSQL and Redis healthy in Compose</span></label></li><li><label><input type="checkbox"><span>Backend connects to PostgreSQL and Flyway migrates</span></label></li><li><label><input type="checkbox"><span>Frontend starts and reaches a placeholder route</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">01</div><div><h3>API foundation & security skeleton</h3><p>API versioning, DTO conventions, validation, Problem Details, request IDs, CORS, Spring Security configuration, OpenAPI and actuator.</p><span class="tag">Exit: consistent API contract</span><ul class="checklist"><li><label><input type="checkbox"><span>Health endpoint and Swagger work</span></label></li><li><label><input type="checkbox"><span>Validation and global error format tested</span></label></li><li><label><input type="checkbox"><span>401 and 403 filter-chain handlers tested</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">02</div><div><h3>Identity & access</h3><p>User/role/permission schema, registration, OTP, email adapter, login, JWT, refresh rotation, logout, password reset and account status.</p><span class="tag">Exit: secure auth lifecycle</span><ul class="checklist"><li><label><input type="checkbox"><span>Registration and email verification work</span></label></li><li><label><input type="checkbox"><span>Login and access-token authorization work</span></label></li><li><label><input type="checkbox"><span>Refresh rotation and logout revocation work</span></label></li><li><label><input type="checkbox"><span>Role and ownership tests pass</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">03</div><div><h3>Organization & academic catalogue</h3><p>Faculties, departments, academic year, semester, courses, offerings, professor assignments and admin CRUD.</p><span class="tag">Exit: catalogue usable</span><ul class="checklist"><li><label><input type="checkbox"><span>Migration and relationships complete</span></label></li><li><label><input type="checkbox"><span>CRUD, filtering and pagination work</span></label></li><li><label><input type="checkbox"><span>Admin-only writes and public/authorized reads tested</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">04</div><div><h3>Enrollment workflow</h3><p>Registration windows, prerequisites, capacity, duplicate prevention, credit limits, transactional enrollment and notifications.</p><span class="tag">Exit: complete student workflow</span><ul class="checklist"><li><label><input type="checkbox"><span>Student can view eligible offerings</span></label></li><li><label><input type="checkbox"><span>Valid enrollment succeeds</span></label></li><li><label><input type="checkbox"><span>Invalid prerequisites/capacity/duplicate are rejected</span></label></li><li><label><input type="checkbox"><span>Concurrent capacity behavior is tested</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">05</div><div><h3>Timetable, attendance & resources</h3><p>Rooms, sessions, timetable conflicts, attendance and reservation approval workflows.</p><span class="tag">Exit: conflict-safe scheduling</span><ul class="checklist"><li><label><input type="checkbox"><span>Schedule conflicts are detected</span></label></li><li><label><input type="checkbox"><span>Professor assignment restrictions enforced</span></label></li><li><label><input type="checkbox"><span>Reservation approve/reject lifecycle works</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">06</div><div><h3>Complaints, communication & audit</h3><p>Ticket workflow, comments, notifications, announcements, email events and audit trail.</p><span class="tag">Exit: traceable interactions</span><ul class="checklist"><li><label><input type="checkbox"><span>Student submits and tracks a complaint</span></label></li><li><label><input type="checkbox"><span>Staff processes complaint with status history</span></label></li><li><label><input type="checkbox"><span>Notifications respect ownership and access rules</span></label></li><li><label><input type="checkbox"><span>Audit events capture sensitive actions safely</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">07</div><div><h3>Cache, rate limits & observability</h3><p>Redis cache names/TTLs/invalidation, rate limiting, structured logs, metrics and graceful dependency failure behavior.</p><span class="tag">Exit: measured performance features</span><ul class="checklist"><li><label><input type="checkbox"><span>Cache hit/miss/invalidation verified</span></label></li><li><label><input type="checkbox"><span>Rate-limited endpoints return 429</span></label></li><li><label><input type="checkbox"><span>Request IDs and safe logs visible</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">08</div><div><h3>Frontend vertical slices</h3><p>Build shared shell and auth, then student, professor and admin journeys connected to real APIs.</p><span class="tag">Exit: role-based workflows demonstrable</span><ul class="checklist"><li><label><input type="checkbox"><span>Auth, form feedback and session refresh work</span></label></li><li><label><input type="checkbox"><span>Student course discovery/enrollment works</span></label></li><li><label><input type="checkbox"><span>Professor course/attendance workflow works</span></label></li><li><label><input type="checkbox"><span>Admin catalogue and complaint workflow works</span></label></li><li><label><input type="checkbox"><span>Loading, empty, error, 403 and 404 states exist</span></label></li></ul></div></div>
+<div class="phase"><div class="phase-no">09</div><div><h3>Hardening, docs & presentation</h3><p>Run all checks, fix critical defects, document limitations, prepare seed data and rehearse a coherent demonstration.</p><span class="tag">Exit: reproducible demo</span><ul class="checklist"><li><label><input type="checkbox"><span>Clean install and build verified</span></label></li><li><label><input type="checkbox"><span>Critical integration tests pass</span></label></li><li><label><input type="checkbox"><span>ERD, architecture and API docs are current</span></label></li><li><label><input type="checkbox"><span>Demo accounts and workflow script prepared</span></label></li></ul></div></div>
+</section>
+
+<section id="acceptance"><span class="tag">14 / Completion</span><h2>Definition of done</h2><p>A feature is done only when all applicable items are true:</p><ul class="checklist"><li><label><input type="checkbox"><span>Acceptance criteria are met and demonstrated.</span></label></li><li><label><input type="checkbox"><span>Backend validation and authorization are enforced server-side.</span></label></li><li><label><input type="checkbox"><span>Success, empty, failure and boundary cases are handled.</span></label></li><li><label><input type="checkbox"><span>Relevant automated tests pass.</span></label></li><li><label><input type="checkbox"><span>API documentation and README are updated.</span></label></li><li><label><input type="checkbox"><span>No secret, token, OTP or personal data is leaked in logs or responses.</span></label></li><li><label><input type="checkbox"><span>Frontend is responsive, accessible and follows the graphic charter.</span></label></li><li><label><input type="checkbox"><span>Database migration is reproducible from an empty database.</span></label></li></ul>
+<div class="callout"><b>Release rule:</b> prefer a smaller set of complete workflows over a wide set of nonfunctional pages. Clearly label anything mocked, simulated or deferred.</div></section>
+
+<section id="agent"><span class="tag">15 / Agent protocol</span><h2>Instructions for the coding agent</h2><p class="lead">These rules are mandatory. The agent should read this roadmap and the root README before changing files.</p>
+<ol><li>Inspect the existing repository before editing. Preserve working code and report the current state.</li><li>Read `README.md`, `roadmap.html` and `graphic-charter.html` first. Treat them as project-level specifications.</li><li>Work one roadmap phase at a time. Do not jump ahead while the current phase's exit criteria fail.</li><li>Before implementation, summarize the files to create/change and the intended design. Then implement the smallest coherent slice.</li><li>Do not fabricate completed features, test results, API routes, environment values or integrations.</li><li>Run the relevant build/tests after each meaningful change. Report exact commands and outcomes.</li><li>When a test fails, diagnose and fix it; do not silently delete, skip or weaken the test.</li><li>Use migrations for schema changes. Never rely on Hibernate auto-update in the committed configuration.</li><li>Never commit secrets. Update `.env.example` with names and safe placeholders only.</li><li>Follow module boundaries, DTO rules, error conventions, security rules and visual charter.</li><li>Ask for clarification only when a missing decision blocks safe progress. Otherwise choose the simplest documented option and record it.</li><li>At the end of each task, provide: summary, files changed, commands run, tests/build results, known gaps and the next roadmap item.</li></ol>
+<h3>Agent task completion template</h3><div class="code">## Completed
+- ...
+
+## Files changed
+- ...
+
+## Verification
+- Command:
+- Result:
+
+## Security / data considerations
+- ...
+
+## Remaining gaps
+- ...
+
+## Next roadmap item
+- ...</div></section>
+
+<section id="demo"><span class="tag">16 / Presentation</span><h2>Suggested demonstration journey</h2><ol><li>Show the public landing page and account registration.</li><li>Verify a student's email using the OTP flow.</li><li>Log in and show the student's personalized dashboard.</li><li>Browse course offerings and enroll in an eligible course.</li><li>Show a rejected enrollment with a meaningful domain error.</li><li>Log in as a professor and demonstrate assigned-course attendance.</li><li>Log in as an administrator and approve a room reservation or resolve a complaint.</li><li>Demonstrate role protection by attempting an unauthorized action and showing a proper 403 response.</li><li>Show Swagger, Redis cache behavior and health/metrics endpoints.</li><li>Finish with the architecture, ERD, test results and known limitations.</li></ol>
+<p class="lead">The strongest demonstration tells one connected story across roles and proves the backend enforces the rules.</p></section>
+</main></div>
+<footer class="footer"><span>UNISPHERE · PRODUCT & ENGINEERING ROADMAP</span><span>Maintain this document as implementation evolves.</span></footer>
+</div>
+<script>
+// Checklist state is intentionally local to this browser. The source HTML remains portable.
+document.querySelectorAll('.checklist input').forEach((box,i)=>{
+ const key='unisphere-roadmap-'+location.pathname+'-'+i;
+ box.checked=localStorage.getItem(key)==='1';
+ box.addEventListener('change',()=>localStorage.setItem(key,box.checked?'1':'0'));
+});
+</script>
+</body></html>
