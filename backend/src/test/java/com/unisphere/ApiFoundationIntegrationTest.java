@@ -16,8 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
-        "spring.flyway.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=none"
+        "spring.jpa.hibernate.ddl-auto=none",
+        "management.health.mail.enabled=false"
 })
 @AutoConfigureMockMvc
 class ApiFoundationIntegrationTest {

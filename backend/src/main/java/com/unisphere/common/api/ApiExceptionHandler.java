@@ -16,9 +16,27 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.http.HttpHeaders;
+import com.unisphere.identity.application.IdentityException;
+import com.unisphere.identity.application.RateLimitExceededException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(IdentityException.class)
+    ResponseEntity<ProblemDetail> identity(IdentityException exception, HttpServletRequest request) {
+        ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
+        problem.setDetail(exception.safeDetail());
+        return ResponseEntity.status(exception.status()).body(problem);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    ResponseEntity<ProblemDetail> rateLimit(RateLimitExceededException exception, HttpServletRequest request) {
+        ProblemDetail problem = problem(HttpStatus.TOO_MANY_REQUESTS, "Too many requests", "RATE_LIMIT_EXCEEDED", request);
+        problem.setDetail("Too many attempts were made. Wait before trying again.");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.retryAfterSeconds())).body(problem);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ProblemDetail> validation(MethodArgumentNotValidException exception, HttpServletRequest request) {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Request validation failed", "VALIDATION_FAILED", request);

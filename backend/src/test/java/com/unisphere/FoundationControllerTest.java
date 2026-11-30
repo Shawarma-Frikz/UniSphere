@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import com.unisphere.common.api.ApiExceptionHandler;
 import com.unisphere.common.api.FoundationController;
 import com.unisphere.security.SecurityConfiguration;
+import com.unisphere.identity.api.IdentityAuthorizationProvider;
 
 @WebMvcTest({FoundationController.class, SecurityTestController.class})
 @Import({SecurityConfiguration.class, ApiExceptionHandler.class})
@@ -28,6 +30,9 @@ class FoundationControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private IdentityAuthorizationProvider identityAuthorizationProvider;
 
     @Test
     void rootReportsFoundationReady() throws Exception {
@@ -61,7 +66,7 @@ class FoundationControllerTest {
     @Test
     @WithMockUser(roles = "USER")
     void validationFailureUsesProblemDetailsAndFieldErrors() throws Exception {
-        mockMvc.perform(post("/api/v1/test/validated").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" \"}"))
+        mockMvc.perform(post("/api/v1/test/validated").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))

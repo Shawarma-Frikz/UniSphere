@@ -36,7 +36,7 @@ UniSphere supports four primary roles:
 | `ADMIN` | Academic catalogue, enrollment windows, schedules, rooms, reservations and complaint processing |
 | `SUPER_ADMIN` | User administration, role/permission management, system configuration and audit visibility |
 
-Role checks are not sufficient by themselves. Ownership and assignment rules must also be enforced. For example, a professor may access only courses assigned to them, and a student may access only their own private academic records.
+Role checks are not sufficient by themselves. Ownership and assignment rules must also be enforced. For example, a professor may access only courses assigned to them, and a student may access only their own private academic records. Identity authorization reloads the current active account's roles and permissions for every bearer request, so disabling an account or changing a role takes effect immediately even for a previously issued access token.
 
 ### Product boundaries
 
@@ -379,7 +379,29 @@ cd backend
 mvn spring-boot:run
 ```
 
-The backend foundation includes an initial Flyway baseline and exposes health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is a public status endpoint; protected `/api/**` endpoints require a valid HS256 bearer JWT. Swagger UI is available at `/swagger-ui.html` and the OpenAPI document at `/v3/api-docs`. JWT issuance and user login are implemented in the later identity phase; Phase 01 only validates bearer tokens and secures the API boundary.
+The backend includes versioned Flyway migrations and exposes health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is a public status endpoint; protected `/api/**` endpoints require a valid HS256 bearer JWT. Swagger UI is available at `/swagger-ui.html` and the OpenAPI document at `/v3/api-docs`.
+
+Identity endpoints are implemented under `/api/v1/auth`: registration and email verification, resend verification, login, refresh rotation, logout, and password-reset request/confirmation. Accounts may use ordinary personal email addresses, including Gmail. New registrations receive only the `STUDENT` role; administrators grant additional roles. Refresh tokens are returned only as HttpOnly cookies, while login/refresh responses contain a short-lived access token. Cookie-authenticated state-changing requests require the CSRF token returned by `GET /api/v1/auth/csrf` in the `X-XSRF-TOKEN` header.
+
+For local email testing, start the Compose services including Mailpit and open `http://localhost:8025` to read the verification/reset code. Mailpit captures messages locally and does not deliver them to the Gmail inbox. Configure a real SMTP provider through environment variables only when real email delivery is needed.
+
+Current identity API routes:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/auth/csrf` | Obtain the CSRF cookie and request token |
+| POST | `/api/v1/auth/register` | Create a pending student account and send a verification code |
+| POST | `/api/v1/auth/verify-email` | Activate the account using the email code |
+| POST | `/api/v1/auth/verification/resend` | Resend verification code with cooldown/rate limits |
+| POST | `/api/v1/auth/login` | Authenticate and set refresh cookie |
+| POST | `/api/v1/auth/refresh` | Rotate refresh cookie and return a new access token |
+| POST | `/api/v1/auth/logout` | Revoke the refresh-token family |
+| POST | `/api/v1/auth/password-reset/request` | Request a reset code without account enumeration |
+| POST | `/api/v1/auth/password-reset/confirm` | Change password and revoke active refresh sessions |
+| GET / PUT | `/api/v1/users/me` | Read/update the authenticated user's own profile |
+| GET / PUT | `/api/v1/admin/**` | Permission-protected user, role, status and security-event administration |
+
+The admin user list is paginated with `page` (default `0`) and `size` (default `20`, maximum `100`); its response contains `content`, `page`, `size`, `totalElements`, and `totalPages`.
 
 The API should be available at:
 
@@ -420,16 +442,28 @@ DB_PASSWORD=change-me-locally
 REDIS_HOST=localhost
 REDIS_PORT=6379
 JWT_SECRET=
+JWT_ISSUER=unisphere
+JWT_AUDIENCE=unisphere-api
+JWT_ACCESS_TOKEN_MINUTES=10
+JWT_REFRESH_TOKEN_DAYS=30
 SMTP_HOST=localhost
 SMTP_PORT=1025
 SMTP_USERNAME=
 SMTP_PASSWORD=
+SMTP_FROM=no-reply@unisphere.local
+SMTP_AUTH=false
+SMTP_STARTTLS=false
+APP_COOKIE_SECURE=false
+APP_BOOTSTRAP_SUPER_ADMIN_EMAIL=
+APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD=
 APP_CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
 Spring reads process environment variables (not `infrastructure/.env`) when running directly on your machine. `JWT_SECRET` is required and the backend rejects values shorter than 32 bytes. Keep the generated value private and out of Git. Validation, authorization, and unexpected server errors use RFC 9457 Problem Details with a safe error code, timestamp, and request ID. Responses include the `X-Request-ID` header; callers may supply a 1–64 character safe request ID, otherwise the server generates one. CORS accepts the explicit comma-separated origins in `APP_CORS_ALLOWED_ORIGINS`.
 
-The checked-in Compose file provides PostgreSQL 17 and Redis 7 with persistent named volumes and container health checks. The frontend root route remains a styled placeholder; domain workflows are introduced in later roadmap phases.
+The checked-in Compose file provides PostgreSQL 17, Redis 7 and Mailpit with persistent database/cache volumes and container health checks. The frontend root route remains a styled placeholder; identity is currently demonstrable through the API/Swagger and local Mailpit, while frontend auth screens are part of the later frontend phase.
+
+For direct backend startup, set the SMTP values above (or copy the matching values into your shell) so registration messages reach local Mailpit. Open `http://localhost:8025` to read verification and reset codes. These messages are captured locally and are not delivered to your Gmail inbox. To create the first administrator, set both `APP_BOOTSTRAP_SUPER_ADMIN_EMAIL` and `APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD` before the first backend start; no default administrator credentials are committed.
 
 ### Phase 00 implementation note
 
