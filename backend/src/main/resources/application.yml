@@ -1,6 +1,8 @@
 spring:
   application:
     name: unisphere-backend
+  mvc:
+    throw-exception-if-no-handler-found: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/unisphere_db}
     username: ${DB_USERNAME:unisphere_user}
@@ -17,6 +19,19 @@ spring:
       port: ${REDIS_PORT:6379}
 server:
   port: ${APP_PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+security:
+  jwt:
+    secret: ${JWT_SECRET:}
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
 management:
   endpoints:
     web:

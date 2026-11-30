@@ -370,14 +370,16 @@ docker compose -f infrastructure/docker-compose.yml ps
 
 ### Backend
 
-```bash
+```powershell
+$bytes = New-Object byte[] 48
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+$env:APP_CORS_ALLOWED_ORIGINS = "http://localhost:5173"
 cd backend
 mvn spring-boot:run
 ```
 
-On Windows PowerShell:
-
-The backend foundation includes an initial Flyway baseline and exposes dependency-aware health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is only a temporary scaffold response; product endpoints are added in their roadmap phases.
+The backend foundation includes an initial Flyway baseline and exposes health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is a public status endpoint; protected `/api/**` endpoints require a valid HS256 bearer JWT. Swagger UI is available at `/swagger-ui.html` and the OpenAPI document at `/v3/api-docs`. JWT issuance and user login are implemented in the later identity phase; Phase 01 only validates bearer tokens and secures the API boundary.
 
 The API should be available at:
 
@@ -417,7 +419,7 @@ DB_USERNAME=unisphere_user
 DB_PASSWORD=change-me-locally
 REDIS_HOST=localhost
 REDIS_PORT=6379
-JWT_SECRET=replace-with-a-long-random-secret
+JWT_SECRET=
 SMTP_HOST=localhost
 SMTP_PORT=1025
 SMTP_USERNAME=
@@ -425,7 +427,9 @@ SMTP_PASSWORD=
 APP_CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-The checked-in Compose file provides PostgreSQL 17 and Redis 7 with persistent named volumes and container health checks. The frontend root route is a styled placeholder; no product workflow is implemented in Phase 00.
+Spring reads process environment variables (not `infrastructure/.env`) when running directly on your machine. `JWT_SECRET` is required and the backend rejects values shorter than 32 bytes. Keep the generated value private and out of Git. Validation, authorization, and unexpected server errors use RFC 9457 Problem Details with a safe error code, timestamp, and request ID. Responses include the `X-Request-ID` header; callers may supply a 1–64 character safe request ID, otherwise the server generates one. CORS accepts the explicit comma-separated origins in `APP_CORS_ALLOWED_ORIGINS`.
+
+The checked-in Compose file provides PostgreSQL 17 and Redis 7 with persistent named volumes and container health checks. The frontend root route remains a styled placeholder; domain workflows are introduced in later roadmap phases.
 
 ### Phase 00 implementation note
 
