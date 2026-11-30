@@ -131,7 +131,8 @@ a{color:var(--teal)}.shell{max-width:1180px;margin:auto;padding:0 28px}.mast{pad
   ├── application/     # services and use cases
   ├── domain/          # entities, enums, domain rules
   └── infrastructure/  # JPA repositories and adapters</div>
-<p>Use this fuller convention for complex modules. Small modules may use fewer packages, but must preserve the same separation of responsibilities.</p></section>
+<p>Use this fuller convention for complex modules. Small modules may use fewer packages, but must preserve the same separation of responsibilities.</p>
+<h3>Repository structure acceptance</h3><ul class="checklist"><li><label><input type="checkbox" checked><span>Backend, frontend, infrastructure, and project documentation have distinct top-level locations.</span></label></li><li><label><input type="checkbox" checked><span>Backend source, resources/migrations, and tests follow the documented package and source roots.</span></label></li><li><label><input type="checkbox" checked><span>Generated output, local dependency caches, database state, and local secret configuration are ignored.</span></label></li><li><label><input type="checkbox" checked><span>Complex-module package boundaries and the rule against placeholder package trees are documented.</span></label></li></ul></section>
 
 <section id="domains"><span class="tag">05 / Product domains</span><h2>Domain modules & workflows</h2>
 <h3>Identity & access</h3><ul><li>Register with institutional email; verify email through expiring OTP.</li><li>Login, logout/revocation, refresh token rotation and password reset.</li><li>Manage profiles, account status, roles and permissions.</li><li>Track security-relevant events without logging secrets or tokens.</li></ul>

@@ -124,6 +124,8 @@ Keep dependencies flowing inward:
 
 ### Repository layout
 
+The tree below describes the intended layout as the roadmap is implemented. Domain and frontend feature folders are added with their real code; do not create empty package trees or placeholder classes. See [the repository layout guide](docs/architecture/repository-layout.md) for what exists today and the package-boundary rules.
+
 ```text
 UniSphere/
 ├── backend/
