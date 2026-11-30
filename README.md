@@ -5,7 +5,7 @@
 UniSphere brings students, professors and university administrators into one secure digital environment for academic management, course enrollment, scheduling, campus resources, complaints and communication.
 
 **Project status:** In active development  
-**Backend:** Java 21 · Spring Boot 3.5.x · Maven  
+**Backend:** Java 21 · Spring Boot 4.1.x · Maven
 **Frontend:** React · TypeScript · Vite  
 **Data & infrastructure:** PostgreSQL · Redis · Docker Compose  
 **API style:** REST / JSON · `/api/v1`  
@@ -47,7 +47,7 @@ The initial release is a single-university deployment. Prioritize reliable acade
 ### Backend
 
 - Java 21
-- Spring Boot 3.5.x (use a compatible current patch release)
+- Spring Boot 4.1.x (use a compatible current patch release)
 - Maven
 - Spring Web / Spring MVC
 - Spring Security
@@ -427,7 +427,7 @@ The checked-in Compose file provides PostgreSQL 17 and Redis 7 with persistent n
 
 ### Phase 00 implementation note
 
-The backend is pinned to Spring Boot 3.5.16 to follow the project’s explicit 3.5.x architecture choice. This was the final open-source 3.5.x release; that line no longer receives open-source maintenance updates. Before Phase 01, resolve whether the project will move to a supported Spring Boot 4.x line or obtain commercial support for 3.5.x. The current baseline intentionally includes no domain tables; each domain phase owns its versioned migrations.
+The backend uses Spring Boot 4.1.3, a current supported patch release in the Spring Boot 4.1 line. Java 21 meets Spring Boot 4.1's Java 17 minimum and supported runtime range. Boot 4's modular starter changes are reflected in the Maven dependencies; the baseline intentionally includes no domain tables, and each domain phase owns its versioned migrations.
 
 These are variable names and local examples, not production secrets. Never commit real `.env` files, passwords, API keys or signing secrets.
 
