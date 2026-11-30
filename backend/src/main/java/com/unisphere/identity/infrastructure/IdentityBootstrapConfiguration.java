@@ -10,8 +10,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.unisphere.identity.domain.AccountStatus;
-import com.unisphere.identity.application.IdentityException;
-import org.springframework.http.HttpStatus;
 
 @Configuration
 public class IdentityBootstrapConfiguration {

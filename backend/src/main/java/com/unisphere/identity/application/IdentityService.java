@@ -1,7 +1,6 @@
 package com.unisphere.identity.application;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
@@ -26,7 +25,6 @@ import com.unisphere.identity.infrastructure.IdentityRepository;
 
 @Service
 public class IdentityService {
-    private static final String GENERIC_ACCEPTED = "If the account can be processed, an email will be sent shortly.";
     private static final String INVALID_OTP = "The code is invalid, expired, or already used.";
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -38,7 +36,6 @@ public class IdentityService {
     private final IdentityEmailSender emailSender;
     private final IdentityRateLimiter rateLimiter;
     private final Clock clock;
-    private final String jwtSecret;
     private final int otpExpiryMinutes;
     private final int otpResendSeconds;
     private final int otpMaxAttempts;
@@ -47,7 +44,7 @@ public class IdentityService {
 
     public IdentityService(IdentityRepository repository, PasswordEncoder passwordEncoder,
             JwtTokenService tokenService, IdentityEmailSender emailSender, IdentityRateLimiter rateLimiter,
-            Clock clock, @Value("${security.jwt.secret}") String jwtSecret,
+            Clock clock,
             @Value("${identity.otp.expiry-minutes:5}") int otpExpiryMinutes,
             @Value("${identity.otp.resend-seconds:60}") int otpResendSeconds,
             @Value("${identity.otp.max-attempts:5}") int otpMaxAttempts,
@@ -58,7 +55,6 @@ public class IdentityService {
         this.emailSender = emailSender;
         this.rateLimiter = rateLimiter;
         this.clock = clock;
-        this.jwtSecret = jwtSecret;
         this.otpExpiryMinutes = otpExpiryMinutes;
         this.otpResendSeconds = otpResendSeconds;
         this.otpMaxAttempts = otpMaxAttempts;
@@ -197,7 +193,7 @@ public class IdentityService {
 
     @Transactional
     public IdentityUser updateProfile(UUID userId, String displayName) {
-        IdentityUser user = currentUser(userId);
+        currentUser(userId);
         repository.updateProfile(userId, displayName.trim(), clock.instant());
         return repository.findById(userId).orElseThrow(IdentityService::unauthorized);
     }

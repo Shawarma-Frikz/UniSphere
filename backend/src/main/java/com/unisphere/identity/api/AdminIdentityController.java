@@ -1,7 +1,6 @@
 package com.unisphere.identity.api;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,7 +20,6 @@ import com.unisphere.identity.api.IdentityDtos.PageResponse;
 import com.unisphere.identity.api.IdentityDtos.RolesRequest;
 import com.unisphere.identity.api.IdentityDtos.SecurityEventResponse;
 import com.unisphere.identity.application.IdentityService;
-import com.unisphere.identity.domain.IdentityUser;
 import com.unisphere.identity.domain.SecurityEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

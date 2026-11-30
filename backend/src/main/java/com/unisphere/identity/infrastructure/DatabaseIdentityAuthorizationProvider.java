@@ -4,7 +4,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import com.unisphere.identity.api.IdentityAuthorizationProvider;
-import com.unisphere.identity.api.IdentityAuthorizationProvider.AuthorizationSnapshot;
 import com.unisphere.identity.domain.AccountStatus;
 
 @Component

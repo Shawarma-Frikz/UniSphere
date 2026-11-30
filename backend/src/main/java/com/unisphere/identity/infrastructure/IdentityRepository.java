@@ -1,6 +1,5 @@
 package com.unisphere.identity.infrastructure;
 
-import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
