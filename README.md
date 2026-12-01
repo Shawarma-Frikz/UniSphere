@@ -244,12 +244,27 @@ Recommended endpoints include:
 | POST | `/api/v1/auth/refresh` | Refresh session |
 | POST | `/api/v1/auth/logout` | Revoke session |
 | GET | `/api/v1/users/me` | Current profile |
-| GET | `/api/v1/courses` | Search course catalogue |
+| GET | `/api/v1/catalogue/courses` | Search course catalogue |
 | POST | `/api/v1/enrollments` | Enroll current student |
 | GET | `/api/v1/timetable/me` | Current timetable |
 | POST | `/api/v1/reservations` | Request reservation |
 | POST | `/api/v1/complaints` | Submit complaint |
 | GET | `/api/v1/notifications` | Current notifications |
+
+### Organization and academic catalogue
+
+The catalogue API is available under `/api/v1/catalogue`. Collection reads and individual record reads are public; collection parameters use zero-based `page` (default `0`), `size` (default `20`, maximum `100`), `q` for text search, and the relevant relationship IDs for filtering.
+
+| Resource | Collection path | Admin create/update/archive |
+|---|---|---|
+| Faculties | `GET /api/v1/catalogue/faculties` | `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Departments | `GET /api/v1/catalogue/departments` (`facultyId`) | `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Academic years | `GET /api/v1/catalogue/academic-years` | `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Semesters | `GET /api/v1/catalogue/semesters` (`academicYearId`) | `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Courses | `GET /api/v1/catalogue/courses` (`departmentId`, `q`) | `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Course offerings | `GET /api/v1/catalogue/offerings` (`courseId`, `semesterId`, `q`) | `POST`, `PUT /{id}`, `DELETE /{id}` |
+
+Creation returns `201` with a `Location` header; updates and archives return `204`. The V3 Flyway migration grants `CATALOGUE_WRITE` and `CATALOGUE_ARCHIVE` to `ADMIN` and `SUPER_ADMIN`; the backend checks both the role and matching permission for writes. Archive is a soft delete, and active children must be archived first. Courses support prerequisite links and offerings support professor assignments to active, verified accounts with the `PROFESSOR` role. Semester dates must fit inside the selected academic year. Duplicate codes/sections, invalid relationships, cyclic prerequisites and invalid page bounds are rejected with safe Problem Details responses.
 
 Do not implement routes that are not connected to working business logic.
 

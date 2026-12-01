@@ -17,7 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=none",
-        "management.health.mail.enabled=false"
+        "management.health.mail.enabled=false",
+        "management.health.redis.enabled=false"
 })
 @AutoConfigureMockMvc
 class ApiFoundationIntegrationTest {
@@ -46,6 +47,7 @@ class ApiFoundationIntegrationTest {
                 .andExpect(jsonPath("$.openapi").exists())
                 .andExpect(jsonPath("$.info.title").value("UniSphere API"))
                 .andExpect(jsonPath("$.paths['/api/v1']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/catalogue/courses']").exists())
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"));
         mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
     }

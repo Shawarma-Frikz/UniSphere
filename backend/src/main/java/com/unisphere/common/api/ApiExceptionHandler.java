@@ -19,11 +19,19 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.HttpHeaders;
 import com.unisphere.identity.application.IdentityException;
 import com.unisphere.identity.application.RateLimitExceededException;
+import com.unisphere.catalogue.application.CatalogueException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
     @ExceptionHandler(IdentityException.class)
     ResponseEntity<ProblemDetail> identity(IdentityException exception, HttpServletRequest request) {
+        ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
+        problem.setDetail(exception.safeDetail());
+        return ResponseEntity.status(exception.status()).body(problem);
+    }
+
+    @ExceptionHandler(CatalogueException.class)
+    ResponseEntity<ProblemDetail> catalogue(CatalogueException exception, HttpServletRequest request) {
         ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
         problem.setDetail(exception.safeDetail());
         return ResponseEntity.status(exception.status()).body(problem);
