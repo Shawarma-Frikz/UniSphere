@@ -22,6 +22,8 @@ import com.unisphere.identity.application.RateLimitExceededException;
 import com.unisphere.catalogue.application.CatalogueException;
 import com.unisphere.enrollment.application.EnrollmentException;
 import com.unisphere.scheduling.application.SchedulingException;
+import com.unisphere.communication.application.CommunicationException;
+import com.unisphere.complaints.application.ComplaintException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -51,6 +53,18 @@ public class ApiExceptionHandler {
         ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
         problem.setDetail(exception.safeDetail());
         return ResponseEntity.status(exception.status()).body(problem);
+    }
+
+    @ExceptionHandler(CommunicationException.class)
+    ResponseEntity<ProblemDetail> communication(CommunicationException exception, HttpServletRequest request) {
+        ProblemDetail problem=problem(exception.status(),exception.status().getReasonPhrase(),exception.code(),request);
+        problem.setDetail(exception.safeDetail());return ResponseEntity.status(exception.status()).body(problem);
+    }
+
+    @ExceptionHandler(ComplaintException.class)
+    ResponseEntity<ProblemDetail> complaint(ComplaintException exception, HttpServletRequest request) {
+        ProblemDetail problem=problem(exception.status(),exception.status().getReasonPhrase(),exception.code(),request);
+        problem.setDetail(exception.safeDetail());return ResponseEntity.status(exception.status()).body(problem);
     }
 
     @ExceptionHandler(RateLimitExceededException.class)

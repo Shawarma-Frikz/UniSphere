@@ -58,6 +58,10 @@ identity:
     secure: ${APP_COOKIE_SECURE:false}
   email:
     from: ${SMTP_FROM:no-reply@unisphere.local}
+communication:
+  email:
+    dispatch-enabled: ${COMMUNICATION_EMAIL_DISPATCH_ENABLED:true}
+    dispatch-delay-ms: ${COMMUNICATION_EMAIL_DISPATCH_DELAY_MS:5000}
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

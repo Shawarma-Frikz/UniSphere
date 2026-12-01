@@ -46,6 +46,22 @@ public class IdentityRepository {
         return !jdbc.query("SELECT u.id FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.id=? AND u.status='ACTIVE' AND u.email_verified_at IS NOT NULL AND r.role_name=? FOR UPDATE",(rs,n)->rs.getObject(1,UUID.class),id,role).isEmpty();
     }
 
+    public List<com.unisphere.identity.api.IdentityDirectory.UserContact> activeContacts(UUID id) {
+        return jdbc.query("SELECT u.id,u.email,u.display_name,r.role_name FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.id=? AND u.status='ACTIVE' AND u.email_verified_at IS NOT NULL ORDER BY r.role_name",
+                (rs,n)->new com.unisphere.identity.api.IdentityDirectory.UserContact(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),Set.of(rs.getString("role_name"))),id);
+    }
+
+    public List<com.unisphere.identity.api.IdentityDirectory.UserContact> activeContacts(Set<String> roles) {
+        if (roles.isEmpty()) return List.of();
+        String marks = String.join(",", java.util.Collections.nCopies(roles.size(), "?"));
+        return jdbc.query("SELECT DISTINCT u.id,u.email,u.display_name FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.status='ACTIVE' AND u.email_verified_at IS NOT NULL AND r.role_name IN ("+marks+") ORDER BY u.id",
+                (rs,n)->new com.unisphere.identity.api.IdentityDirectory.UserContact(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),Set.of()),roles.toArray());
+    }
+
+    public boolean isActiveVerifiedAdmin(UUID id) {
+        return !jdbc.query("SELECT u.id FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.id=? AND u.status='ACTIVE' AND u.email_verified_at IS NOT NULL AND r.role_name IN ('ADMIN','SUPER_ADMIN')",(rs,n)->rs.getObject(1,UUID.class),id).isEmpty();
+    }
+
     public List<IdentityUser> findUsers(int limit, long offset) {
         return jdbc.query("SELECT * FROM identity_users ORDER BY created_at DESC, id LIMIT ? OFFSET ?",
                 userMapper(), limit, offset);
@@ -209,6 +225,8 @@ public class IdentityRepository {
                 INSERT INTO identity_security_events (id, actor_user_id, target_user_id, event_type, safe_metadata, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """, UUID.randomUUID(), actorId, targetId, event, truncate(metadata, 1000), Timestamp.from(at));
+        jdbc.update("INSERT INTO audit_events(id,actor_user_id,action,entity_type,entity_id,safe_metadata,request_id,created_at) VALUES(?,?,?,'IDENTITY',?,?,?,?)",
+                UUID.randomUUID(), actorId, event, targetId, truncate(metadata,1000), org.slf4j.MDC.get("requestId"), Timestamp.from(at));
     }
 
     public List<SecurityEvent> latestSecurityEvents(int limit) {

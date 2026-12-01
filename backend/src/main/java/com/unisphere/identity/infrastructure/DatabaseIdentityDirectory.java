@@ -26,4 +26,12 @@ public class DatabaseIdentityDirectory implements IdentityDirectory {
 
     @Override public boolean lockActiveVerifiedProfessor(UUID userId){return repository.lockActiveVerifiedRole(userId,"PROFESSOR");}
     @Override public boolean lockActiveVerifiedStudent(UUID userId){return repository.lockActiveVerifiedRole(userId,"STUDENT");}
+    @Override public java.util.Optional<IdentityDirectory.UserContact> activeVerifiedContact(UUID userId){
+        java.util.List<IdentityDirectory.UserContact> contacts=repository.activeContacts(userId);
+        if(contacts.isEmpty())return java.util.Optional.empty();
+        IdentityDirectory.UserContact first=contacts.get(0);
+        return java.util.Optional.of(new IdentityDirectory.UserContact(first.id(),first.email(),first.displayName(),contacts.stream().map(IdentityDirectory.UserContact::roles).flatMap(java.util.Set::stream).collect(java.util.stream.Collectors.toSet())));
+    }
+    @Override public java.util.List<IdentityDirectory.UserContact> activeVerifiedUsersWithAnyRole(java.util.Set<String> roles){return repository.activeContacts(roles);}
+    @Override public boolean isActiveVerifiedAdmin(UUID userId){return repository.isActiveVerifiedAdmin(userId);}
 }

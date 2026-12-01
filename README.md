@@ -293,13 +293,35 @@ Students use `/api/v1/enrollments` with a valid `STUDENT` access token. Eligibil
 | GET / POST | `/api/v1/admin/enrollment-windows` | List/create windows; requires `ENROLLMENT_WINDOW_MANAGE` |
 | PUT / DELETE | `/api/v1/admin/enrollment-windows/{id}` | Edit/cancel a window; cancellation is retained as a record |
 
-Enrollment records and confirmations are committed together. PostgreSQL atomically increments `seats_taken` only while it is below capacity; the database check and unique student/course/semester constraint protect against overselling and duplicate sections. Prerequisites count only courses recorded with `COMPLETED` status; this phase validates that history but does not add a grading/completion workflow. Confirmation is an in-app enrollment receipt; general notification delivery remains in its later roadmap phase.
+Enrollment records and confirmations are committed together. PostgreSQL atomically increments `seats_taken` only while it is below capacity; the database check and unique student/course/semester constraint protect against overselling and duplicate sections. Prerequisites count only courses recorded with `COMPLETED` status; this phase validates that history but does not add a grading/completion workflow. Confirmation is an in-app enrollment receipt.
 
 ### Timetable, attendance and resources
 
 Rooms, labs and equipment are managed by administrators. Administrators can schedule sessions; an assigned professor can schedule only their own course sessions. Scheduling rejects overlapping use of a room, professor, or enrolled student, and also checks active reservations. Resource-row and identity-row locks serialize competing requests. Students and professors can read only timetables derived from their own enrollment/teaching assignments. An assigned professor records attendance for currently enrolled students; students can read only their own attendance. Reservation requests start in `PENDING`; an administrator with `RESERVATION_REVIEW` can approve or reject, and the requester can cancel their own pending or approved request. Conflicts are checked again when approving, so pending requests do not reserve a slot permanently.
 
 The schedule/resource/reservation schema is added by Flyway V5 and can be applied from an empty database. The feature is API-first; role-based screens are planned for the later frontend phase. Automated workflow and concurrency tests pass on H2. The local PostgreSQL 17 database migrated from V4 to V5 successfully, and the backend started against it with Hibernate schema validation enabled. Reservation-lock concurrency is covered by the H2 integration test; a separate PostgreSQL concurrency test is not yet configured.
+
+### Complaints, communication and audit
+
+Students can submit categorized complaints, see their own tickets and public conversation, and track status history. Staff with `COMPLAINT_PROCESS` can filter the queue, assign tickets to active verified admins, change status through allowed transitions, and add public replies or internal notes. Students cannot read staff-only notes or another student's complaint. Closed tickets reject additional comments.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/complaints` | Student creates a complaint |
+| GET | `/api/v1/complaints/me?page=0&size=20` | List the current student's tickets |
+| GET | `/api/v1/complaints/{id}` | Read an owned ticket, public comments and status history |
+| POST | `/api/v1/complaints/{id}/comments` | Add a public reply to an owned ticket |
+| GET | `/api/v1/admin/complaints?status=&page=0&size=20` | Staff complaint queue (`COMPLAINT_PROCESS`) |
+| PUT / PATCH / POST | `/api/v1/admin/complaints/{id}/assignment`, `/status`, `/comments` | Assign, transition or comment on a ticket |
+| GET | `/api/v1/notifications/me` | List only the current user's notifications |
+| GET | `/api/v1/notifications/me/unread-count` | Current user's unread count |
+| PATCH | `/api/v1/notifications/{id}/read` | Mark an owned notification as read |
+| GET / PUT | `/api/v1/notifications/preferences` | Read/update in-app and email preferences |
+| GET | `/api/v1/announcements?page=0&size=20` | List published announcements matching the user's roles |
+| POST / DELETE | `/api/v1/admin/announcements`, `/api/v1/admin/announcements/{id}` | Publish/archive role-targeted notices (`ANNOUNCEMENT_MANAGE`) |
+| GET | `/api/v1/admin/audit-events?entityType=&entityId=&limit=50` | Search safe audit events (`AUDIT_EVENT_READ`, super-admin only) |
+
+Complaint, announcement and notification data is persisted by Flyway V6. Email is queued in a database outbox and sent asynchronously through the configured SMTP server (Mailpit in local Compose); delivery retries are bounded. Set `COMMUNICATION_EMAIL_DISPATCH_ENABLED=false` to pause delivery while retaining the outbox. Audit metadata contains action context only and excludes complaint text, comment bodies, passwords, OTPs and tokens. The slice is API-first; user-facing complaint and notification screens are part of the later frontend phase. Attachments are not supported because the project does not yet have file storage.
 
 ## 8. Error contract
 
