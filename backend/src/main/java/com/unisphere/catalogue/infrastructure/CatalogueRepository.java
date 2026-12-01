@@ -15,38 +15,38 @@ public class CatalogueRepository {
     public CatalogueRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public Page<Faculty> faculties(String q, int page, int size) {
-        String where = " WHERE archived_at IS NULL AND (? IS NULL OR lower(code || ' ' || name) LIKE lower(?))";
+        String where = " WHERE archived_at IS NULL AND (CAST(? AS TEXT) IS NULL OR lower(code || ' ' || name) LIKE lower(CAST(? AS TEXT)))";
         Object pattern = q == null || q.isBlank() ? null : "%" + q.trim() + "%";
         return page("SELECT * FROM academic_faculties" + where + " ORDER BY name, id LIMIT ? OFFSET ?", "SELECT COUNT(*) FROM academic_faculties" + where,
                 (rs,n)->new Faculty(rs.getObject("id",UUID.class),rs.getString("code"),rs.getString("name"),rs.getString("description"),instant(rs.getTimestamp("archived_at"))), page,size,pattern,pattern);
     }
     public Page<Department> departments(UUID facultyId, String q, int page, int size) {
-        String where=" WHERE d.archived_at IS NULL AND f.archived_at IS NULL AND (? IS NULL OR d.faculty_id=?) AND (? IS NULL OR lower(d.code || ' ' || d.name || ' ' || f.name) LIKE lower(?))";
+        String where=" WHERE d.archived_at IS NULL AND f.archived_at IS NULL AND (CAST(? AS UUID) IS NULL OR d.faculty_id=CAST(? AS UUID)) AND (CAST(? AS TEXT) IS NULL OR lower(d.code || ' ' || d.name || ' ' || f.name) LIKE lower(CAST(? AS TEXT)))";
         Object pattern=q==null||q.isBlank()?null:"%"+q.trim()+"%";
         return page("SELECT d.*, f.name faculty_name FROM academic_departments d JOIN academic_faculties f ON f.id=d.faculty_id"+where+" ORDER BY f.name,d.name,d.id LIMIT ? OFFSET ?",
                 "SELECT COUNT(*) FROM academic_departments d JOIN academic_faculties f ON f.id=d.faculty_id"+where,
                 (rs,n)->new Department(rs.getObject("id",UUID.class),rs.getObject("faculty_id",UUID.class),rs.getString("faculty_name"),rs.getString("code"),rs.getString("name"),rs.getString("description"),instant(rs.getTimestamp("archived_at"))),page,size,facultyId,facultyId,pattern,pattern);
     }
     public Page<AcademicYear> years(String q,int page,int size) {
-        String w=" WHERE archived_at IS NULL AND (? IS NULL OR lower(name) LIKE lower(?))"; Object p=q==null||q.isBlank()?null:"%"+q.trim()+"%";
+        String w=" WHERE archived_at IS NULL AND (CAST(? AS TEXT) IS NULL OR lower(name) LIKE lower(CAST(? AS TEXT)))"; Object p=q==null||q.isBlank()?null:"%"+q.trim()+"%";
         return page("SELECT * FROM academic_years"+w+" ORDER BY starts_on DESC,id LIMIT ? OFFSET ?","SELECT COUNT(*) FROM academic_years"+w,
                 (rs,n)->new AcademicYear(rs.getObject("id",UUID.class),rs.getString("name"),rs.getDate("starts_on").toLocalDate(),rs.getDate("ends_on").toLocalDate(),instant(rs.getTimestamp("archived_at"))),page,size,p,p);
     }
     public Page<Semester> semesters(UUID yearId,int page,int size) {
-        String w=" WHERE s.archived_at IS NULL AND y.archived_at IS NULL AND (? IS NULL OR s.academic_year_id=?)";
+        String w=" WHERE s.archived_at IS NULL AND y.archived_at IS NULL AND (CAST(? AS UUID) IS NULL OR s.academic_year_id=CAST(? AS UUID))";
         return page("SELECT s.*,y.name year_name FROM academic_semesters s JOIN academic_years y ON y.id=s.academic_year_id"+w+" ORDER BY s.starts_on,s.name LIMIT ? OFFSET ?",
                 "SELECT COUNT(*) FROM academic_semesters s JOIN academic_years y ON y.id=s.academic_year_id"+w,
                 (rs,n)->new Semester(rs.getObject("id",UUID.class),rs.getObject("academic_year_id",UUID.class),rs.getString("year_name"),rs.getString("code"),rs.getString("name"),rs.getDate("starts_on").toLocalDate(),rs.getDate("ends_on").toLocalDate(),instant(rs.getTimestamp("archived_at"))),page,size,yearId,yearId);
     }
     public Page<Course> courses(UUID departmentId,String q,int page,int size) {
-        String w=" WHERE c.archived_at IS NULL AND d.archived_at IS NULL AND f.archived_at IS NULL AND (? IS NULL OR c.department_id=?) AND (? IS NULL OR lower(c.code || ' ' || c.title || ' ' || d.name || ' ' || f.name) LIKE lower(?))";
+        String w=" WHERE c.archived_at IS NULL AND d.archived_at IS NULL AND f.archived_at IS NULL AND (CAST(? AS UUID) IS NULL OR c.department_id=CAST(? AS UUID)) AND (CAST(? AS TEXT) IS NULL OR lower(c.code || ' ' || c.title || ' ' || d.name || ' ' || f.name) LIKE lower(CAST(? AS TEXT)))";
         Object p=q==null||q.isBlank()?null:"%"+q.trim()+"%";
         return page("SELECT c.*,d.name department_name FROM academic_courses c JOIN academic_departments d ON d.id=c.department_id JOIN academic_faculties f ON f.id=d.faculty_id"+w+" ORDER BY c.code,c.id LIMIT ? OFFSET ?",
                 "SELECT COUNT(*) FROM academic_courses c JOIN academic_departments d ON d.id=c.department_id JOIN academic_faculties f ON f.id=d.faculty_id"+w,
                 (rs,n)->course(rs.getObject("id",UUID.class),rs.getObject("department_id",UUID.class),rs.getString("department_name"),rs.getString("code"),rs.getString("title"),rs.getString("description"),rs.getInt("credits"),instant(rs.getTimestamp("archived_at"))),page,size,departmentId,departmentId,p,p);
     }
     public Page<Offering> offerings(UUID courseId,UUID semesterId,String q,int page,int size) {
-        String w=" WHERE o.archived_at IS NULL AND c.archived_at IS NULL AND s.archived_at IS NULL AND (? IS NULL OR o.course_id=?) AND (? IS NULL OR o.semester_id=?) AND (? IS NULL OR lower(c.code || ' ' || c.title || ' ' || o.section_code || ' ' || s.name) LIKE lower(?))";
+        String w=" WHERE o.archived_at IS NULL AND c.archived_at IS NULL AND s.archived_at IS NULL AND (CAST(? AS UUID) IS NULL OR o.course_id=CAST(? AS UUID)) AND (CAST(? AS UUID) IS NULL OR o.semester_id=CAST(? AS UUID)) AND (CAST(? AS TEXT) IS NULL OR lower(c.code || ' ' || c.title || ' ' || o.section_code || ' ' || s.name) LIKE lower(CAST(? AS TEXT)))";
         Object p=q==null||q.isBlank()?null:"%"+q.trim()+"%";
         return page("SELECT o.*,c.code course_code,c.title course_title,s.name semester_name FROM academic_course_offerings o JOIN academic_courses c ON c.id=o.course_id JOIN academic_semesters s ON s.id=o.semester_id"+w+" ORDER BY s.starts_on,c.code,o.section_code LIMIT ? OFFSET ?",
                 "SELECT COUNT(*) FROM academic_course_offerings o JOIN academic_courses c ON c.id=o.course_id JOIN academic_semesters s ON s.id=o.semester_id"+w,
