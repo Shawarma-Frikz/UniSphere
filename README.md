@@ -245,7 +245,9 @@ Recommended endpoints include:
 | POST | `/api/v1/auth/logout` | Revoke session |
 | GET | `/api/v1/users/me` | Current profile |
 | GET | `/api/v1/catalogue/courses` | Search course catalogue |
+| GET | `/api/v1/enrollments/eligible-offerings` | Current student's eligible offerings |
 | POST | `/api/v1/enrollments` | Enroll current student |
+| GET | `/api/v1/enrollments/me` | Current student's enrollment history |
 | GET | `/api/v1/timetable/me` | Current timetable |
 | POST | `/api/v1/reservations` | Request reservation |
 | POST | `/api/v1/complaints` | Submit complaint |
@@ -267,6 +269,22 @@ The catalogue API is available under `/api/v1/catalogue`. Collection reads and i
 Creation returns `201` with a `Location` header; updates and archives return `204`. The V3 Flyway migration grants `CATALOGUE_WRITE` and `CATALOGUE_ARCHIVE` to `ADMIN` and `SUPER_ADMIN`; the backend checks both the role and matching permission for writes. Archive is a soft delete, and active children must be archived first. Courses support prerequisite links and offerings support professor assignments to active, verified accounts with the `PROFESSOR` role. Semester dates must fit inside the selected academic year. Duplicate codes/sections, invalid relationships, cyclic prerequisites and invalid page bounds are rejected with safe Problem Details responses.
 
 Do not implement routes that are not connected to working business logic.
+
+### Enrollment workflow
+
+Students use `/api/v1/enrollments` with a valid `STUDENT` access token. Eligibility is based on an open, non-cancelled registration window for the semester, unarchived offerings, remaining credits, completed prerequisites and no existing enrollment in that course/semester. Eligibility results are advisory; the enrollment request rechecks every rule inside a transaction. The student's ID is always taken from the authenticated principal.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/enrollments/eligible-offerings?q=&page=0&size=20` | List offerings the current student can enroll in |
+| POST | `/api/v1/enrollments` | Enroll in `{ "offeringId": "…" }`; returns `201` and a receipt |
+| GET | `/api/v1/enrollments/me` | List only the current student's enrollments |
+| GET | `/api/v1/enrollments/{id}` | Read an enrollment only when it belongs to the current student |
+| GET | `/api/v1/enrollments/notifications/me` | Read persisted enrollment confirmations for the current student |
+| GET / POST | `/api/v1/admin/enrollment-windows` | List/create windows; requires `ENROLLMENT_WINDOW_MANAGE` |
+| PUT / DELETE | `/api/v1/admin/enrollment-windows/{id}` | Edit/cancel a window; cancellation is retained as a record |
+
+Enrollment records and confirmations are committed together. PostgreSQL atomically increments `seats_taken` only while it is below capacity; the database check and unique student/course/semester constraint protect against overselling and duplicate sections. Prerequisites count only courses recorded with `COMPLETED` status; this phase validates that history but does not add a grading/completion workflow. Confirmation is an in-app enrollment receipt; general notification delivery remains in its later roadmap phase.
 
 ## 8. Error contract
 
@@ -448,7 +466,7 @@ Configure the frontend API base URL through an environment variable (for example
 
 ### Environment variables
 
-Compose reads `infrastructure/.env` for its container settings. When running the backend directly on your machine, Spring reads process environment variables (not the `.env` file); its defaults match the example values. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, and `APP_PORT` in your shell if you change those settings. Typical configuration names are:
+Compose reads `infrastructure/.env` for its container settings. The backend also imports `infrastructure/.env` when started with `mvn spring-boot:run` from either the repository root or `backend/`; variables set in the process environment still take priority. Keep the file private and untracked. Typical configuration names are:
 
 ```dotenv
 DB_URL=jdbc:postgresql://localhost:5432/unisphere_db
@@ -474,7 +492,7 @@ APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD=
 APP_CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-Spring reads process environment variables (not `infrastructure/.env`) when running directly on your machine. `JWT_SECRET` is required and the backend rejects values shorter than 32 bytes. Keep the generated value private and out of Git. Validation, authorization, and unexpected server errors use RFC 9457 Problem Details with a safe error code, timestamp, and request ID. Responses include the `X-Request-ID` header; callers may supply a 1–64 character safe request ID, otherwise the server generates one. CORS accepts the explicit comma-separated origins in `APP_CORS_ALLOWED_ORIGINS`.
+`JWT_SECRET` is required and the backend rejects values shorter than 32 bytes. Keep the generated value private and out of Git. Validation, authorization, and unexpected server errors use RFC 9457 Problem Details with a safe error code, timestamp, and request ID. Responses include the `X-Request-ID` header; callers may supply a 1–64 character safe request ID, otherwise the server generates one. CORS accepts the explicit comma-separated origins in `APP_CORS_ALLOWED_ORIGINS`.
 
 The checked-in Compose file provides PostgreSQL 17, Redis 7 and Mailpit with persistent database/cache volumes and container health checks. The frontend root route remains a styled placeholder; identity is currently demonstrable through the API/Swagger and local Mailpit, while frontend auth screens are part of the later frontend phase.
 

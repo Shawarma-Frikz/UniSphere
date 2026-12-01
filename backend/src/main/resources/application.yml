@@ -1,6 +1,10 @@
 spring:
   application:
     name: unisphere-backend
+  # Support both `mvn spring-boot:run` from backend/ and runs launched at repo root.
+  # Spring Boot parses KEY=value .env files as properties; process variables still override them.
+  config:
+    import: optional:file:./infrastructure/.env[.properties],optional:file:../infrastructure/.env[.properties]
   mvc:
     throw-exception-if-no-handler-found: true
   datasource:
