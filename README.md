@@ -398,6 +398,12 @@ Protect login, OTP, password reset and expensive search endpoints with a Redis-b
 
 Do not claim performance gains without measuring them.
 
+The backend caches public catalogue pages in Redis only. Cache names and TTLs are: `catalogue-faculties` (10 minutes), `catalogue-departments` (10 minutes), `catalogue-years` (10 minutes), `catalogue-semesters` (5 minutes), `catalogue-courses` (5 minutes) and `catalogue-offerings` (2 minutes). Keys include normalized filters and pagination and are hashed before storage. Catalogue writes advance one cache generation after PostgreSQL commits, invalidating all six groups. Private account, grade, OTP and token data are never cached.
+
+If Redis is unavailable, catalogue reads go directly to PostgreSQL and cache failures are counted; writes still succeed against PostgreSQL. An invalidation failure can leave an old cache generation usable until its maximum TTL expires. Authentication rate limiting instead fails closed with `503` while Redis is down. Login and OTP actions use account and source-IP limits; text searches across the public catalogue are limited to 30 requests per source IP per minute. Limits return a safe Problem Details response, `429`, and `Retry-After`.
+
+HTTP request latency and status counts are recorded as `http.server.requests`; cache hits, misses, invalidations, cache failures and rate-limit outcomes have `unisphere.*` metrics. `/actuator/metrics` is restricted to `SUPER_ADMIN`; health remains public with details hidden. Console logs use ECS JSON and include the validated/generated `requestId`, HTTP method, status and duration. Request bodies, query strings, authorization headers, passwords, OTPs and tokens are not included in request logs.
+
 ## 11. Frontend rules
 
 - Follow `graphic-charter.html` as the visual source of truth.

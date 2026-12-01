@@ -70,6 +70,7 @@ public class SecurityConfiguration {
                         "/api/v1/auth/csrf", "/api/v1/auth/refresh", "/api/v1/auth/logout",
                         "/actuator/health", "/actuator/health/**",
                         "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/catalogue/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/catalogue/**").hasAnyRole("ADMIN", "SUPER_ADMIN")

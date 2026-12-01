@@ -5,7 +5,9 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import com.unisphere.common.api.RequestRateLimiter;
 import com.unisphere.catalogue.api.CatalogueDtos.*;
 import com.unisphere.catalogue.application.CatalogueService;
 import com.unisphere.catalogue.domain.CatalogueModels.*;
@@ -17,23 +19,25 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name="Academic catalogue", description="Public academic catalogue reads and permission-protected administrative maintenance")
 public class CatalogueController {
     private final CatalogueService service;
-    public CatalogueController(CatalogueService service){this.service=service;}
+    private final RequestRateLimiter rateLimiter;
+    public CatalogueController(CatalogueService service,RequestRateLimiter rateLimiter){this.service=service;this.rateLimiter=rateLimiter;}
+    private void limitSearch(String query,HttpServletRequest request){if(query!=null&&!query.isBlank())rateLimiter.check("catalogue-search",request.getRemoteAddr(),30,60);}
 
     @GetMapping("/faculties") @Operation(summary="Search faculties")
-    public PageResponse<Faculty> faculties(@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.faculties(q,page,size));}
+    public PageResponse<Faculty> faculties(@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.faculties(q,page,size));}
     @GetMapping("/faculties/{id}") public Faculty faculty(@PathVariable UUID id){return service.faculty(id);}
     @GetMapping("/departments") @Operation(summary="Search departments, optionally by faculty")
-    public PageResponse<Department> departments(@RequestParam(required=false) UUID facultyId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.departments(facultyId,q,page,size));}
+    public PageResponse<Department> departments(@RequestParam(required=false) UUID facultyId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.departments(facultyId,q,page,size));}
     @GetMapping("/departments/{id}") public Department department(@PathVariable UUID id){return service.department(id);}
-    @GetMapping("/academic-years") public PageResponse<AcademicYear> years(@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.years(q,page,size));}
+    @GetMapping("/academic-years") public PageResponse<AcademicYear> years(@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.years(q,page,size));}
     @GetMapping("/academic-years/{id}") public AcademicYear year(@PathVariable UUID id){return service.year(id);}
     @GetMapping("/semesters") public PageResponse<Semester> semesters(@RequestParam(required=false) UUID academicYearId,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.semesters(academicYearId,page,size));}
     @GetMapping("/semesters/{id}") public Semester semester(@PathVariable UUID id){return service.semester(id);}
     @GetMapping("/courses") @Operation(summary="Search courses by title/code and department")
-    public PageResponse<Course> courses(@RequestParam(required=false) UUID departmentId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.courses(departmentId,q,page,size));}
+    public PageResponse<Course> courses(@RequestParam(required=false) UUID departmentId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.courses(departmentId,q,page,size));}
     @GetMapping("/courses/{id}") public Course course(@PathVariable UUID id){return service.course(id);}
     @GetMapping("/offerings") @Operation(summary="Search course offerings by course and semester")
-    public PageResponse<Offering> offerings(@RequestParam(required=false) UUID courseId,@RequestParam(required=false) UUID semesterId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return page(service.offerings(courseId,semesterId,q,page,size));}
+    public PageResponse<Offering> offerings(@RequestParam(required=false) UUID courseId,@RequestParam(required=false) UUID semesterId,@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.offerings(courseId,semesterId,q,page,size));}
     @GetMapping("/offerings/{id}") public Offering offering(@PathVariable UUID id){return service.offering(id);}
 
     @PostMapping("/faculties") @PreAuthorize("hasAuthority('CATALOGUE_WRITE')") public ResponseEntity<Void> createFaculty(@Valid @RequestBody FacultyRequest r){UUID id=service.createFaculty(r);return created("faculties",id);}

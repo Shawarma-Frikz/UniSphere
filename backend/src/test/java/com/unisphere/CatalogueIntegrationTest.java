@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.doThrow;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,6 +17,9 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.unisphere.identity.application.IdentityRateLimiter;
+import com.unisphere.identity.application.RateLimitExceededException;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.MOCK, properties={
     "security.jwt.secret=catalogue-integration-test-secret-at-least-32-bytes",
@@ -27,6 +31,7 @@ import org.springframework.test.web.servlet.MvcResult;
 class CatalogueIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @MockitoBean IdentityRateLimiter rateLimiter;
 
     @BeforeEach void clearCatalogue(){
         jdbc.update("DELETE FROM academic_teaching_assignments"); jdbc.update("DELETE FROM academic_course_offerings");
@@ -85,6 +90,17 @@ class CatalogueIntegrationTest {
         mvc.perform(post("/api/v1/catalogue/faculties").with(admin("CATALOGUE_WRITE")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"SCI\",\"name\":\"Duplicate\"}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CATALOGUE_CONFLICT"));
+    }
+
+    @Test void expensiveCatalogueSearchReturnsRetryable429WhenRateLimitIsReached() throws Exception {
+        doThrow(new RateLimitExceededException(37)).when(rateLimiter)
+                .check("catalogue-search", "127.0.0.1", 30, 60);
+
+        mvc.perform(get("/api/v1/catalogue/courses").param("q", "calculus"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "37"))
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"))
+                .andExpect(jsonPath("$.requestId").exists());
     }
 
     private String created(String path,String json) throws Exception {

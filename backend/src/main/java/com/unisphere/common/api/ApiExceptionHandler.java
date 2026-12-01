@@ -17,6 +17,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.HttpHeaders;
+import org.springframework.beans.factory.ObjectProvider;
+import io.micrometer.core.instrument.MeterRegistry;
 import com.unisphere.identity.application.IdentityException;
 import com.unisphere.identity.application.RateLimitExceededException;
 import com.unisphere.catalogue.application.CatalogueException;
@@ -27,6 +29,12 @@ import com.unisphere.complaints.application.ComplaintException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    private final ObjectProvider<MeterRegistry> meterRegistry;
+
+    public ApiExceptionHandler(ObjectProvider<MeterRegistry> meterRegistry) {
+        this.meterRegistry = meterRegistry;
+    }
+
     @ExceptionHandler(IdentityException.class)
     ResponseEntity<ProblemDetail> identity(IdentityException exception, HttpServletRequest request) {
         ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
@@ -69,6 +77,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(RateLimitExceededException.class)
     ResponseEntity<ProblemDetail> rateLimit(RateLimitExceededException exception, HttpServletRequest request) {
+        MeterRegistry meters = meterRegistry.getIfAvailable();
+        if (meters != null) meters.counter("unisphere.rate_limit.rejections").increment();
         ProblemDetail problem = problem(HttpStatus.TOO_MANY_REQUESTS, "Too many requests", "RATE_LIMIT_EXCEEDED", request);
         problem.setDetail("Too many attempts were made. Wait before trying again.");
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)

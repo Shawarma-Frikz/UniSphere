@@ -71,10 +71,23 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,metrics
   endpoint:
     health:
       probes:
         enabled: true
       show-details: never
       show-components: never
+  metrics:
+    tags:
+      application: unisphere-backend
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+unisphere:
+  cache:
+    enabled: ${UNISPHERE_CACHE_ENABLED:true}
+logging:
+  structured:
+    format:
+      console: ecs
