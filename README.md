@@ -249,7 +249,16 @@ Recommended endpoints include:
 | POST | `/api/v1/enrollments` | Enroll current student |
 | GET | `/api/v1/enrollments/me` | Current student's enrollment history |
 | GET | `/api/v1/timetable/me` | Current timetable |
+| GET | `/api/v1/resources` | Search active rooms, labs and equipment |
+| POST | `/api/v1/sessions` | Schedule an assigned course session in an available room/lab |
+| GET | `/api/v1/sessions/{id}/roster` | Assigned professor or authorized administrator reads a session roster |
+| POST | `/api/v1/sessions/{id}/attendance` | Assigned professor records enrolled students' attendance |
+| GET | `/api/v1/attendance/me` | Student reads their own attendance history |
 | POST | `/api/v1/reservations` | Request reservation |
+| GET | `/api/v1/reservations/me` | List own reservation requests |
+| POST | `/api/v1/reservations/{id}/cancel` | Cancel own pending/approved reservation |
+| GET | `/api/v1/admin/reservations` | Review pending requests (permission required) |
+| PUT | `/api/v1/admin/reservations/{id}/decision` | Approve or reject a pending request |
 | POST | `/api/v1/complaints` | Submit complaint |
 | GET | `/api/v1/notifications` | Current notifications |
 
@@ -285,6 +294,12 @@ Students use `/api/v1/enrollments` with a valid `STUDENT` access token. Eligibil
 | PUT / DELETE | `/api/v1/admin/enrollment-windows/{id}` | Edit/cancel a window; cancellation is retained as a record |
 
 Enrollment records and confirmations are committed together. PostgreSQL atomically increments `seats_taken` only while it is below capacity; the database check and unique student/course/semester constraint protect against overselling and duplicate sections. Prerequisites count only courses recorded with `COMPLETED` status; this phase validates that history but does not add a grading/completion workflow. Confirmation is an in-app enrollment receipt; general notification delivery remains in its later roadmap phase.
+
+### Timetable, attendance and resources
+
+Rooms, labs and equipment are managed by administrators. Administrators can schedule sessions; an assigned professor can schedule only their own course sessions. Scheduling rejects overlapping use of a room, professor, or enrolled student, and also checks active reservations. Resource-row and identity-row locks serialize competing requests. Students and professors can read only timetables derived from their own enrollment/teaching assignments. An assigned professor records attendance for currently enrolled students; students can read only their own attendance. Reservation requests start in `PENDING`; an administrator with `RESERVATION_REVIEW` can approve or reject, and the requester can cancel their own pending or approved request. Conflicts are checked again when approving, so pending requests do not reserve a slot permanently.
+
+The schedule/resource/reservation schema is added by Flyway V5 and can be applied from an empty database. The feature is API-first; role-based screens are planned for the later frontend phase. Automated workflow and concurrency tests pass on H2. The local PostgreSQL 17 database migrated from V4 to V5 successfully, and the backend started against it with Hibernate schema validation enabled. Reservation-lock concurrency is covered by the H2 integration test; a separate PostgreSQL concurrency test is not yet configured.
 
 ## 8. Error contract
 

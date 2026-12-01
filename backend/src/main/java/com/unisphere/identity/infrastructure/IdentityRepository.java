@@ -42,6 +42,10 @@ public class IdentityRepository {
         return jdbc.query("SELECT * FROM identity_users WHERE id = ?", userMapper(), id).stream().findFirst();
     }
 
+    public boolean lockActiveVerifiedRole(UUID id,String role){
+        return !jdbc.query("SELECT u.id FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.id=? AND u.status='ACTIVE' AND u.email_verified_at IS NOT NULL AND r.role_name=? FOR UPDATE",(rs,n)->rs.getObject(1,UUID.class),id,role).isEmpty();
+    }
+
     public List<IdentityUser> findUsers(int limit, long offset) {
         return jdbc.query("SELECT * FROM identity_users ORDER BY created_at DESC, id LIMIT ? OFFSET ?",
                 userMapper(), limit, offset);

@@ -16,4 +16,14 @@ public class DatabaseIdentityDirectory implements IdentityDirectory {
                 .filter(user -> user.roles().contains("PROFESSOR"))
                 .isPresent();
     }
+
+    @Override public java.util.Optional<String> activeStudentDisplayName(UUID userId){
+        return repository.findById(userId)
+                .filter(user -> user.status()==AccountStatus.ACTIVE && user.emailVerifiedAt()!=null)
+                .filter(user -> user.roles().contains("STUDENT"))
+                .map(com.unisphere.identity.domain.IdentityUser::displayName);
+    }
+
+    @Override public boolean lockActiveVerifiedProfessor(UUID userId){return repository.lockActiveVerifiedRole(userId,"PROFESSOR");}
+    @Override public boolean lockActiveVerifiedStudent(UUID userId){return repository.lockActiveVerifiedRole(userId,"STUDENT");}
 }
