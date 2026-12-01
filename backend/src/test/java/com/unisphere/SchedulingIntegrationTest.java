@@ -22,11 +22,9 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import com.unisphere.catalogue.api.EnrollmentCatalogueDirectory.OfferingDetails;
 import com.unisphere.scheduling.api.SchedulingDtos.*;
 import com.unisphere.scheduling.application.SchedulingException;
 import com.unisphere.scheduling.application.SchedulingService;
-import com.unisphere.scheduling.domain.SchedulingModels.Resource;
 import com.unisphere.scheduling.domain.SchedulingModels.Session;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.MOCK,properties={
