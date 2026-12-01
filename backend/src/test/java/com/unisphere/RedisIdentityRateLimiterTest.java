@@ -20,8 +20,7 @@ class RedisIdentityRateLimiterTest {
         SimpleMeterRegistry meters = new SimpleMeterRegistry();
         RedisIdentityRateLimiter limiter = new RedisIdentityRateLimiter(redis, meters);
         doThrow(new RedisConnectionFailureException("private connection details"))
-                .when(redis).execute(any(),
-                        anyList(), any(), any());
+                .when(redis).execute(any(), anyList(), any(Object[].class));
 
         IdentityException exception = assertThrows(IdentityException.class,
                 () -> limiter.check("login", "hashed-key", 8, 900));

@@ -21,7 +21,7 @@ public class CatalogueController {
     private final CatalogueService service;
     private final RequestRateLimiter rateLimiter;
     public CatalogueController(CatalogueService service,RequestRateLimiter rateLimiter){this.service=service;this.rateLimiter=rateLimiter;}
-    private void limitSearch(String query,HttpServletRequest request){if(query!=null&&!query.isBlank())rateLimiter.check("catalogue-search",request.getRemoteAddr(),30,60);}
+    private void limitSearch(String query,HttpServletRequest request){if(query!=null&&!query.isBlank())rateLimiter.check("catalogue-search",request.getRemoteAddr(),120,60);}
 
     @GetMapping("/faculties") @Operation(summary="Search faculties")
     public PageResponse<Faculty> faculties(@RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,HttpServletRequest request){limitSearch(q,request);return page(service.faculties(q,page,size));}

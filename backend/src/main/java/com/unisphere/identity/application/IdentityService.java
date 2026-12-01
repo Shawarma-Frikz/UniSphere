@@ -67,7 +67,7 @@ public class IdentityService {
         String email = normalizeEmail(emailInput);
         checkEmail(email);
         validatePassword(password);
-        rateLimiter.check("register", email, clientIp, 3, 10, RATE_WINDOW_SECONDS);
+        rateLimiter.check("register", email, clientIp, 3, 30, RATE_WINDOW_SECONDS);
         if (repository.findByEmail(email).isPresent()) return;
 
         Instant now = clock.instant();
@@ -83,7 +83,7 @@ public class IdentityService {
     public void resendVerification(String emailInput, String clientIp) {
         String email = normalizeEmail(emailInput);
         checkEmail(email);
-        rateLimiter.check("verification-resend", email, clientIp, 3, 10, RATE_WINDOW_SECONDS);
+        rateLimiter.check("verification-resend", email, clientIp, 3, 60, RATE_WINDOW_SECONDS);
         IdentityUser user = repository.findByEmail(email).orElse(null);
         if (user == null || user.status() != AccountStatus.PENDING_VERIFICATION) return;
         if (!cooldownElapsed(user.id(), OtpPurpose.EMAIL_VERIFICATION)) return;
@@ -93,7 +93,7 @@ public class IdentityService {
     @Transactional(noRollbackFor = IdentityException.class)
     public void verifyEmail(String emailInput, String code, String clientIp) {
         String email = normalizeEmail(emailInput);
-        rateLimiter.check("verification-confirm", email, clientIp, 10, 20, RATE_WINDOW_SECONDS);
+        rateLimiter.check("verification-confirm", email, clientIp, 10, 300, RATE_WINDOW_SECONDS);
         IdentityUser user = repository.findByEmail(email).orElse(null);
         OtpChallenge challenge = user == null ? null : repository.latestOtpForUpdate(user.id(), OtpPurpose.EMAIL_VERIFICATION).orElse(null);
         validateOtp(user, challenge, OtpPurpose.EMAIL_VERIFICATION, code);
@@ -106,7 +106,7 @@ public class IdentityService {
     @Transactional(noRollbackFor = IdentityException.class)
     public TokenPair login(String emailInput, String password, String clientIp, String userAgent) {
         String email = normalizeEmail(emailInput);
-        rateLimiter.check("login", email, clientIp, 8, 30, RATE_WINDOW_SECONDS);
+        rateLimiter.check("login", email, clientIp, 8, 600, RATE_WINDOW_SECONDS);
         IdentityUser user = repository.findByEmail(email).orElse(null);
         boolean passwordMatches = passwordEncoder.matches(password, user == null ? dummyPasswordHash : user.passwordHash());
         if (user == null || !passwordMatches || user.status() != AccountStatus.ACTIVE || user.emailVerifiedAt() == null) {
@@ -161,7 +161,7 @@ public class IdentityService {
     public void requestPasswordReset(String emailInput, String clientIp) {
         String email = normalizeEmail(emailInput);
         checkEmail(email);
-        rateLimiter.check("password-reset-request", email, clientIp, 3, 10, RATE_WINDOW_SECONDS);
+        rateLimiter.check("password-reset-request", email, clientIp, 3, 60, RATE_WINDOW_SECONDS);
         IdentityUser user = repository.findByEmail(email).orElse(null);
         if (user == null || user.status() != AccountStatus.ACTIVE || user.emailVerifiedAt() == null) return;
         if (!cooldownElapsed(user.id(), OtpPurpose.PASSWORD_RESET)) return;
@@ -173,7 +173,7 @@ public class IdentityService {
         String email = normalizeEmail(emailInput);
         checkEmail(email);
         validatePassword(newPassword);
-        rateLimiter.check("password-reset-confirm", email, clientIp, 10, 20, RATE_WINDOW_SECONDS);
+        rateLimiter.check("password-reset-confirm", email, clientIp, 10, 300, RATE_WINDOW_SECONDS);
         IdentityUser user = repository.findByEmail(email).orElse(null);
         OtpChallenge challenge = user == null ? null : repository.latestOtpForUpdate(user.id(), OtpPurpose.PASSWORD_RESET).orElse(null);
         validateOtp(user, challenge, OtpPurpose.PASSWORD_RESET, code);

@@ -94,7 +94,7 @@ class CatalogueIntegrationTest {
 
     @Test void expensiveCatalogueSearchReturnsRetryable429WhenRateLimitIsReached() throws Exception {
         doThrow(new RateLimitExceededException(37)).when(rateLimiter)
-                .check("catalogue-search", "127.0.0.1", 30, 60);
+                .check("catalogue-search", "127.0.0.1", 120, 60);
 
         mvc.perform(get("/api/v1/catalogue/courses").param("q", "calculus"))
                 .andExpect(status().isTooManyRequests())
