@@ -80,7 +80,7 @@ class CatalogueIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_PAGE"));
         mvc.perform(post("/api/v1/catalogue/academic-years").with(admin("CATALOGUE_WRITE")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Bad year\",\"startsOn\":\"2027-01-01\",\"endsOn\":\"2026-01-01\"}"))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("INVALID_DATE_RANGE"));
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("INVALID_DATE_RANGE"));
         created("/faculties","{\"code\":\"SCI\",\"name\":\"Science\"}");
         mvc.perform(post("/api/v1/catalogue/faculties").with(admin("CATALOGUE_WRITE")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"SCI\",\"name\":\"Duplicate\"}"))

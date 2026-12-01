@@ -62,6 +62,6 @@ public class CatalogueService {
     private static String norm(String value){return value.trim();} private static String normCode(String value){return value.trim().toUpperCase(Locale.ROOT);} private static String clean(String value){return value==null||value.isBlank()?null:value.trim();}
     private static void require(boolean condition,String code,String detail){if(!condition)throw bad(code,detail);}
     private static <T> T found(T value,String code){if(value==null)throw new CatalogueException(HttpStatus.NOT_FOUND,code,"Catalogue record was not found.");return value;}
-    private static CatalogueException bad(String code,String detail){return new CatalogueException(HttpStatus.UNPROCESSABLE_ENTITY,code,detail);}
+    private static CatalogueException bad(String code,String detail){return new CatalogueException(HttpStatus.UNPROCESSABLE_CONTENT,code,detail);}
     private static void write(Runnable action){try{action.run();}catch(DataIntegrityViolationException ex){throw new CatalogueException(HttpStatus.CONFLICT,"CATALOGUE_CONFLICT","A matching catalogue record already exists or the change conflicts with related records.");}}
 }
