@@ -15,13 +15,12 @@ import com.unisphere.identity.infrastructure.RedisIdentityRateLimiter;
 
 class RedisIdentityRateLimiterTest {
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
     void failsClosedWithSafeServiceUnavailableWhenRedisIsDown() {
         StringRedisTemplate redis = org.mockito.Mockito.mock(StringRedisTemplate.class);
         SimpleMeterRegistry meters = new SimpleMeterRegistry();
         RedisIdentityRateLimiter limiter = new RedisIdentityRateLimiter(redis, meters);
         doThrow(new RedisConnectionFailureException("private connection details"))
-                .when(redis).execute(any(org.springframework.data.redis.core.script.RedisScript.class),
+                .when(redis).execute(any(),
                         anyList(), any(), any());
 
         IdentityException exception = assertThrows(IdentityException.class,
