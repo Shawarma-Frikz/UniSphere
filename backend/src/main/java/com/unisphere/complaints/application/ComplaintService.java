@@ -7,7 +7,6 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.unisphere.audit.domain.AuditEvent;
 import com.unisphere.common.api.AuditTrail;
 import com.unisphere.communication.api.CommunicationGateway;
 import com.unisphere.complaints.api.ComplaintDtos.*;
