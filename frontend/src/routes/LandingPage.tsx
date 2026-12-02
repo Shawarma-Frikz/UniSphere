@@ -177,8 +177,21 @@ export function LandingPage() {
               </a>
               {isAuthenticated && user ? (
                 <>
-                  <ActionLink to={ROUTES.login} variant="secondary">
-                    {user.displayName}
+                  <ActionLink
+                    to={
+                      user.roles.includes('PROFESSOR')
+                        ? ROUTES.professor
+                        : user.roles.includes('STUDENT')
+                          ? ROUTES.student
+                          : ROUTES.login
+                    }
+                    variant="secondary"
+                  >
+                    {user.roles.includes('PROFESSOR')
+                      ? 'Professor Overview'
+                      : user.roles.includes('STUDENT')
+                        ? 'Student Overview'
+                        : user.displayName}
                   </ActionLink>
                   <button
                     type="button"

@@ -6,8 +6,10 @@ import { ROUTES } from './routes';
 import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
+import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
 import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
+import { StudentOverviewPage } from '../routes/StudentOverviewPage';
 import { VerifyEmailPage } from '../routes/VerifyEmailPage';
 
 export default function App() {
@@ -21,6 +23,8 @@ export default function App() {
           <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
           <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
           <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
+          <Route path={ROUTES.student} element={<StudentOverviewPage />} />
+          <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

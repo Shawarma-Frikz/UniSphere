@@ -92,6 +92,118 @@ export interface PasswordResetRequest {
   newPassword: string;
 }
 
+export interface EligibleOffering {
+  id: string;
+  courseId: string;
+  courseCode: string;
+  courseTitle: string;
+  credits: number;
+  semesterId: string;
+  semesterName: string;
+  sectionCode: string;
+  capacity: number;
+  seatsTaken: number;
+}
+
+export interface EnrollmentResponse {
+  id: string;
+  offeringId: string;
+  courseId: string;
+  semesterId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionCode: string;
+  semesterName: string;
+  credits: number;
+  status: string;
+  enrolledAt: string;
+}
+
+export interface SessionResponse {
+  id: string;
+  offeringId: string;
+  resourceId: string;
+  professorId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionCode: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  resourceCode: string;
+  resourceName: string;
+  resourceLocation: string | null;
+}
+
+export interface AttendanceResponse {
+  id: string;
+  sessionId: string;
+  studentId: string;
+  studentName: string | null;
+  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+  note: string | null;
+  recordedAt: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionCode: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ReservationResponse {
+  id: string;
+  resourceId: string;
+  resourceCode: string;
+  resourceName: string;
+  requesterId: string;
+  purpose: string;
+  startsAt: string;
+  endsAt: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  reviewedBy: string | null;
+  reviewNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ComplaintResponse {
+  id: string;
+  ticketCode: string;
+  ownerId: string;
+  category: string;
+  title: string;
+  description: string;
+  status: 'OPEN' | 'IN_PROGRESS' | 'WAITING_FOR_STUDENT' | 'RESOLVED' | 'CLOSED';
+  assigneeId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt: string | null;
+}
+
+export interface NotificationResponse {
+  id: string;
+  category: string;
+  title: string;
+  message: string;
+  entityType: string | null;
+  entityId: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface UnreadCountResponse {
+  count: number;
+}
+
+export interface AnnouncementResponse {
+  id: string;
+  title: string;
+  body: string;
+  audienceRoles: string[];
+  publisherId: string;
+  publishedAt: string;
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;

@@ -5,4 +5,6 @@ export const ROUTES = {
   verifyEmail: '/verify-email',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  student: '/student',
+  professor: '/professor',
 } as const;

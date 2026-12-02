@@ -175,10 +175,22 @@ export function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
-            <ActionLink to={ROUTES.home} variant="primary" className="flex-1">
-              <span>Return to UniSphere</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </ActionLink>
+            {user.roles.includes('PROFESSOR') ? (
+              <ActionLink to={ROUTES.professor} variant="primary" className="flex-1">
+                <span>Open Professor Overview</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </ActionLink>
+            ) : user.roles.includes('STUDENT') ? (
+              <ActionLink to={ROUTES.student} variant="primary" className="flex-1">
+                <span>Open Student Overview</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </ActionLink>
+            ) : (
+              <ActionLink to={ROUTES.home} variant="primary" className="flex-1">
+                <span>Return to UniSphere</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </ActionLink>
+            )}
             <button
               type="button"
               onClick={() => void handleSignOut()}
