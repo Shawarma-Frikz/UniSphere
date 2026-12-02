@@ -1,6 +1,7 @@
 import { apiClient, normalizeApiError } from './apiClient';
 import { API_ENDPOINTS } from './endpoints';
 import type {
+  AcademicYear,
   Course,
   Department,
   Faculty,
@@ -12,11 +13,14 @@ import type {
 
 export const publicQueryKeys = {
   foundation: ['public', 'foundation'] as const,
-  faculties: (page: number, size: number) => ['public', 'faculties', page, size] as const,
+  faculties: (page: number, size: number, q = '') =>
+    ['public', 'faculties', page, size, q] as const,
   departments: (page: number, size: number, facultyId = '', q = '') =>
     ['public', 'departments', page, size, facultyId, q] as const,
-  semesters: (page: number, size: number) =>
-    ['public', 'semesters', page, size] as const,
+  academicYears: (page: number, size: number, q = '') =>
+    ['public', 'academic-years', page, size, q] as const,
+  semesters: (page: number, size: number, academicYearId = '') =>
+    ['public', 'semesters', page, size, academicYearId] as const,
   courses: (page: number, size: number, q = '', departmentId = '') =>
     ['public', 'courses', page, size, q, departmentId] as const,
   courseDetail: (id: string) => ['public', 'course', id] as const,
@@ -52,12 +56,43 @@ export async function fetchPublicFaculties(
   page = 0,
   size = 6,
   signal?: AbortSignal,
+  q = '',
 ): Promise<PageResponse<Faculty>> {
+  const trimmedQuery = q.trim();
   try {
     const response = await apiClient.get<PageResponse<Faculty>>(
       API_ENDPOINTS.catalogue.faculties,
       {
-        params: { page, size },
+        params: {
+          page,
+          size,
+          ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchPublicAcademicYears(
+  page = 0,
+  size = 50,
+  q = '',
+  signal?: AbortSignal,
+): Promise<PageResponse<AcademicYear>> {
+  const trimmedQuery = q.trim();
+  try {
+    const response = await apiClient.get<PageResponse<AcademicYear>>(
+      API_ENDPOINTS.catalogue.academicYears,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
+        },
         signal,
       },
     );
@@ -99,12 +134,18 @@ export async function fetchPublicSemesters(
   page = 0,
   size = 50,
   signal?: AbortSignal,
+  academicYearId = '',
 ): Promise<PageResponse<Semester>> {
+  const trimmedYear = academicYearId.trim();
   try {
     const response = await apiClient.get<PageResponse<Semester>>(
       API_ENDPOINTS.catalogue.semesters,
       {
-        params: { page, size },
+        params: {
+          page,
+          size,
+          ...(trimmedYear.length > 0 ? { academicYearId: trimmedYear } : {}),
+        },
         signal,
       },
     );

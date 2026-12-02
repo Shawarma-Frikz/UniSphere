@@ -2,8 +2,13 @@ export const API_ENDPOINTS = {
   foundation: '',
   catalogue: {
     faculties: '/catalogue/faculties',
+    facultyById: (id: string) => `/catalogue/faculties/${id}`,
     departments: '/catalogue/departments',
+    departmentById: (id: string) => `/catalogue/departments/${id}`,
+    academicYears: '/catalogue/academic-years',
+    academicYearById: (id: string) => `/catalogue/academic-years/${id}`,
     semesters: '/catalogue/semesters',
+    semesterById: (id: string) => `/catalogue/semesters/${id}`,
     courses: '/catalogue/courses',
     courseById: (id: string) => `/catalogue/courses/${id}`,
     offerings: '/catalogue/offerings',

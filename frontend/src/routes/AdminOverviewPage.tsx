@@ -408,6 +408,16 @@ export function AdminOverviewPage() {
       icon: Users,
       badge: canReadUsers ? usersQuery.data?.totalElements : undefined,
     },
+    {
+      label: 'Organization',
+      href: ROUTES.adminOrganization,
+      icon: Building2,
+    },
+    {
+      label: 'Catalogue Workspace',
+      href: ROUTES.adminCatalogue,
+      icon: BookOpen,
+    },
   ];
 
   function refreshAll() {

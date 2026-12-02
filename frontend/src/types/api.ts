@@ -29,6 +29,58 @@ export interface Department {
   archivedAt: string | null;
 }
 
+export interface AcademicYear {
+  id: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  archivedAt: string | null;
+}
+
+export interface FacultyRequest {
+  code: string;
+  name: string;
+  description?: string | null;
+}
+
+export interface DepartmentRequest {
+  facultyId: string;
+  code: string;
+  name: string;
+  description?: string | null;
+}
+
+export interface AcademicYearRequest {
+  name: string;
+  startsOn: string;
+  endsOn: string;
+}
+
+export interface SemesterRequest {
+  academicYearId: string;
+  code: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+}
+
+export interface CourseRequest {
+  departmentId: string;
+  code: string;
+  title: string;
+  description?: string | null;
+  credits: number;
+  prerequisiteIds: string[];
+}
+
+export interface OfferingRequest {
+  courseId: string;
+  semesterId: string;
+  sectionCode: string;
+  capacity: number;
+  professorIds: string[];
+}
+
 export interface Semester {
   id: string;
   academicYearId: string;

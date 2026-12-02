@@ -4,6 +4,8 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AuthProvider } from './AuthContext';
 import { queryClient } from './queryClient';
 import { ROUTES } from './routes';
+import { AdminCataloguePage } from '../routes/AdminCataloguePage';
+import { AdminOrganizationPage } from '../routes/AdminOrganizationPage';
 import { AdminOverviewPage } from '../routes/AdminOverviewPage';
 import { CataloguePage } from '../routes/CataloguePage';
 import { EnrollPage } from '../routes/EnrollPage';
@@ -61,6 +63,8 @@ export default function App() {
             <Route path={ROUTES.professorGrades} element={<ProfessorGradesPage />} />
             <Route path={ROUTES.professorCommunications} element={<ProfessorCommunicationsPage />} />
             <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
+            <Route path={ROUTES.adminOrganization} element={<AdminOrganizationPage />} />
+            <Route path={ROUTES.adminCatalogue} element={<AdminCataloguePage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />
             <Route path={ROUTES.settings} element={<SettingsPage />} />

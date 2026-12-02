@@ -21,6 +21,8 @@ export const ROUTES = {
   professorGrades: '/professor/grades',
   professorCommunications: '/professor/communications',
   admin: '/admin',
+  adminOrganization: '/admin/organization',
+  adminCatalogue: '/admin/catalogue',
   superAdmin: '/super-admin',
   profile: '/profile',
   settings: '/settings',
