@@ -419,6 +419,11 @@ export function StudentOverviewPage() {
       href: ROUTES.studentAttendance,
       icon: ClipboardList,
     },
+    {
+      label: 'Grades',
+      href: ROUTES.studentGrades,
+      icon: BookOpen,
+    },
   ];
 
   const nextActions: Array<{

@@ -19,6 +19,7 @@ import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
 import { SettingsPage } from '../routes/SettingsPage';
 import { StudentAttendancePage } from '../routes/StudentAttendancePage';
+import { StudentGradesPage } from '../routes/StudentGradesPage';
 import { StudentOverviewPage } from '../routes/StudentOverviewPage';
 import { StudentTimetablePage } from '../routes/StudentTimetablePage';
 import { SuperAdminOverviewPage } from '../routes/SuperAdminOverviewPage';
@@ -41,6 +42,7 @@ export default function App() {
             <Route path={ROUTES.student} element={<StudentOverviewPage />} />
             <Route path={ROUTES.studentTimetable} element={<StudentTimetablePage />} />
             <Route path={ROUTES.studentAttendance} element={<StudentAttendancePage />} />
+            <Route path={ROUTES.studentGrades} element={<StudentGradesPage />} />
             <Route path={ROUTES.enroll} element={<EnrollPage />} />
             <Route path={ROUTES.enrollments} element={<MyEnrollmentsPage />} />
             <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />

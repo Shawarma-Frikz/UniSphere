@@ -8,6 +8,7 @@ export const ROUTES = {
   student: '/student',
   studentTimetable: '/student/timetable',
   studentAttendance: '/student/attendance',
+  studentGrades: '/student/grades',
   catalogue: '/catalogue',
   enroll: '/enroll',
   enrollments: '/enrollments',
