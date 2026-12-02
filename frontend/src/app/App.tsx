@@ -14,7 +14,9 @@ import { MyEnrollmentsPage } from '../routes/MyEnrollmentsPage';
 import { NotFoundPage } from '../routes/NotFoundPage';
 import { NotificationsPage } from '../routes/NotificationsPage';
 import { ProfessorAttendancePage } from '../routes/ProfessorAttendancePage';
+import { ProfessorCommunicationsPage } from '../routes/ProfessorCommunicationsPage';
 import { ProfessorCoursesPage } from '../routes/ProfessorCoursesPage';
+import { ProfessorGradesPage } from '../routes/ProfessorGradesPage';
 import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
 import { ProfessorRosterPage } from '../routes/ProfessorRosterPage';
 import { ProfilePage } from '../routes/ProfilePage';
@@ -56,6 +58,8 @@ export default function App() {
             <Route path={ROUTES.professorCourses} element={<ProfessorCoursesPage />} />
             <Route path={ROUTES.professorRoster} element={<ProfessorRosterPage />} />
             <Route path={ROUTES.professorAttendance} element={<ProfessorAttendancePage />} />
+            <Route path={ROUTES.professorGrades} element={<ProfessorGradesPage />} />
+            <Route path={ROUTES.professorCommunications} element={<ProfessorCommunicationsPage />} />
             <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />

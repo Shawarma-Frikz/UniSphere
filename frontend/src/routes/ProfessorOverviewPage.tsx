@@ -370,6 +370,16 @@ export function ProfessorOverviewPage() {
       href: ROUTES.professorAttendance,
       icon: ClipboardCheck,
     },
+    {
+      label: 'Grade Entry',
+      href: ROUTES.professorGrades,
+      icon: BookOpen,
+    },
+    {
+      label: 'Announcements',
+      href: ROUTES.professorCommunications,
+      icon: Megaphone,
+    },
   ];
 
   function refreshAll() {
