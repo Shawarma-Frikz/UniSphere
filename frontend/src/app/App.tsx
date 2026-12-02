@@ -7,6 +7,7 @@ import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
 import { RegisterPage } from '../routes/RegisterPage';
+import { ResetPasswordPage } from '../routes/ResetPasswordPage';
 import { VerifyEmailPage } from '../routes/VerifyEmailPage';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <Route path={ROUTES.register} element={<RegisterPage />} />
           <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
           <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
+          <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

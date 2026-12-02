@@ -4,6 +4,7 @@ import type {
   CurrentUserResponse,
   EmailRequest,
   LoginRequest,
+  PasswordResetRequest,
   RegisterRequest,
   RegistrationAccepted,
   TokenResponse,
@@ -55,6 +56,17 @@ export async function requestPasswordReset(
       payload,
     );
     return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function confirmPasswordReset(
+  payload: PasswordResetRequest,
+): Promise<void> {
+  try {
+    await apiClient.post(API_ENDPOINTS.auth.passwordResetConfirm, payload);
+    clearCachedCsrfToken();
   } catch (error) {
     throw normalizeApiError(error);
   }

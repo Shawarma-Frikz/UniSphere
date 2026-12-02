@@ -86,6 +86,12 @@ export interface EmailRequest {
   email: string;
 }
 
+export interface PasswordResetRequest {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;
