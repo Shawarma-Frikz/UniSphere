@@ -1,16 +1,23 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './AuthContext';
 import { queryClient } from './queryClient';
 import { ROUTES } from './routes';
 import { LandingPage } from '../routes/LandingPage';
+import { LoginPage } from '../routes/LoginPage';
+import { RegisterPage } from '../routes/RegisterPage';
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Routes>
-        <Route path={ROUTES.home} element={<LandingPage />} />
-        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path={ROUTES.home} element={<LandingPage />} />
+          <Route path={ROUTES.login} element={<LoginPage />} />
+          <Route path={ROUTES.register} element={<RegisterPage />} />
+          <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+        </Routes>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

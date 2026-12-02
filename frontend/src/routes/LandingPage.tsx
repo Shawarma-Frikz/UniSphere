@@ -6,9 +6,11 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  LogOut,
   RefreshCw,
 } from 'lucide-react';
 import campusHeroUrl from '../assets/campus-hero.jpg';
+import { useAuth } from '../app/AuthContext';
 import { ActionLink } from '../components/ActionLink';
 import { BrandMark } from '../components/BrandMark';
 import { PublicCataloguePreview } from '../components/PublicCataloguePreview';
@@ -54,6 +56,7 @@ const QUICK_ROLES: Record<
 };
 
 export function LandingPage() {
+  const { user, isAuthenticated, logout } = useAuth();
   const [quickRole, setQuickRole] = useState<QuickRoleId>('STUDENT');
   const [introProgress, setIntroProgress] = useState<number>(() => {
     if (
@@ -172,12 +175,30 @@ export function LandingPage() {
               >
                 Catalogue
               </a>
-              <ActionLink to={ROUTES.login} variant="secondary">
-                Sign in
-              </ActionLink>
-              <ActionLink to={ROUTES.register} variant="primary">
-                Register
-              </ActionLink>
+              {isAuthenticated && user ? (
+                <>
+                  <ActionLink to={ROUTES.login} variant="secondary">
+                    {user.displayName}
+                  </ActionLink>
+                  <button
+                    type="button"
+                    onClick={() => void logout()}
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white bg-white px-4 py-2 text-sm font-semibold text-[#081217] shadow-sm transition-colors hover:bg-[#e5eff2]"
+                  >
+                    <LogOut aria-hidden="true" className="h-4 w-4" />
+                    <span>Sign out</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <ActionLink to={ROUTES.login} variant="secondary">
+                    Sign in
+                  </ActionLink>
+                  <ActionLink to={ROUTES.register} variant="primary">
+                    Register
+                  </ActionLink>
+                </>
+              )}
             </nav>
           </header>
 

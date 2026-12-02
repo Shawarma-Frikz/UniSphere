@@ -1,4 +1,5 @@
 import { apiClient, normalizeApiError } from './apiClient';
+import { API_ENDPOINTS } from './endpoints';
 import type {
   Course,
   Faculty,
@@ -6,13 +7,6 @@ import type {
   Offering,
   PageResponse,
 } from '../types/api';
-
-export const PUBLIC_API_ENDPOINTS = {
-  foundation: '',
-  faculties: '/catalogue/faculties',
-  courses: '/catalogue/courses',
-  offerings: '/catalogue/offerings',
-} as const;
 
 export const publicQueryKeys = {
   foundation: ['public', 'foundation'] as const,
@@ -32,7 +26,7 @@ export async function fetchFoundationStatus(
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   try {
     const response = await apiClient.get<FoundationStatusResponse>(
-      PUBLIC_API_ENDPOINTS.foundation,
+      API_ENDPOINTS.foundation,
       { signal },
     );
     const finishedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -52,7 +46,7 @@ export async function fetchPublicFaculties(
 ): Promise<PageResponse<Faculty>> {
   try {
     const response = await apiClient.get<PageResponse<Faculty>>(
-      PUBLIC_API_ENDPOINTS.faculties,
+      API_ENDPOINTS.catalogue.faculties,
       {
         params: { page, size },
         signal,
@@ -73,7 +67,7 @@ export async function fetchPublicCourses(
   const trimmedQuery = q.trim();
   try {
     const response = await apiClient.get<PageResponse<Course>>(
-      PUBLIC_API_ENDPOINTS.courses,
+      API_ENDPOINTS.catalogue.courses,
       {
         params: {
           page,
@@ -96,7 +90,7 @@ export async function fetchPublicOfferings(
 ): Promise<PageResponse<Offering>> {
   try {
     const response = await apiClient.get<PageResponse<Offering>>(
-      PUBLIC_API_ENDPOINTS.offerings,
+      API_ENDPOINTS.catalogue.offerings,
       {
         params: { page, size },
         signal,

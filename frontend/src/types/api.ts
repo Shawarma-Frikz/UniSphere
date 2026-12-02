@@ -44,6 +44,52 @@ export interface Offering {
   archivedAt: string | null;
 }
 
+export type AccountStatus =
+  | 'PENDING_VERIFICATION'
+  | 'ACTIVE'
+  | 'LOCKED'
+  | 'DISABLED';
+
+export type UserRole = 'STUDENT' | 'PROFESSOR' | 'ADMIN' | 'SUPER_ADMIN';
+
+export interface CurrentUserResponse {
+  id: string;
+  email: string;
+  displayName: string;
+  status: AccountStatus;
+  emailVerifiedAt: string | null;
+  roles: string[];
+  permissions: string[];
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  displayName: string;
+}
+
+export interface RegistrationAccepted {
+  message: string;
+}
+
+export interface TokenResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: CurrentUserResponse;
+}
+
+export interface CsrfResponse {
+  headerName: string;
+  parameterName: string;
+  token: string;
+}
+
 export interface ProblemFieldError {
   field: string;
   message: string;

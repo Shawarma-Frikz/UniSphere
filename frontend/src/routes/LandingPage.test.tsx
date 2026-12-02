@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../app/AuthContext';
 import { ApiClientError } from '../lib/apiClient';
 import * as publicApi from '../lib/publicApi';
 import { LandingPage } from './LandingPage';
@@ -31,9 +32,11 @@ function renderLandingPage() {
 
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <LandingPage />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </AuthProvider>
     </QueryClientProvider>,
   );
 }
