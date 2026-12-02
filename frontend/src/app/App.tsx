@@ -7,6 +7,7 @@ import { AdminOverviewPage } from '../routes/AdminOverviewPage';
 import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
+import { NotificationsPage } from '../routes/NotificationsPage';
 import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
 import { ProfilePage } from '../routes/ProfilePage';
 import { RegisterPage } from '../routes/RegisterPage';
@@ -33,6 +34,7 @@ export default function App() {
           <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
           <Route path={ROUTES.profile} element={<ProfilePage />} />
           <Route path={ROUTES.settings} element={<SettingsPage />} />
+          <Route path={ROUTES.notifications} element={<NotificationsPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

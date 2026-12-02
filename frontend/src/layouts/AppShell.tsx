@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Home, LogOut, Menu, Settings, X } from 'lucide-react';
+import { Bell, Home, LogOut, Menu, Settings, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext';
 import { ROUTES } from '../app/routes';
@@ -142,6 +142,14 @@ export function AppShell({
 
         <div className="space-y-3 border-t border-white/10 pt-4">
           <div className="space-y-1">
+            <Link
+              to={ROUTES.notifications}
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/8 hover:text-white"
+            >
+              <Bell aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Notification centre</span>
+            </Link>
             <Link
               to={ROUTES.settings}
               onClick={() => setMobileOpen(false)}

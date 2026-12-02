@@ -11,4 +11,5 @@ export const ROUTES = {
   superAdmin: '/super-admin',
   profile: '/profile',
   settings: '/settings',
+  notifications: '/notifications',
 } as const;
