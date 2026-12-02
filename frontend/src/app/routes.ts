@@ -7,4 +7,5 @@ export const ROUTES = {
   resetPassword: '/reset-password',
   student: '/student',
   professor: '/professor',
+  admin: '/admin',
 } as const;

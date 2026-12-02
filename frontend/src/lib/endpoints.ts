@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
     timetableMe: '/timetable/me',
     attendanceMe: '/attendance/me',
     reservationsMe: '/reservations/me',
+    resources: '/resources',
   },
   complaints: {
     mine: '/complaints/me',
@@ -36,5 +37,12 @@ export const API_ENDPOINTS = {
     unreadCount: '/notifications/me/unread-count',
     markNotificationRead: (id: string) => `/notifications/${id}/read`,
     announcements: '/announcements',
+  },
+  admin: {
+    users: '/admin/users',
+    enrollmentWindows: '/admin/enrollment-windows',
+    sessions: '/admin/sessions',
+    reservations: '/admin/reservations',
+    complaints: '/admin/complaints',
   },
 } as const;

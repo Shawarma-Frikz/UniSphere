@@ -204,6 +204,27 @@ export interface AnnouncementResponse {
   publishedAt: string;
 }
 
+export interface WindowResponse {
+  id: string;
+  semesterId: string;
+  opensAt: string;
+  closesAt: string;
+  maxCreditsPerStudent: number;
+  cancelledAt: string | null;
+}
+
+export interface ResourceResponse {
+  id: string;
+  code: string;
+  name: string;
+  kind: 'ROOM' | 'LAB' | 'EQUIPMENT';
+  location: string | null;
+  capacity: number;
+  status: 'AVAILABLE' | 'MAINTENANCE' | 'RETIRED';
+  description: string | null;
+  archivedAt: string | null;
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;

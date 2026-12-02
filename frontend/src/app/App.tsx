@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import { queryClient } from './queryClient';
 import { ROUTES } from './routes';
+import { AdminOverviewPage } from '../routes/AdminOverviewPage';
 import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
@@ -25,6 +26,7 @@ export default function App() {
           <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
           <Route path={ROUTES.student} element={<StudentOverviewPage />} />
           <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
+          <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

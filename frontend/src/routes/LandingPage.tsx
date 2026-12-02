@@ -179,19 +179,23 @@ export function LandingPage() {
                 <>
                   <ActionLink
                     to={
-                      user.roles.includes('PROFESSOR')
-                        ? ROUTES.professor
-                        : user.roles.includes('STUDENT')
-                          ? ROUTES.student
-                          : ROUTES.login
+                      user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN')
+                        ? ROUTES.admin
+                        : user.roles.includes('PROFESSOR')
+                          ? ROUTES.professor
+                          : user.roles.includes('STUDENT')
+                            ? ROUTES.student
+                            : ROUTES.login
                     }
                     variant="secondary"
                   >
-                    {user.roles.includes('PROFESSOR')
-                      ? 'Professor Overview'
-                      : user.roles.includes('STUDENT')
-                        ? 'Student Overview'
-                        : user.displayName}
+                    {user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN')
+                      ? 'Admin Overview'
+                      : user.roles.includes('PROFESSOR')
+                        ? 'Professor Overview'
+                        : user.roles.includes('STUDENT')
+                          ? 'Student Overview'
+                          : user.displayName}
                   </ActionLink>
                   <button
                     type="button"
