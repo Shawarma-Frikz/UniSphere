@@ -5,12 +5,14 @@ import { AuthProvider } from './AuthContext';
 import { queryClient } from './queryClient';
 import { ROUTES } from './routes';
 import { AdminCataloguePage } from '../routes/AdminCataloguePage';
+import { AdminComplaintsPage } from '../routes/AdminComplaintsPage';
 import { AdminEnrollmentControlsPage } from '../routes/AdminEnrollmentControlsPage';
 import { AdminOrganizationPage } from '../routes/AdminOrganizationPage';
 import { AdminOverviewPage } from '../routes/AdminOverviewPage';
 import { AdminReservationsPage } from '../routes/AdminReservationsPage';
 import { AdminResourcesPage } from '../routes/AdminResourcesPage';
 import { AdminSchedulesPage } from '../routes/AdminSchedulesPage';
+import { AdminUsersPage } from '../routes/AdminUsersPage';
 import { CataloguePage } from '../routes/CataloguePage';
 import { EnrollPage } from '../routes/EnrollPage';
 import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
@@ -73,6 +75,8 @@ export default function App() {
             <Route path={ROUTES.adminSchedules} element={<AdminSchedulesPage />} />
             <Route path={ROUTES.adminResources} element={<AdminResourcesPage />} />
             <Route path={ROUTES.adminReservations} element={<AdminReservationsPage />} />
+            <Route path={ROUTES.adminUsers} element={<AdminUsersPage />} />
+            <Route path={ROUTES.adminComplaints} element={<AdminComplaintsPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />
             <Route path={ROUTES.settings} element={<SettingsPage />} />

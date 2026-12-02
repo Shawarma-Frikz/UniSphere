@@ -438,6 +438,16 @@ export function AdminOverviewPage() {
       href: ROUTES.adminReservations,
       icon: KeyRound,
     },
+    {
+      label: 'Complaint Queue',
+      href: ROUTES.adminComplaints,
+      icon: MessageSquareWarning,
+    },
+    {
+      label: 'User Directory',
+      href: ROUTES.adminUsers,
+      icon: Users,
+    },
   ];
 
   function refreshAll() {

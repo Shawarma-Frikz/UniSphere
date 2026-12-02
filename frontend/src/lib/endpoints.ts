@@ -61,6 +61,7 @@ export const API_ENDPOINTS = {
   },
   admin: {
     users: '/admin/users',
+    userStatus: (userId: string) => `/admin/users/${userId}/status`,
     roles: '/admin/roles',
     permissions: '/admin/permissions',
     securityEvents: '/admin/security-events',
@@ -73,6 +74,9 @@ export const API_ENDPOINTS = {
     reservations: '/admin/reservations',
     reservationDecision: (id: string) => `/admin/reservations/${id}/decision`,
     complaints: '/admin/complaints',
+    complaintAssignment: (id: string) => `/admin/complaints/${id}/assignment`,
+    complaintStatus: (id: string) => `/admin/complaints/${id}/status`,
+    complaintComments: (id: string) => `/admin/complaints/${id}/comments`,
   },
   actuator: {
     metrics: '/actuator/metrics',

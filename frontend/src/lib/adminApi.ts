@@ -2,6 +2,8 @@ import { apiClient, normalizeApiError } from './apiClient';
 import { API_ENDPOINTS } from './endpoints';
 import type {
   AcademicYearRequest,
+  AccountStatus,
+  ComplaintDetailResponse,
   ComplaintResponse,
   CourseRequest,
   CurrentUserResponse,
@@ -29,8 +31,9 @@ export const adminQueryKeys = {
     ['admin', 'resources', page, size, kind, status] as const,
   pendingReservations: (page: number, size: number) =>
     ['admin', 'reservations', page, size] as const,
-  complaints: (page: number, size: number) =>
-    ['admin', 'complaints', page, size] as const,
+  complaints: (page: number, size: number, status = '') =>
+    ['admin', 'complaints', page, size, status] as const,
+  complaintDetail: (id: string) => ['admin', 'complaint', id] as const,
   users: (page: number, size: number) =>
     ['admin', 'users', page, size] as const,
 };
@@ -115,13 +118,29 @@ export function fetchAdminPendingReservations(
   );
 }
 
-export function fetchAdminComplaints(page = 0, size = 5, signal?: AbortSignal) {
-  return fetchPage<ComplaintResponse>(
-    API_ENDPOINTS.admin.complaints,
-    page,
-    size,
-    signal,
-  );
+export async function fetchAdminComplaints(
+  page = 0,
+  size = 5,
+  signal?: AbortSignal,
+  status = '',
+): Promise<PageResponse<ComplaintResponse>> {
+  const trimmedStatus = status.trim();
+  try {
+    const response = await apiClient.get<PageResponse<ComplaintResponse>>(
+      API_ENDPOINTS.admin.complaints,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedStatus.length > 0 ? { status: trimmedStatus } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export function fetchAdminUsers(page = 0, size = 5, signal?: AbortSignal) {
@@ -293,4 +312,67 @@ export async function decideAdminReservation(
   } catch (error) {
     throw normalizeApiError(error);
   }
+}
+
+export async function updateAdminUserStatus(
+  userId: string,
+  status: AccountStatus,
+): Promise<void> {
+  return putJson(API_ENDPOINTS.admin.userStatus(userId), { status });
+}
+
+export async function fetchAdminComplaintDetail(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ComplaintDetailResponse> {
+  try {
+    const response = await apiClient.get<ComplaintDetailResponse>(
+      API_ENDPOINTS.complaints.detail(id),
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function assignAdminComplaint(
+  id: string,
+  assigneeUserId: string | null,
+): Promise<ComplaintResponse> {
+  try {
+    const response = await apiClient.put<ComplaintResponse>(
+      API_ENDPOINTS.admin.complaintAssignment(id),
+      { assigneeUserId },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function updateAdminComplaintStatus(
+  id: string,
+  status: ComplaintResponse['status'],
+): Promise<ComplaintResponse> {
+  try {
+    const response = await apiClient.patch<ComplaintResponse>(
+      API_ENDPOINTS.admin.complaintStatus(id),
+      { status },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function addAdminComplaintComment(
+  id: string,
+  body: string,
+  internalNote: boolean,
+): Promise<void> {
+  return postJson(API_ENDPOINTS.admin.complaintComments(id), {
+    body,
+    internalNote,
+  });
 }

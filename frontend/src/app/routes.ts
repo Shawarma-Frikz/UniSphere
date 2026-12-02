@@ -27,6 +27,8 @@ export const ROUTES = {
   adminSchedules: '/admin/schedules',
   adminResources: '/admin/resources',
   adminReservations: '/admin/reservations',
+  adminUsers: '/admin/users',
+  adminComplaints: '/admin/complaints',
   superAdmin: '/super-admin',
   profile: '/profile',
   settings: '/settings',
