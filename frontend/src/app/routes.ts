@@ -6,6 +6,8 @@ export const ROUTES = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   student: '/student',
+  studentTimetable: '/student/timetable',
+  studentAttendance: '/student/attendance',
   catalogue: '/catalogue',
   enroll: '/enroll',
   enrollments: '/enrollments',

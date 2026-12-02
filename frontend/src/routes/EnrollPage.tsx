@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Compass,
   LayoutDashboard,
   RefreshCw,
@@ -42,6 +43,8 @@ const STUDENT_NAV: WorkspaceNavItem[] = [
   { label: 'Course catalogue', href: ROUTES.catalogue, icon: Compass },
   { label: 'Enroll', href: ROUTES.enroll, icon: BookOpen, active: true },
   { label: 'My courses', href: ROUTES.enrollments, icon: CalendarClock },
+  { label: 'Timetable', href: ROUTES.studentTimetable, icon: CalendarClock },
+  { label: 'Attendance', href: ROUTES.studentAttendance, icon: ClipboardList },
   { label: 'Notifications', href: ROUTES.notifications, icon: Bell },
 ];
 

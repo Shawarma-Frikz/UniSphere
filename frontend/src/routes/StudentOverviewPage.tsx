@@ -409,6 +409,16 @@ export function StudentOverviewPage() {
       href: ROUTES.enrollments,
       icon: CalendarClock,
     },
+    {
+      label: 'Full timetable',
+      href: ROUTES.studentTimetable,
+      icon: CalendarClock,
+    },
+    {
+      label: 'Attendance history',
+      href: ROUTES.studentAttendance,
+      icon: ClipboardList,
+    },
   ];
 
   const nextActions: Array<{
