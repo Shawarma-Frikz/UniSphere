@@ -40,9 +40,16 @@ export const API_ENDPOINTS = {
   },
   admin: {
     users: '/admin/users',
+    roles: '/admin/roles',
+    permissions: '/admin/permissions',
+    securityEvents: '/admin/security-events',
+    auditEvents: '/admin/audit-events',
     enrollmentWindows: '/admin/enrollment-windows',
     sessions: '/admin/sessions',
     reservations: '/admin/reservations',
     complaints: '/admin/complaints',
+  },
+  actuator: {
+    metrics: '/actuator/metrics',
   },
 } as const;

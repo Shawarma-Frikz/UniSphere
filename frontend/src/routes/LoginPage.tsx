@@ -175,7 +175,12 @@ export function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
-            {user.roles.includes('ADMIN') || user.roles.includes('SUPER_ADMIN') ? (
+            {user.roles.includes('SUPER_ADMIN') ? (
+              <ActionLink to={ROUTES.superAdmin} variant="primary" className="flex-1">
+                <span>Open Super-Admin Overview</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </ActionLink>
+            ) : user.roles.includes('ADMIN') ? (
               <ActionLink to={ROUTES.admin} variant="primary" className="flex-1">
                 <span>Open Admin Overview</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />

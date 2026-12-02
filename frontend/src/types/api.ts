@@ -225,6 +225,30 @@ export interface ResourceResponse {
   archivedAt: string | null;
 }
 
+export interface SecurityEventResponse {
+  id: string;
+  actorUserId: string | null;
+  targetUserId: string | null;
+  eventType: string;
+  safeMetadata: string | null;
+  createdAt: string;
+}
+
+export interface AuditEventResponse {
+  id: string;
+  actorUserId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  safeMetadata: string | null;
+  requestId: string | null;
+  createdAt: string;
+}
+
+export interface ActuatorMetricsResponse {
+  names: string[];
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;
