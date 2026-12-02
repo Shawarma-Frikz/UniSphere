@@ -46,6 +46,20 @@ export async function resendVerificationCode(
   }
 }
 
+export async function requestPasswordReset(
+  payload: EmailRequest,
+): Promise<RegistrationAccepted> {
+  try {
+    const response = await apiClient.post<RegistrationAccepted>(
+      API_ENDPOINTS.auth.passwordResetRequest,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
 export async function loginWithPassword(payload: LoginRequest): Promise<TokenResponse> {
   try {
     const response = await apiClient.post<TokenResponse>(
