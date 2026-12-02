@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
+  FileSearch,
   KeyRound,
   LayoutDashboard,
   RefreshCw,
@@ -36,6 +37,11 @@ const SUPER_ADMIN_NAV: WorkspaceNavItem[] = [
     label: 'System Configuration',
     href: ROUTES.superAdminSystem,
     icon: Settings2,
+  },
+  {
+    label: 'Audit & Security',
+    href: ROUTES.superAdminAudit,
+    icon: FileSearch,
   },
 ];
 

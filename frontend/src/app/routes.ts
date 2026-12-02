@@ -32,6 +32,7 @@ export const ROUTES = {
   superAdmin: '/super-admin',
   superAdminRoles: '/super-admin/roles',
   superAdminSystem: '/super-admin/system',
+  superAdminAudit: '/super-admin/audit',
   profile: '/profile',
   settings: '/settings',
   notifications: '/notifications',

@@ -384,6 +384,11 @@ export function SuperAdminOverviewPage() {
       href: ROUTES.superAdminSystem,
       icon: Settings2,
     },
+    {
+      label: 'Audit & Security',
+      href: ROUTES.superAdminAudit,
+      icon: FileSearch,
+    },
   ];
 
   const unisphereMetrics = (metricsQuery.data?.names ?? []).filter(

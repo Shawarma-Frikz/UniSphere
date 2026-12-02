@@ -11,8 +11,8 @@ export const superAdminQueryKeys = {
   permissions: ['super-admin', 'permissions'] as const,
   securityEvents: (limit: number) =>
     ['super-admin', 'security-events', limit] as const,
-  auditEvents: (limit: number) =>
-    ['super-admin', 'audit-events', limit] as const,
+  auditEvents: (limit: number, entityType = '', entityId = '') =>
+    ['super-admin', 'audit-events', limit, entityType, entityId] as const,
   actuatorMetrics: ['super-admin', 'actuator-metrics'] as const,
 };
 
@@ -66,12 +66,19 @@ export async function fetchSecurityEvents(
 export async function fetchAuditEvents(
   limit = 15,
   signal?: AbortSignal,
+  filters?: { entityType?: string; entityId?: string },
 ): Promise<AuditEventResponse[]> {
+  const trimmedType = filters?.entityType?.trim() ?? '';
+  const trimmedEntityId = filters?.entityId?.trim() ?? '';
   try {
     const response = await apiClient.get<AuditEventResponse[]>(
       API_ENDPOINTS.admin.auditEvents,
       {
-        params: { limit },
+        params: {
+          limit,
+          ...(trimmedType.length > 0 ? { entityType: trimmedType } : {}),
+          ...(trimmedEntityId.length > 0 ? { entityId: trimmedEntityId } : {}),
+        },
         signal,
       },
     );

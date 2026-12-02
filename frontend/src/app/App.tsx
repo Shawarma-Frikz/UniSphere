@@ -37,6 +37,7 @@ import { StudentGradesPage } from '../routes/StudentGradesPage';
 import { StudentOverviewPage } from '../routes/StudentOverviewPage';
 import { StudentReservationsPage } from '../routes/StudentReservationsPage';
 import { StudentTimetablePage } from '../routes/StudentTimetablePage';
+import { SuperAdminAuditPage } from '../routes/SuperAdminAuditPage';
 import { SuperAdminOverviewPage } from '../routes/SuperAdminOverviewPage';
 import { SuperAdminRolesPage } from '../routes/SuperAdminRolesPage';
 import { SuperAdminSystemPage } from '../routes/SuperAdminSystemPage';
@@ -82,6 +83,7 @@ export default function App() {
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.superAdminRoles} element={<SuperAdminRolesPage />} />
             <Route path={ROUTES.superAdminSystem} element={<SuperAdminSystemPage />} />
+            <Route path={ROUTES.superAdminAudit} element={<SuperAdminAuditPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />
             <Route path={ROUTES.settings} element={<SettingsPage />} />
             <Route path={ROUTES.notifications} element={<NotificationsPage />} />

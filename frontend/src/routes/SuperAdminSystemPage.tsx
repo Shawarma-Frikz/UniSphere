@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
+  FileSearch,
   KeyRound,
   LayoutDashboard,
   RefreshCw,
@@ -32,6 +33,11 @@ const SUPER_ADMIN_NAV: WorkspaceNavItem[] = [
     href: ROUTES.superAdminSystem,
     icon: Settings2,
     active: true,
+  },
+  {
+    label: 'Audit & Security',
+    href: ROUTES.superAdminAudit,
+    icon: FileSearch,
   },
 ];
 
