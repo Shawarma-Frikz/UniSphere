@@ -374,6 +374,16 @@ export function SuperAdminOverviewPage() {
       href: ROUTES.admin,
       icon: Activity,
     },
+    {
+      label: 'Manage Roles',
+      href: ROUTES.superAdminRoles,
+      icon: KeyRound,
+    },
+    {
+      label: 'System Config',
+      href: ROUTES.superAdminSystem,
+      icon: Settings2,
+    },
   ];
 
   const unisphereMetrics = (metricsQuery.data?.names ?? []).filter(

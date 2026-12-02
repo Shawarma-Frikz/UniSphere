@@ -97,3 +97,27 @@ export async function fetchActuatorMetricNames(
     throw normalizeApiError(error);
   }
 }
+
+export async function replaceRolePermissions(
+  roleName: string,
+  permissions: string[],
+): Promise<void> {
+  try {
+    await apiClient.put(API_ENDPOINTS.admin.rolePermissions(roleName), {
+      permissions,
+    });
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function replaceUserRoles(
+  userId: string,
+  roles: string[],
+): Promise<void> {
+  try {
+    await apiClient.put(API_ENDPOINTS.admin.userRoles(userId), { roles });
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}

@@ -38,6 +38,8 @@ import { StudentOverviewPage } from '../routes/StudentOverviewPage';
 import { StudentReservationsPage } from '../routes/StudentReservationsPage';
 import { StudentTimetablePage } from '../routes/StudentTimetablePage';
 import { SuperAdminOverviewPage } from '../routes/SuperAdminOverviewPage';
+import { SuperAdminRolesPage } from '../routes/SuperAdminRolesPage';
+import { SuperAdminSystemPage } from '../routes/SuperAdminSystemPage';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage';
 import { VerifyEmailPage } from '../routes/VerifyEmailPage';
 
@@ -78,6 +80,8 @@ export default function App() {
             <Route path={ROUTES.adminUsers} element={<AdminUsersPage />} />
             <Route path={ROUTES.adminComplaints} element={<AdminComplaintsPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
+            <Route path={ROUTES.superAdminRoles} element={<SuperAdminRolesPage />} />
+            <Route path={ROUTES.superAdminSystem} element={<SuperAdminSystemPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />
             <Route path={ROUTES.settings} element={<SettingsPage />} />
             <Route path={ROUTES.notifications} element={<NotificationsPage />} />

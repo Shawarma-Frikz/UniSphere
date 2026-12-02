@@ -62,7 +62,9 @@ export const API_ENDPOINTS = {
   admin: {
     users: '/admin/users',
     userStatus: (userId: string) => `/admin/users/${userId}/status`,
+    userRoles: (userId: string) => `/admin/users/${userId}/roles`,
     roles: '/admin/roles',
+    rolePermissions: (roleName: string) => `/admin/roles/${roleName}/permissions`,
     permissions: '/admin/permissions',
     securityEvents: '/admin/security-events',
     auditEvents: '/admin/audit-events',
