@@ -6,6 +6,7 @@ import { ROUTES } from './routes';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
 import { RegisterPage } from '../routes/RegisterPage';
+import { VerifyEmailPage } from '../routes/VerifyEmailPage';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Route path={ROUTES.home} element={<LandingPage />} />
           <Route path={ROUTES.login} element={<LoginPage />} />
           <Route path={ROUTES.register} element={<RegisterPage />} />
+          <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

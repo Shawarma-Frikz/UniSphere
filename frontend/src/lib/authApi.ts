@@ -2,10 +2,12 @@ import { apiClient, clearCachedCsrfToken, normalizeApiError } from './apiClient'
 import { API_ENDPOINTS } from './endpoints';
 import type {
   CurrentUserResponse,
+  EmailRequest,
   LoginRequest,
   RegisterRequest,
   RegistrationAccepted,
   TokenResponse,
+  VerifyEmailRequest,
 } from '../types/api';
 
 export async function registerAccount(
@@ -14,6 +16,28 @@ export async function registerAccount(
   try {
     const response = await apiClient.post<RegistrationAccepted>(
       API_ENDPOINTS.auth.register,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function verifyEmailCode(payload: VerifyEmailRequest): Promise<void> {
+  try {
+    await apiClient.post(API_ENDPOINTS.auth.verifyEmail, payload);
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function resendVerificationCode(
+  payload: EmailRequest,
+): Promise<RegistrationAccepted> {
+  try {
+    const response = await apiClient.post<RegistrationAccepted>(
+      API_ENDPOINTS.auth.resendVerification,
       payload,
     );
     return response.data;

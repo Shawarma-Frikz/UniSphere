@@ -77,6 +77,15 @@ export interface RegistrationAccepted {
   message: string;
 }
 
+export interface VerifyEmailRequest {
+  email: string;
+  code: string;
+}
+
+export interface EmailRequest {
+  email: string;
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;

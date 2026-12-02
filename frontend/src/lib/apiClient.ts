@@ -127,6 +127,7 @@ export class ApiClientError extends Error {
   readonly status: number | null;
   readonly code: string;
   readonly requestId?: string;
+  readonly retryAfterSeconds?: number;
   readonly isNetworkError: boolean;
   readonly fieldErrors: readonly ProblemFieldError[];
 
@@ -135,6 +136,7 @@ export class ApiClientError extends Error {
     status: number | null;
     code: string;
     requestId?: string;
+    retryAfterSeconds?: number;
     isNetworkError: boolean;
     fieldErrors?: readonly ProblemFieldError[];
   }) {
@@ -143,6 +145,7 @@ export class ApiClientError extends Error {
     this.status = options.status;
     this.code = options.code;
     this.requestId = options.requestId;
+    this.retryAfterSeconds = options.retryAfterSeconds;
     this.isNetworkError = options.isNetworkError;
     this.fieldErrors = options.fieldErrors ?? [];
   }
@@ -172,6 +175,15 @@ export function normalizeApiError(error: unknown): ApiClientError {
     const requestId =
       problem?.requestId ??
       (typeof headerRequestId === 'string' ? headerRequestId : undefined);
+    const rawRetryAfter = response.headers?.['retry-after'];
+    const parsedRetryAfter =
+      typeof rawRetryAfter === 'string' || typeof rawRetryAfter === 'number'
+        ? Number(rawRetryAfter)
+        : Number.NaN;
+    const retryAfterSeconds =
+      Number.isFinite(parsedRetryAfter) && parsedRetryAfter > 0
+        ? Math.ceil(parsedRetryAfter)
+        : undefined;
 
     return new ApiClientError({
       message:
@@ -181,6 +193,7 @@ export function normalizeApiError(error: unknown): ApiClientError {
       status: response.status,
       code: problem?.code || `HTTP_${response.status}`,
       requestId,
+      retryAfterSeconds,
       isNetworkError: false,
       fieldErrors: Array.isArray(problem?.fieldErrors) ? problem.fieldErrors : [],
     });
