@@ -62,6 +62,10 @@ export interface CurrentUserResponse {
   permissions: string[];
 }
 
+export interface UpdateProfileRequest {
+  displayName: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

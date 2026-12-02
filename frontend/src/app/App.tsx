@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
 import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
+import { ProfilePage } from '../routes/ProfilePage';
 import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
 import { StudentOverviewPage } from '../routes/StudentOverviewPage';
@@ -29,6 +30,7 @@ export default function App() {
           <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
           <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
           <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
+          <Route path={ROUTES.profile} element={<ProfilePage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

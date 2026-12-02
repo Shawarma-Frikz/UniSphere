@@ -8,6 +8,7 @@ import type {
   RegisterRequest,
   RegistrationAccepted,
   TokenResponse,
+  UpdateProfileRequest,
   VerifyEmailRequest,
 } from '../types/api';
 
@@ -105,9 +106,28 @@ export async function logoutAuthSession(): Promise<void> {
   }
 }
 
-export async function fetchCurrentUser(): Promise<CurrentUserResponse> {
+export async function fetchCurrentUser(
+  signal?: AbortSignal,
+): Promise<CurrentUserResponse> {
   try {
-    const response = await apiClient.get<CurrentUserResponse>(API_ENDPOINTS.users.me);
+    const response = await apiClient.get<CurrentUserResponse>(
+      API_ENDPOINTS.users.me,
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function updateCurrentUserProfile(
+  payload: UpdateProfileRequest,
+): Promise<CurrentUserResponse> {
+  try {
+    const response = await apiClient.put<CurrentUserResponse>(
+      API_ENDPOINTS.users.me,
+      payload,
+    );
     return response.data;
   } catch (error) {
     throw normalizeApiError(error);

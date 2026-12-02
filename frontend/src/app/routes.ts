@@ -9,4 +9,5 @@ export const ROUTES = {
   professor: '/professor',
   admin: '/admin',
   superAdmin: '/super-admin',
+  profile: '/profile',
 } as const;

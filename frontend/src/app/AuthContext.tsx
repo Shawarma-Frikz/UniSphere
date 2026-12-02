@@ -42,6 +42,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isRestoring: boolean;
   applyTokenResponse: (token: TokenResponse) => void;
+  updateUser: (user: CurrentUserResponse) => void;
   refreshSession: () => Promise<string | null>;
   logout: () => Promise<void>;
 }
@@ -69,6 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(token.accessToken);
     setUser(token.user);
     setSessionHint(true);
+  }, []);
+
+  const updateUser = useCallback((nextUser: CurrentUserResponse) => {
+    setUser(nextUser);
   }, []);
 
   const refreshSession = useCallback(async (): Promise<string | null> => {
@@ -138,10 +143,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user && accessToken),
       isRestoring,
       applyTokenResponse,
+      updateUser,
       refreshSession,
       logout,
     }),
-    [accessToken, applyTokenResponse, isRestoring, logout, refreshSession, user],
+    [accessToken, applyTokenResponse, isRestoring, logout, refreshSession, updateUser, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

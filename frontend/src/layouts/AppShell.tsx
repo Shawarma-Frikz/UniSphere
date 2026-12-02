@@ -151,7 +151,11 @@ export function AppShell({
           </Link>
 
           {user ? (
-            <div className="glass-card-inset rounded-xl p-3">
+            <Link
+              to={ROUTES.profile}
+              onClick={() => setMobileOpen(false)}
+              className="glass-card-inset block rounded-xl p-3 transition-colors hover:border-white/30"
+            >
               <p className="truncate text-sm font-medium text-white">
                 {user.displayName}
               </p>
@@ -166,7 +170,10 @@ export function AppShell({
                   </span>
                 ))}
               </div>
-            </div>
+              <span className="font-technical mt-2 block text-[10px] tracking-[0.08em] text-[var(--accent-amber)] uppercase">
+                Manage profile →
+              </span>
+            </Link>
           ) : null}
 
           <button
