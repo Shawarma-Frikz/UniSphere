@@ -81,7 +81,9 @@ describe('ProfilePage', () => {
     renderProfilePage();
 
     const nameInput = await screen.findByLabelText(/display name/i);
-    expect(nameInput).toHaveValue('Idris Student');
+    await waitFor(() => {
+      expect(nameInput).toHaveValue('Idris Student');
+    });
     expect(screen.getByLabelText(/email address/i)).toHaveValue(
       'student@gmail.com',
     );

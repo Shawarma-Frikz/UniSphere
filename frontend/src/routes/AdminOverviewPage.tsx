@@ -418,6 +418,16 @@ export function AdminOverviewPage() {
       href: ROUTES.adminCatalogue,
       icon: BookOpen,
     },
+    {
+      label: 'Window Controls',
+      href: ROUTES.adminEnrollmentControls,
+      icon: ClipboardCheck,
+    },
+    {
+      label: 'Session Scheduler',
+      href: ROUTES.adminSchedules,
+      icon: CalendarClock,
+    },
   ];
 
   function refreshAll() {

@@ -12,7 +12,9 @@ import type {
   ReservationResponse,
   ResourceResponse,
   SemesterRequest,
+  SessionRequest,
   SessionResponse,
+  WindowRequest,
   WindowResponse,
 } from '../types/api';
 
@@ -175,3 +177,52 @@ export const updateOffering = (id: string, payload: OfferingRequest) =>
   putJson(API_ENDPOINTS.catalogue.offeringById(id), payload);
 export const archiveOffering = (id: string) =>
   deleteResource(API_ENDPOINTS.catalogue.offeringById(id));
+
+export async function createEnrollmentWindow(
+  payload: WindowRequest,
+): Promise<WindowResponse> {
+  try {
+    const response = await apiClient.post<WindowResponse>(
+      API_ENDPOINTS.admin.enrollmentWindows,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function updateEnrollmentWindow(
+  id: string,
+  payload: WindowRequest,
+): Promise<WindowResponse> {
+  try {
+    const response = await apiClient.put<WindowResponse>(
+      API_ENDPOINTS.admin.enrollmentWindowById(id),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export const cancelEnrollmentWindow = (id: string) =>
+  deleteResource(API_ENDPOINTS.admin.enrollmentWindowById(id));
+
+export async function createAdminSession(
+  payload: SessionRequest,
+): Promise<SessionResponse> {
+  try {
+    const response = await apiClient.post<SessionResponse>(
+      API_ENDPOINTS.scheduling.sessions,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export const cancelAdminSession = (id: string) =>
+  deleteResource(API_ENDPOINTS.scheduling.sessionById(id));

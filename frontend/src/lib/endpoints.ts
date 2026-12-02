@@ -42,6 +42,8 @@ export const API_ENDPOINTS = {
     cancelReservation: (id: string) => `/reservations/${id}/cancel`,
     sessionRoster: (sessionId: string) => `/sessions/${sessionId}/roster`,
     sessionAttendance: (sessionId: string) => `/sessions/${sessionId}/attendance`,
+    sessions: '/sessions',
+    sessionById: (id: string) => `/sessions/${id}`,
     resources: '/resources',
   },
   complaints: {
@@ -64,6 +66,7 @@ export const API_ENDPOINTS = {
     securityEvents: '/admin/security-events',
     auditEvents: '/admin/audit-events',
     enrollmentWindows: '/admin/enrollment-windows',
+    enrollmentWindowById: (id: string) => `/admin/enrollment-windows/${id}`,
     sessions: '/admin/sessions',
     reservations: '/admin/reservations',
     complaints: '/admin/complaints',

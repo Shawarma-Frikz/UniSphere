@@ -23,6 +23,8 @@ export const ROUTES = {
   admin: '/admin',
   adminOrganization: '/admin/organization',
   adminCatalogue: '/admin/catalogue',
+  adminEnrollmentControls: '/admin/enrollment-controls',
+  adminSchedules: '/admin/schedules',
   superAdmin: '/super-admin',
   profile: '/profile',
   settings: '/settings',

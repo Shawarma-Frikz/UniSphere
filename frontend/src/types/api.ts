@@ -341,6 +341,22 @@ export interface AnnouncementResponse {
   publishedAt: string;
 }
 
+export interface WindowRequest {
+  semesterId: string;
+  opensAt: string;
+  closesAt: string;
+  maxCreditsPerStudent: number;
+}
+
+export interface SessionRequest {
+  offeringId: string;
+  resourceId: string;
+  professorUserId?: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+}
+
 export interface WindowResponse {
   id: string;
   semesterId: string;
