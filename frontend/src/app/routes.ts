@@ -12,4 +12,27 @@ export const ROUTES = {
   profile: '/profile',
   settings: '/settings',
   notifications: '/notifications',
+  unauthorized: '/unauthorized',
 } as const;
+
+export function resolveDashboardRoute(roles?: readonly string[]): {
+  to: string;
+  label: string;
+} {
+  if (!roles || roles.length === 0) {
+    return { to: ROUTES.home, label: 'Return to UniSphere' };
+  }
+  if (roles.includes('SUPER_ADMIN')) {
+    return { to: ROUTES.superAdmin, label: 'Go to Super-Admin Overview' };
+  }
+  if (roles.includes('ADMIN')) {
+    return { to: ROUTES.admin, label: 'Go to Admin Overview' };
+  }
+  if (roles.includes('PROFESSOR')) {
+    return { to: ROUTES.professor, label: 'Go to Professor Overview' };
+  }
+  if (roles.includes('STUDENT')) {
+    return { to: ROUTES.student, label: 'Go to Student Overview' };
+  }
+  return { to: ROUTES.home, label: 'Return to UniSphere' };
+}
