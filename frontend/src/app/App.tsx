@@ -11,6 +11,7 @@ import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
 import { ProfilePage } from '../routes/ProfilePage';
 import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
+import { SettingsPage } from '../routes/SettingsPage';
 import { StudentOverviewPage } from '../routes/StudentOverviewPage';
 import { SuperAdminOverviewPage } from '../routes/SuperAdminOverviewPage';
 import { VerifyEmailPage } from '../routes/VerifyEmailPage';
@@ -31,6 +32,7 @@ export default function App() {
           <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
           <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
           <Route path={ROUTES.profile} element={<ProfilePage />} />
+          <Route path={ROUTES.settings} element={<SettingsPage />} />
           <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
         </Routes>
       </AuthProvider>

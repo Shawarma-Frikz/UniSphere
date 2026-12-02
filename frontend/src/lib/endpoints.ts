@@ -36,6 +36,7 @@ export const API_ENDPOINTS = {
     notificationsMe: '/notifications/me',
     unreadCount: '/notifications/me/unread-count',
     markNotificationRead: (id: string) => `/notifications/${id}/read`,
+    notificationPreferences: '/notifications/preferences',
     announcements: '/announcements',
   },
   admin: {

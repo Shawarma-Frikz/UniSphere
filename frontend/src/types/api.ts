@@ -253,6 +253,17 @@ export interface ActuatorMetricsResponse {
   names: string[];
 }
 
+export interface NotificationPreferenceResponse {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  updatedAt: string;
+}
+
+export interface NotificationPreferenceRequest {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+}
+
 export interface TokenResponse {
   accessToken: string;
   tokenType: string;
