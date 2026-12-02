@@ -366,6 +366,21 @@ export interface WindowResponse {
   cancelledAt: string | null;
 }
 
+export interface ResourceRequest {
+  code: string;
+  name: string;
+  kind: 'ROOM' | 'LAB' | 'EQUIPMENT';
+  location?: string | null;
+  capacity: number;
+  status: 'AVAILABLE' | 'MAINTENANCE' | 'RETIRED';
+  description?: string | null;
+}
+
+export interface ReservationDecisionRequest {
+  decision: 'APPROVE' | 'REJECT';
+  note?: string | null;
+}
+
 export interface ResourceResponse {
   id: string;
   code: string;

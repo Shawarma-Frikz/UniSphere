@@ -428,6 +428,16 @@ export function AdminOverviewPage() {
       href: ROUTES.adminSchedules,
       icon: CalendarClock,
     },
+    {
+      label: 'Resource Inventory',
+      href: ROUTES.adminResources,
+      icon: Building2,
+    },
+    {
+      label: 'Reservation Triage',
+      href: ROUTES.adminReservations,
+      icon: KeyRound,
+    },
   ];
 
   function refreshAll() {

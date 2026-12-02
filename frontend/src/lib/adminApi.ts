@@ -9,7 +9,9 @@ import type {
   FacultyRequest,
   OfferingRequest,
   PageResponse,
+  ReservationDecisionRequest,
   ReservationResponse,
+  ResourceRequest,
   ResourceResponse,
   SemesterRequest,
   SessionRequest,
@@ -23,8 +25,8 @@ export const adminQueryKeys = {
     ['admin', 'enrollment-windows', page, size] as const,
   sessions: (page: number, size: number) =>
     ['admin', 'sessions', page, size] as const,
-  resources: (page: number, size: number) =>
-    ['admin', 'resources', page, size] as const,
+  resources: (page: number, size: number, kind = '', status = '') =>
+    ['admin', 'resources', page, size, kind, status] as const,
   pendingReservations: (page: number, size: number) =>
     ['admin', 'reservations', page, size] as const,
   complaints: (page: number, size: number) =>
@@ -72,13 +74,32 @@ export function fetchAdminSessions(page = 0, size = 5, signal?: AbortSignal) {
   );
 }
 
-export function fetchCampusResources(page = 0, size = 5, signal?: AbortSignal) {
-  return fetchPage<ResourceResponse>(
-    API_ENDPOINTS.scheduling.resources,
-    page,
-    size,
-    signal,
-  );
+export async function fetchCampusResources(
+  page = 0,
+  size = 5,
+  signal?: AbortSignal,
+  kind = '',
+  status = '',
+): Promise<PageResponse<ResourceResponse>> {
+  const trimmedKind = kind.trim();
+  const trimmedStatus = status.trim();
+  try {
+    const response = await apiClient.get<PageResponse<ResourceResponse>>(
+      API_ENDPOINTS.scheduling.resources,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedKind.length > 0 ? { kind: trimmedKind } : {}),
+          ...(trimmedStatus.length > 0 ? { status: trimmedStatus } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export function fetchAdminPendingReservations(
@@ -226,3 +247,50 @@ export async function createAdminSession(
 
 export const cancelAdminSession = (id: string) =>
   deleteResource(API_ENDPOINTS.scheduling.sessionById(id));
+
+export async function createCampusResource(
+  payload: ResourceRequest,
+): Promise<ResourceResponse> {
+  try {
+    const response = await apiClient.post<ResourceResponse>(
+      API_ENDPOINTS.admin.resources,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function updateCampusResource(
+  id: string,
+  payload: ResourceRequest,
+): Promise<ResourceResponse> {
+  try {
+    const response = await apiClient.put<ResourceResponse>(
+      API_ENDPOINTS.admin.resourceById(id),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export const archiveCampusResource = (id: string) =>
+  deleteResource(API_ENDPOINTS.admin.resourceById(id));
+
+export async function decideAdminReservation(
+  id: string,
+  payload: ReservationDecisionRequest,
+): Promise<ReservationResponse> {
+  try {
+    const response = await apiClient.put<ReservationResponse>(
+      API_ENDPOINTS.admin.reservationDecision(id),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}

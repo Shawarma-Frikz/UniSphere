@@ -8,6 +8,8 @@ import { AdminCataloguePage } from '../routes/AdminCataloguePage';
 import { AdminEnrollmentControlsPage } from '../routes/AdminEnrollmentControlsPage';
 import { AdminOrganizationPage } from '../routes/AdminOrganizationPage';
 import { AdminOverviewPage } from '../routes/AdminOverviewPage';
+import { AdminReservationsPage } from '../routes/AdminReservationsPage';
+import { AdminResourcesPage } from '../routes/AdminResourcesPage';
 import { AdminSchedulesPage } from '../routes/AdminSchedulesPage';
 import { CataloguePage } from '../routes/CataloguePage';
 import { EnrollPage } from '../routes/EnrollPage';
@@ -69,6 +71,8 @@ export default function App() {
             <Route path={ROUTES.adminCatalogue} element={<AdminCataloguePage />} />
             <Route path={ROUTES.adminEnrollmentControls} element={<AdminEnrollmentControlsPage />} />
             <Route path={ROUTES.adminSchedules} element={<AdminSchedulesPage />} />
+            <Route path={ROUTES.adminResources} element={<AdminResourcesPage />} />
+            <Route path={ROUTES.adminReservations} element={<AdminReservationsPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />
             <Route path={ROUTES.settings} element={<SettingsPage />} />

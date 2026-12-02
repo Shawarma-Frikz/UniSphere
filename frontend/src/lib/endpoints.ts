@@ -68,7 +68,10 @@ export const API_ENDPOINTS = {
     enrollmentWindows: '/admin/enrollment-windows',
     enrollmentWindowById: (id: string) => `/admin/enrollment-windows/${id}`,
     sessions: '/admin/sessions',
+    resources: '/admin/resources',
+    resourceById: (id: string) => `/admin/resources/${id}`,
     reservations: '/admin/reservations',
+    reservationDecision: (id: string) => `/admin/reservations/${id}/decision`,
     complaints: '/admin/complaints',
   },
   actuator: {
