@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
   BookOpen,
+  ClipboardCheck,
   LayoutDashboard,
   RefreshCw,
   ShieldAlert,
@@ -32,6 +33,7 @@ const PROFESSOR_NAV: WorkspaceNavItem[] = [
     icon: Users,
     active: true,
   },
+  { label: 'Attendance', href: ROUTES.professorAttendance, icon: ClipboardCheck },
   { label: 'Notifications', href: ROUTES.notifications, icon: Bell },
 ];
 

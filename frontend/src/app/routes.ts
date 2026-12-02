@@ -17,6 +17,7 @@ export const ROUTES = {
   professor: '/professor',
   professorCourses: '/professor/courses',
   professorRoster: '/professor/roster',
+  professorAttendance: '/professor/attendance',
   admin: '/admin',
   superAdmin: '/super-admin',
   profile: '/profile',

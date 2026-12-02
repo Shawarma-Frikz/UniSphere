@@ -4,6 +4,7 @@ import {
   Bell,
   BookOpen,
   CalendarClock,
+  ClipboardCheck,
   LayoutDashboard,
   RefreshCw,
   Users,
@@ -33,6 +34,7 @@ const PROFESSOR_NAV: WorkspaceNavItem[] = [
     active: true,
   },
   { label: 'Course Roster', href: ROUTES.professorRoster, icon: Users },
+  { label: 'Attendance', href: ROUTES.professorAttendance, icon: ClipboardCheck },
   { label: 'Notifications', href: ROUTES.notifications, icon: Bell },
 ];
 

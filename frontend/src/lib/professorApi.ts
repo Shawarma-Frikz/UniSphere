@@ -2,6 +2,7 @@ import { apiClient, normalizeApiError } from './apiClient';
 import { API_ENDPOINTS } from './endpoints';
 import type {
   AnnouncementResponse,
+  AttendanceBatchPayload,
   NotificationResponse,
   Offering,
   PageResponse,
@@ -80,6 +81,20 @@ export async function fetchSessionRoster(
       { signal },
     );
     return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function recordSessionAttendance(
+  sessionId: string,
+  batch: AttendanceBatchPayload,
+): Promise<void> {
+  try {
+    await apiClient.post(
+      API_ENDPOINTS.scheduling.sessionAttendance(sessionId),
+      batch,
+    );
   } catch (error) {
     throw normalizeApiError(error);
   }

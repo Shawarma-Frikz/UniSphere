@@ -165,6 +165,18 @@ export interface SessionResponse {
   resourceLocation: string | null;
 }
 
+export type AttendanceStatusValue = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+
+export interface AttendanceEntryPayload {
+  studentId: string;
+  status: AttendanceStatusValue;
+  note?: string;
+}
+
+export interface AttendanceBatchPayload {
+  records: AttendanceEntryPayload[];
+}
+
 export interface AttendanceResponse {
   id: string;
   sessionId: string;

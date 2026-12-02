@@ -365,6 +365,11 @@ export function ProfessorOverviewPage() {
       href: ROUTES.professorRoster,
       icon: ClipboardCheck,
     },
+    {
+      label: 'Record Attendance',
+      href: ROUTES.professorAttendance,
+      icon: ClipboardCheck,
+    },
   ];
 
   function refreshAll() {
