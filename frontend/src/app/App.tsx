@@ -5,9 +5,12 @@ import { AuthProvider } from './AuthContext';
 import { queryClient } from './queryClient';
 import { ROUTES } from './routes';
 import { AdminOverviewPage } from '../routes/AdminOverviewPage';
+import { CataloguePage } from '../routes/CataloguePage';
+import { EnrollPage } from '../routes/EnrollPage';
 import { ForgotPasswordPage } from '../routes/ForgotPasswordPage';
 import { LandingPage } from '../routes/LandingPage';
 import { LoginPage } from '../routes/LoginPage';
+import { MyEnrollmentsPage } from '../routes/MyEnrollmentsPage';
 import { NotFoundPage } from '../routes/NotFoundPage';
 import { NotificationsPage } from '../routes/NotificationsPage';
 import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
@@ -27,12 +30,15 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route path={ROUTES.home} element={<LandingPage />} />
+            <Route path={ROUTES.catalogue} element={<CataloguePage />} />
             <Route path={ROUTES.login} element={<LoginPage />} />
             <Route path={ROUTES.register} element={<RegisterPage />} />
             <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
             <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
             <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
             <Route path={ROUTES.student} element={<StudentOverviewPage />} />
+            <Route path={ROUTES.enroll} element={<EnrollPage />} />
+            <Route path={ROUTES.enrollments} element={<MyEnrollmentsPage />} />
             <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
             <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />

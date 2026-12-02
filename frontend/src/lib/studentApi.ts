@@ -14,8 +14,8 @@ import type {
 } from '../types/api';
 
 export const studentQueryKeys = {
-  eligibleOfferings: (page: number, size: number) =>
-    ['student', 'eligible-offerings', page, size] as const,
+  eligibleOfferings: (page: number, size: number, q = '') =>
+    ['student', 'eligible-offerings', page, size, q] as const,
   enrollments: (page: number, size: number) =>
     ['student', 'enrollments', page, size] as const,
   timetable: (page: number, size: number) =>
@@ -50,13 +50,43 @@ async function fetchPage<T>(
   }
 }
 
-export function fetchEligibleOfferings(page = 0, size = 5, signal?: AbortSignal) {
-  return fetchPage<EligibleOffering>(
-    API_ENDPOINTS.enrollments.eligibleOfferings,
-    page,
-    size,
-    signal,
-  );
+export async function fetchEligibleOfferings(
+  page = 0,
+  size = 5,
+  signal?: AbortSignal,
+  q = '',
+): Promise<PageResponse<EligibleOffering>> {
+  const trimmedQuery = q.trim();
+  try {
+    const response = await apiClient.get<PageResponse<EligibleOffering>>(
+      API_ENDPOINTS.enrollments.eligibleOfferings,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function enrollInOffering(
+  offeringId: string,
+): Promise<EnrollmentResponse> {
+  try {
+    const response = await apiClient.post<EnrollmentResponse>(
+      API_ENDPOINTS.enrollments.create,
+      { offeringId },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export function fetchMyEnrollments(page = 0, size = 5, signal?: AbortSignal) {

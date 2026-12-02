@@ -19,6 +19,27 @@ export interface Faculty {
   archivedAt: string | null;
 }
 
+export interface Department {
+  id: string;
+  facultyId: string;
+  facultyName: string;
+  code: string;
+  name: string;
+  description: string | null;
+  archivedAt: string | null;
+}
+
+export interface Semester {
+  id: string;
+  academicYearId: string;
+  academicYearName: string;
+  code: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  archivedAt: string | null;
+}
+
 export interface Course {
   id: string;
   departmentId: string;

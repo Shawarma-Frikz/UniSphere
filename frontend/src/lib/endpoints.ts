@@ -2,8 +2,12 @@ export const API_ENDPOINTS = {
   foundation: '',
   catalogue: {
     faculties: '/catalogue/faculties',
+    departments: '/catalogue/departments',
+    semesters: '/catalogue/semesters',
     courses: '/catalogue/courses',
+    courseById: (id: string) => `/catalogue/courses/${id}`,
     offerings: '/catalogue/offerings',
+    offeringById: (id: string) => `/catalogue/offerings/${id}`,
   },
   auth: {
     csrf: '/auth/csrf',
@@ -21,7 +25,9 @@ export const API_ENDPOINTS = {
   },
   enrollments: {
     eligibleOfferings: '/enrollments/eligible-offerings',
+    create: '/enrollments',
     mine: '/enrollments/me',
+    confirmations: '/enrollments/notifications/me',
   },
   scheduling: {
     timetableMe: '/timetable/me',

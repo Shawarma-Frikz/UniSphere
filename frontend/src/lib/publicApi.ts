@@ -2,18 +2,27 @@ import { apiClient, normalizeApiError } from './apiClient';
 import { API_ENDPOINTS } from './endpoints';
 import type {
   Course,
+  Department,
   Faculty,
   FoundationStatusResponse,
   Offering,
   PageResponse,
+  Semester,
 } from '../types/api';
 
 export const publicQueryKeys = {
   foundation: ['public', 'foundation'] as const,
   faculties: (page: number, size: number) => ['public', 'faculties', page, size] as const,
-  courses: (page: number, size: number, q = '') =>
-    ['public', 'courses', page, size, q] as const,
-  offerings: (page: number, size: number) => ['public', 'offerings', page, size] as const,
+  departments: (page: number, size: number, facultyId = '', q = '') =>
+    ['public', 'departments', page, size, facultyId, q] as const,
+  semesters: (page: number, size: number) =>
+    ['public', 'semesters', page, size] as const,
+  courses: (page: number, size: number, q = '', departmentId = '') =>
+    ['public', 'courses', page, size, q, departmentId] as const,
+  courseDetail: (id: string) => ['public', 'course', id] as const,
+  offerings: (page: number, size: number, q = '', courseId = '', semesterId = '') =>
+    ['public', 'offerings', page, size, q, courseId, semesterId] as const,
+  offeringDetail: (id: string) => ['public', 'offering', id] as const,
 };
 
 export interface FoundationHealthSnapshot extends FoundationStatusResponse {
@@ -58,20 +67,23 @@ export async function fetchPublicFaculties(
   }
 }
 
-export async function fetchPublicCourses(
+export async function fetchPublicDepartments(
   page = 0,
-  size = 6,
+  size = 50,
+  facultyId = '',
   q = '',
   signal?: AbortSignal,
-): Promise<PageResponse<Course>> {
+): Promise<PageResponse<Department>> {
   const trimmedQuery = q.trim();
+  const trimmedFaculty = facultyId.trim();
   try {
-    const response = await apiClient.get<PageResponse<Course>>(
-      API_ENDPOINTS.catalogue.courses,
+    const response = await apiClient.get<PageResponse<Department>>(
+      API_ENDPOINTS.catalogue.departments,
       {
         params: {
           page,
           size,
+          ...(trimmedFaculty.length > 0 ? { facultyId: trimmedFaculty } : {}),
           ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
         },
         signal,
@@ -83,18 +95,105 @@ export async function fetchPublicCourses(
   }
 }
 
-export async function fetchPublicOfferings(
+export async function fetchPublicSemesters(
   page = 0,
-  size = 1,
+  size = 50,
   signal?: AbortSignal,
-): Promise<PageResponse<Offering>> {
+): Promise<PageResponse<Semester>> {
   try {
-    const response = await apiClient.get<PageResponse<Offering>>(
-      API_ENDPOINTS.catalogue.offerings,
+    const response = await apiClient.get<PageResponse<Semester>>(
+      API_ENDPOINTS.catalogue.semesters,
       {
         params: { page, size },
         signal,
       },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchPublicCourses(
+  page = 0,
+  size = 6,
+  q = '',
+  signal?: AbortSignal,
+  departmentId = '',
+): Promise<PageResponse<Course>> {
+  const trimmedQuery = q.trim();
+  const trimmedDepartment = departmentId.trim();
+  try {
+    const response = await apiClient.get<PageResponse<Course>>(
+      API_ENDPOINTS.catalogue.courses,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
+          ...(trimmedDepartment.length > 0 ? { departmentId: trimmedDepartment } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchPublicCourseById(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Course> {
+  try {
+    const response = await apiClient.get<Course>(
+      API_ENDPOINTS.catalogue.courseById(id),
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchPublicOfferings(
+  page = 0,
+  size = 1,
+  signal?: AbortSignal,
+  filters?: { q?: string; courseId?: string; semesterId?: string },
+): Promise<PageResponse<Offering>> {
+  const trimmedQuery = filters?.q?.trim() ?? '';
+  const trimmedCourse = filters?.courseId?.trim() ?? '';
+  const trimmedSemester = filters?.semesterId?.trim() ?? '';
+  try {
+    const response = await apiClient.get<PageResponse<Offering>>(
+      API_ENDPOINTS.catalogue.offerings,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedQuery.length > 0 ? { q: trimmedQuery } : {}),
+          ...(trimmedCourse.length > 0 ? { courseId: trimmedCourse } : {}),
+          ...(trimmedSemester.length > 0 ? { semesterId: trimmedSemester } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchPublicOfferingById(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Offering> {
+  try {
+    const response = await apiClient.get<Offering>(
+      API_ENDPOINTS.catalogue.offeringById(id),
+      { signal },
     );
     return response.data;
   } catch (error) {

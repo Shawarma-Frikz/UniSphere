@@ -394,6 +394,21 @@ export function StudentOverviewPage() {
       icon: Bell,
       badge: unreadCount,
     },
+    {
+      label: 'Course catalogue',
+      href: ROUTES.catalogue,
+      icon: Compass,
+    },
+    {
+      label: 'Enroll workflow',
+      href: ROUTES.enroll,
+      icon: BookOpen,
+    },
+    {
+      label: 'My enrollments',
+      href: ROUTES.enrollments,
+      icon: CalendarClock,
+    },
   ];
 
   const nextActions: Array<{
