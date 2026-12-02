@@ -3,12 +3,16 @@ import { API_ENDPOINTS } from './endpoints';
 import type {
   AnnouncementResponse,
   AttendanceResponse,
+  ComplaintDetailResponse,
   ComplaintResponse,
+  CreateComplaintRequest,
   EligibleOffering,
   EnrollmentResponse,
   NotificationResponse,
   PageResponse,
+  ReservationRequestPayload,
   ReservationResponse,
+  ResourceResponse,
   SessionResponse,
   UnreadCountResponse,
 } from '../types/api';
@@ -22,10 +26,14 @@ export const studentQueryKeys = {
     ['student', 'timetable', page, size] as const,
   attendance: (page: number, size: number) =>
     ['student', 'attendance', page, size] as const,
+  resources: (page: number, size: number, kind = '', status = '') =>
+    ['student', 'resources', page, size, kind, status] as const,
   reservations: (page: number, size: number) =>
     ['student', 'reservations', page, size] as const,
   complaints: (page: number, size: number) =>
     ['student', 'complaints', page, size] as const,
+  complaintDetail: (id: string) =>
+    ['student', 'complaint', id] as const,
   notifications: (page: number, size: number) =>
     ['student', 'notifications', page, size] as const,
   unreadCount: ['student', 'notifications', 'unread-count'] as const,
@@ -116,6 +124,34 @@ export function fetchMyAttendance(page = 0, size = 5, signal?: AbortSignal) {
   );
 }
 
+export async function fetchCampusResources(
+  page = 0,
+  size = 10,
+  kind = '',
+  status = '',
+  signal?: AbortSignal,
+): Promise<PageResponse<ResourceResponse>> {
+  const trimmedKind = kind.trim();
+  const trimmedStatus = status.trim();
+  try {
+    const response = await apiClient.get<PageResponse<ResourceResponse>>(
+      API_ENDPOINTS.scheduling.resources,
+      {
+        params: {
+          page,
+          size,
+          ...(trimmedKind.length > 0 ? { kind: trimmedKind } : {}),
+          ...(trimmedStatus.length > 0 ? { status: trimmedStatus } : {}),
+        },
+        signal,
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
 export function fetchMyReservations(page = 0, size = 5, signal?: AbortSignal) {
   return fetchPage<ReservationResponse>(
     API_ENDPOINTS.scheduling.reservationsMe,
@@ -125,6 +161,28 @@ export function fetchMyReservations(page = 0, size = 5, signal?: AbortSignal) {
   );
 }
 
+export async function createReservation(
+  payload: ReservationRequestPayload,
+): Promise<ReservationResponse> {
+  try {
+    const response = await apiClient.post<ReservationResponse>(
+      API_ENDPOINTS.scheduling.reservations,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function cancelReservation(id: string): Promise<void> {
+  try {
+    await apiClient.post(API_ENDPOINTS.scheduling.cancelReservation(id));
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
 export function fetchMyComplaints(page = 0, size = 5, signal?: AbortSignal) {
   return fetchPage<ComplaintResponse>(
     API_ENDPOINTS.complaints.mine,
@@ -132,6 +190,49 @@ export function fetchMyComplaints(page = 0, size = 5, signal?: AbortSignal) {
     size,
     signal,
   );
+}
+
+export async function createComplaint(
+  payload: CreateComplaintRequest,
+): Promise<ComplaintResponse> {
+  try {
+    const response = await apiClient.post<ComplaintResponse>(
+      API_ENDPOINTS.complaints.create,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchComplaintDetail(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ComplaintDetailResponse> {
+  try {
+    const response = await apiClient.get<ComplaintDetailResponse>(
+      API_ENDPOINTS.complaints.detail(id),
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function addComplaintComment(
+  id: string,
+  body: string,
+): Promise<void> {
+  try {
+    await apiClient.post(API_ENDPOINTS.complaints.comments(id), {
+      body,
+      internalNote: false,
+    });
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export function fetchMyNotifications(page = 0, size = 5, signal?: AbortSignal) {

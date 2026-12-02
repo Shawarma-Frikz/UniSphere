@@ -424,6 +424,16 @@ export function StudentOverviewPage() {
       href: ROUTES.studentGrades,
       icon: BookOpen,
     },
+    {
+      label: 'Reservations',
+      href: ROUTES.studentReservations,
+      icon: MapPin,
+    },
+    {
+      label: 'Complaints',
+      href: ROUTES.studentComplaints,
+      icon: MessageSquareWarning,
+    },
   ];
 
   const nextActions: Array<{

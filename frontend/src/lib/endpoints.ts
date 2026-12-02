@@ -32,11 +32,16 @@ export const API_ENDPOINTS = {
   scheduling: {
     timetableMe: '/timetable/me',
     attendanceMe: '/attendance/me',
+    reservations: '/reservations',
     reservationsMe: '/reservations/me',
+    cancelReservation: (id: string) => `/reservations/${id}/cancel`,
     resources: '/resources',
   },
   complaints: {
+    create: '/complaints',
     mine: '/complaints/me',
+    detail: (id: string) => `/complaints/${id}`,
+    comments: (id: string) => `/complaints/${id}/comments`,
   },
   communication: {
     notificationsMe: '/notifications/me',

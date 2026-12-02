@@ -191,6 +191,26 @@ export interface ReservationResponse {
   updatedAt: string;
 }
 
+export interface ReservationRequestPayload {
+  resourceId: string;
+  purpose: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+export type ComplaintCategory =
+  | 'ACADEMIC'
+  | 'FACILITIES'
+  | 'TECHNICAL'
+  | 'SAFETY'
+  | 'OTHER';
+
+export interface CreateComplaintRequest {
+  category: ComplaintCategory;
+  title: string;
+  description: string;
+}
+
 export interface ComplaintResponse {
   id: string;
   ticketCode: string;
@@ -203,6 +223,29 @@ export interface ComplaintResponse {
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;
+}
+
+export interface ComplaintCommentResponse {
+  id: string;
+  authorId: string;
+  authorName: string;
+  visibility: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ComplaintStatusChangeResponse {
+  id: string;
+  actorId: string;
+  fromStatus: string | null;
+  toStatus: string;
+  createdAt: string;
+}
+
+export interface ComplaintDetailResponse {
+  complaint: ComplaintResponse;
+  comments: ComplaintCommentResponse[];
+  history: ComplaintStatusChangeResponse[];
 }
 
 export interface NotificationResponse {

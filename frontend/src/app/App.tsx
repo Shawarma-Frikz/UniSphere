@@ -19,8 +19,10 @@ import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
 import { SettingsPage } from '../routes/SettingsPage';
 import { StudentAttendancePage } from '../routes/StudentAttendancePage';
+import { StudentComplaintsPage } from '../routes/StudentComplaintsPage';
 import { StudentGradesPage } from '../routes/StudentGradesPage';
 import { StudentOverviewPage } from '../routes/StudentOverviewPage';
+import { StudentReservationsPage } from '../routes/StudentReservationsPage';
 import { StudentTimetablePage } from '../routes/StudentTimetablePage';
 import { SuperAdminOverviewPage } from '../routes/SuperAdminOverviewPage';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage';
@@ -43,6 +45,8 @@ export default function App() {
             <Route path={ROUTES.studentTimetable} element={<StudentTimetablePage />} />
             <Route path={ROUTES.studentAttendance} element={<StudentAttendancePage />} />
             <Route path={ROUTES.studentGrades} element={<StudentGradesPage />} />
+            <Route path={ROUTES.studentReservations} element={<StudentReservationsPage />} />
+            <Route path={ROUTES.studentComplaints} element={<StudentComplaintsPage />} />
             <Route path={ROUTES.enroll} element={<EnrollPage />} />
             <Route path={ROUTES.enrollments} element={<MyEnrollmentsPage />} />
             <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
