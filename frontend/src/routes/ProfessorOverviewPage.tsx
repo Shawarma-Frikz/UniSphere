@@ -355,6 +355,16 @@ export function ProfessorOverviewPage() {
       icon: Bell,
       badge: unreadCount,
     },
+    {
+      label: 'Courses Directory',
+      href: ROUTES.professorCourses,
+      icon: BookOpen,
+    },
+    {
+      label: 'Course Roster',
+      href: ROUTES.professorRoster,
+      icon: ClipboardCheck,
+    },
   ];
 
   function refreshAll() {

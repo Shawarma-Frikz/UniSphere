@@ -13,7 +13,9 @@ import { LoginPage } from '../routes/LoginPage';
 import { MyEnrollmentsPage } from '../routes/MyEnrollmentsPage';
 import { NotFoundPage } from '../routes/NotFoundPage';
 import { NotificationsPage } from '../routes/NotificationsPage';
+import { ProfessorCoursesPage } from '../routes/ProfessorCoursesPage';
 import { ProfessorOverviewPage } from '../routes/ProfessorOverviewPage';
+import { ProfessorRosterPage } from '../routes/ProfessorRosterPage';
 import { ProfilePage } from '../routes/ProfilePage';
 import { RegisterPage } from '../routes/RegisterPage';
 import { ResetPasswordPage } from '../routes/ResetPasswordPage';
@@ -50,6 +52,8 @@ export default function App() {
             <Route path={ROUTES.enroll} element={<EnrollPage />} />
             <Route path={ROUTES.enrollments} element={<MyEnrollmentsPage />} />
             <Route path={ROUTES.professor} element={<ProfessorOverviewPage />} />
+            <Route path={ROUTES.professorCourses} element={<ProfessorCoursesPage />} />
+            <Route path={ROUTES.professorRoster} element={<ProfessorRosterPage />} />
             <Route path={ROUTES.admin} element={<AdminOverviewPage />} />
             <Route path={ROUTES.superAdmin} element={<SuperAdminOverviewPage />} />
             <Route path={ROUTES.profile} element={<ProfilePage />} />

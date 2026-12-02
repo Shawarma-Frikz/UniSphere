@@ -144,6 +144,11 @@ export interface EnrollmentResponse {
   enrolledAt: string;
 }
 
+export interface StudentSummary {
+  id: string;
+  displayName: string;
+}
+
 export interface SessionResponse {
   id: string;
   offeringId: string;

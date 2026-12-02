@@ -7,6 +7,7 @@ import type {
   PageResponse,
   ReservationResponse,
   SessionResponse,
+  StudentSummary,
   UnreadCountResponse,
 } from '../types/api';
 
@@ -15,6 +16,8 @@ export const professorQueryKeys = {
     ['professor', 'offerings', page, size] as const,
   timetable: (page: number, size: number) =>
     ['professor', 'timetable', page, size] as const,
+  roster: (sessionId: string) =>
+    ['professor', 'roster', sessionId] as const,
   reservations: (page: number, size: number) =>
     ['professor', 'reservations', page, size] as const,
   notifications: (page: number, size: number) =>
@@ -65,6 +68,21 @@ export function fetchProfessorTimetable(
     size,
     signal,
   );
+}
+
+export async function fetchSessionRoster(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<StudentSummary[]> {
+  try {
+    const response = await apiClient.get<StudentSummary[]>(
+      API_ENDPOINTS.scheduling.sessionRoster(sessionId),
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export function fetchProfessorReservations(

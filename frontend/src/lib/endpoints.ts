@@ -35,6 +35,7 @@ export const API_ENDPOINTS = {
     reservations: '/reservations',
     reservationsMe: '/reservations/me',
     cancelReservation: (id: string) => `/reservations/${id}/cancel`,
+    sessionRoster: (sessionId: string) => `/sessions/${sessionId}/roster`,
     resources: '/resources',
   },
   complaints: {
