@@ -87,8 +87,15 @@ describe('ProfilePage', () => {
     expect(screen.getByLabelText(/email address/i)).toHaveValue(
       'student@gmail.com',
     );
+    expect(screen.getByLabelText(/bio/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/birthday/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/gender/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/phone number/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/no profile-picture field or file-storage endpoint/i),
+      screen.getByRole('button', { name: /upload photo/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /take photo/i }),
     ).toBeInTheDocument();
 
     await user.clear(nameInput);
@@ -145,6 +152,10 @@ describe('ProfilePage', () => {
 
     await user.clear(nameInput);
     await user.type(nameInput, 'Idris Foudhaili');
+    await user.type(screen.getByLabelText(/bio/i), 'CS student');
+    await user.type(screen.getByLabelText(/birthday/i), '2002-05-14');
+    await user.selectOptions(screen.getByLabelText(/gender/i), 'MALE');
+    await user.type(screen.getByLabelText(/phone number/i), '+216 55 123 456');
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
     const savingButton = await screen.findByRole('button', { name: /saving/i });
@@ -154,11 +165,21 @@ describe('ProfilePage', () => {
     expect(authApi.updateCurrentUserProfile).toHaveBeenCalledTimes(1);
     expect(authApi.updateCurrentUserProfile).toHaveBeenCalledWith({
       displayName: 'Idris Foudhaili',
+      bio: 'CS student',
+      dateOfBirth: '2002-05-14',
+      gender: 'MALE',
+      phoneNumber: '+216 55 123 456',
+      avatarDataUrl: null,
     });
 
     resolveUpdate({
       ...initialUser,
       displayName: 'Idris Foudhaili',
+      bio: 'CS student',
+      dateOfBirth: '2002-05-14',
+      gender: 'MALE',
+      phoneNumber: '+216 55 123 456',
+      avatarDataUrl: null,
     });
 
     expect(

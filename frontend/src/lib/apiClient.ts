@@ -12,6 +12,12 @@ export function resolveApiBaseUrl(): string {
   if (typeof configured === 'string' && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, '');
   }
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname === '127.0.0.1'
+  ) {
+    return 'http://127.0.0.1:8080/api/v1';
+  }
   return DEFAULT_API_BASE_URL;
 }
 

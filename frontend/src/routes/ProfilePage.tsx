@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Camera,
   CheckCircle2,
   KeyRound,
   LayoutDashboard,
   Loader2,
   RefreshCw,
   ShieldAlert,
+  Trash2,
+  Upload,
   UserCheck,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -22,15 +25,85 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { ApiClientError, normalizeApiError } from '../lib/apiClient';
 import { fetchCurrentUser, updateCurrentUserProfile } from '../lib/authApi';
 
+const PHONE_PATTERN = /^$|^[+0-9()\s-]{5,32}$/;
+
 const profileSchema = z.object({
   displayName: z
     .string()
     .trim()
     .min(2, 'Display name must be at least 2 characters.')
     .max(160, 'Display name must be at most 160 characters.'),
+  bio: z.string().max(1000, 'Bio must be at most 1000 characters.'),
+  dateOfBirth: z
+    .string()
+    .refine(
+      (val) => !val || val <= new Date().toISOString().slice(0, 10),
+      'Birthday cannot be in the future.',
+    ),
+  gender: z.string().max(32),
+  phoneNumber: z
+    .string()
+    .trim()
+    .max(32, 'Phone number must be at most 32 characters.')
+    .refine(
+      (val) => PHONE_PATTERN.test(val),
+      'Enter a valid phone number (5 to 32 digits, spaces, +, -, or parentheses).',
+    ),
+  avatarDataUrl: z.string().nullable(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
+
+const GENDER_OPTIONS = [
+  { value: '', label: 'Not specified' },
+  { value: 'FEMALE', label: 'Female' },
+  { value: 'MALE', label: 'Male' },
+  { value: 'NON_BINARY', label: 'Non-binary' },
+  { value: 'OTHER', label: 'Other' },
+  { value: 'PREFER_NOT_TO_SAY', label: 'Prefer not to say' },
+] as const;
+
+async function readAndCompressImage(file: File): Promise<string> {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === 'string'
+        ? resolve(reader.result)
+        : reject(new Error('Could not read file.'));
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+
+  if (typeof document === 'undefined' || typeof Image === 'undefined') {
+    return rawDataUrl;
+  }
+
+  return new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxSide = 400;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+}
 
 const PROFILE_QUERY_KEY = ['users', 'me'] as const;
 
@@ -82,6 +155,11 @@ export function ProfilePage() {
     tone: 'teal' | 'neutral';
     message: string;
   } | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const profileQuery = useQuery({
     queryKey: PROFILE_QUERY_KEY,
@@ -92,32 +170,71 @@ export function ProfilePage() {
 
   const activeProfile = profileQuery.data ?? user;
 
+  const toFormValues = (
+    p: typeof activeProfile,
+  ): ProfileFormValues => ({
+    displayName: p?.displayName ?? '',
+    bio: p?.bio ?? '',
+    dateOfBirth: p?.dateOfBirth ?? '',
+    gender: p?.gender ?? '',
+    phoneNumber: p?.phoneNumber ?? '',
+    avatarDataUrl: p?.avatarDataUrl ?? null,
+  });
+
   const {
     register,
     handleSubmit,
     reset,
     setError,
+    setValue,
+    watch,
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      displayName: activeProfile?.displayName ?? '',
-    },
-    values: activeProfile
-      ? { displayName: activeProfile.displayName }
-      : undefined,
+    defaultValues: toFormValues(activeProfile),
+    values: activeProfile ? toFormValues(activeProfile) : undefined,
     resetOptions: {
       keepDirtyValues: true,
     },
   });
 
+  const currentAvatar = watch('avatarDataUrl');
+  const currentBio = watch('bio') ?? '';
+
+  function stopCamera() {
+    if (streamRef.current) {
+      for (const track of streamRef.current.getTracks()) {
+        track.stop();
+      }
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        for (const track of streamRef.current.getTracks()) {
+          track.stop();
+        }
+      }
+    };
+  }, []);
+
   const updateMutation = useMutation({
-    mutationFn: (payload: ProfileFormValues) =>
-      updateCurrentUserProfile(payload),
+    mutationFn: (values: ProfileFormValues) =>
+      updateCurrentUserProfile({
+        displayName: values.displayName.trim(),
+        bio: values.bio.trim() || null,
+        dateOfBirth: values.dateOfBirth || null,
+        gender: values.gender || null,
+        phoneNumber: values.phoneNumber.trim() || null,
+        avatarDataUrl: values.avatarDataUrl || null,
+      }),
     onSuccess: (updated) => {
       queryClient.setQueryData(PROFILE_QUERY_KEY, updated);
       updateUser(updated);
-      reset({ displayName: updated.displayName });
+      reset(toFormValues(updated));
       setFeedback({
         tone: 'teal',
         message: 'Profile changes saved to your account.',
@@ -128,8 +245,14 @@ export function ProfilePage() {
       const normalized = normalizeApiError(unknownError);
       if (normalized.status === 400) {
         for (const fieldError of normalized.fieldErrors) {
-          if (fieldError.field === 'displayName') {
-            setError('displayName', { message: fieldError.message });
+          if (
+            fieldError.field === 'displayName' ||
+            fieldError.field === 'bio' ||
+            fieldError.field === 'dateOfBirth' ||
+            fieldError.field === 'gender' ||
+            fieldError.field === 'phoneNumber'
+          ) {
+            setError(fieldError.field, { message: fieldError.message });
           }
         }
       }
@@ -204,16 +327,79 @@ export function ProfilePage() {
     }
     setFeedback(null);
     updateMutation.reset();
-    updateMutation.mutate({
-      displayName: values.displayName.trim(),
-    });
+    updateMutation.mutate(values);
   });
 
+  async function handleAvatarFileChange(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    setMediaError(null);
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setMediaError('Choose a PNG, JPEG, or WebP image.');
+      return;
+    }
+    try {
+      const dataUrl = await readAndCompressImage(file);
+      if (dataUrl.length > 750_000) {
+        setMediaError('Image is too large even after compression. Choose a smaller picture.');
+        return;
+      }
+      setValue('avatarDataUrl', dataUrl, { shouldDirty: true });
+    } catch {
+      setMediaError('Unable to read the selected image.');
+    }
+  }
+
+  async function handleOpenCamera() {
+    setMediaError(null);
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setMediaError('Camera access is not available in this browser.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+      });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      window.requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      });
+    } catch {
+      setMediaError('Camera permission was denied or no camera was detected.');
+    }
+  }
+
+  function handleCapturePhoto() {
+    const video = videoRef.current;
+    if (!video) return;
+    const width = video.videoWidth || 400;
+    const height = video.videoHeight || 400;
+    const scale = Math.min(1, 400 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setValue('avatarDataUrl', dataUrl, { shouldDirty: true });
+    }
+    stopCamera();
+  }
+
   function handleCancel() {
-    reset(
-      { displayName: activeProfile?.displayName ?? '' },
-      { keepDirtyValues: false },
-    );
+    reset(toFormValues(activeProfile), { keepDirtyValues: false });
+    setMediaError(null);
+    stopCamera();
     updateMutation.reset();
     setFeedback({
       tone: 'neutral',
@@ -248,25 +434,114 @@ export function ProfilePage() {
           aria-labelledby="profile-edit-heading"
           className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-7"
         >
-          <div className="flex flex-wrap items-center gap-4 border-b border-white/10 pb-5">
-            <div
-              aria-hidden="true"
-              className="font-display grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/25 bg-[#123842] text-xl font-medium text-white"
-            >
-              {getInitials(activeProfile.displayName)}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div className="flex items-center gap-4">
+              {currentAvatar ? (
+                <img
+                  src={currentAvatar}
+                  alt={`${activeProfile.displayName} profile picture`}
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-white/25 object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="font-display grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-white/25 bg-[#123842] text-xl font-medium text-white"
+                >
+                  {getInitials(activeProfile.displayName)}
+                </div>
+              )}
+              <div>
+                <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                  Editable Profile
+                </p>
+                <h2
+                  id="profile-edit-heading"
+                  className="font-display mt-0.5 text-xl font-medium text-white"
+                >
+                  Account &amp; personal details
+                </h2>
+              </div>
             </div>
-            <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
-                Editable Profile
-              </p>
-              <h2
-                id="profile-edit-heading"
-                className="font-display mt-0.5 text-xl font-medium text-white"
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Upload profile picture"
+                onChange={(e) => void handleAvatarFileChange(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={updateMutation.isPending}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/16"
               >
-                Account display details
-              </h2>
+                <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+                Upload photo
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleOpenCamera()}
+                disabled={updateMutation.isPending}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/16"
+              >
+                <Camera aria-hidden="true" className="h-3.5 w-3.5" />
+                Take photo
+              </button>
+              {currentAvatar ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setValue('avatarDataUrl', null, { shouldDirty: true })
+                  }
+                  disabled={updateMutation.isPending}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#f0836d]/40 px-3 py-1.5 text-xs font-medium text-[#ffd7ce] hover:bg-[#361613]/60"
+                >
+                  <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  Remove
+                </button>
+              ) : null}
             </div>
           </div>
+
+          {cameraOpen ? (
+            <div className="mt-4 space-y-3 rounded-xl border border-white/15 bg-black/30 p-4">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="max-h-64 w-full rounded-xl bg-black object-cover"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCapturePhoto}
+                  className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#081217]"
+                >
+                  Capture photo
+                </button>
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="rounded-xl border border-white/20 px-4 py-2 text-xs text-white"
+                >
+                  Cancel camera
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {mediaError ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-[#f0836d]/35 bg-[#361613]/65 p-3 text-xs text-[#ffd7ce]"
+            >
+              {mediaError}
+            </div>
+          ) : null}
 
           {profileQuery.isError ? (
             <div
@@ -318,6 +593,100 @@ export function ProfilePage() {
                   {errors.displayName.message}
                 </p>
               ) : null}
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-bio"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+              >
+                Bio
+              </label>
+              <textarea
+                id="profile-bio"
+                rows={3}
+                maxLength={1000}
+                disabled={updateMutation.isPending}
+                placeholder="Share a short introduction, academic focus, or office hours."
+                className="w-full rounded-xl border border-white/18 bg-white/8 p-3.5 text-sm text-white placeholder:text-white/40 focus:border-white/55 focus:outline-none disabled:opacity-60"
+                {...register('bio')}
+              />
+              <p className="mt-1 text-xs text-white/55">
+                {currentBio.length} / 1000 characters
+              </p>
+              {errors.bio ? (
+                <p role="alert" className="mt-1 text-xs text-[#ffb4a4]">
+                  {errors.bio.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="profile-birthday"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                >
+                  Birthday
+                </label>
+                <input
+                  id="profile-birthday"
+                  type="date"
+                  max={new Date().toISOString().slice(0, 10)}
+                  disabled={updateMutation.isPending}
+                  className="min-h-11 w-full rounded-xl border border-white/18 bg-white/8 px-3 text-sm text-white focus:border-white/55 focus:outline-none disabled:opacity-60"
+                  {...register('dateOfBirth')}
+                />
+                {errors.dateOfBirth ? (
+                  <p role="alert" className="mt-1 text-xs text-[#ffb4a4]">
+                    {errors.dateOfBirth.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-gender"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                >
+                  Gender
+                </label>
+                <select
+                  id="profile-gender"
+                  disabled={updateMutation.isPending}
+                  className="min-h-11 w-full rounded-xl border border-white/18 bg-[#0e1c23] px-3 text-sm text-white focus:border-white/55 focus:outline-none disabled:opacity-60"
+                  {...register('gender')}
+                >
+                  {GENDER_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-phone"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                >
+                  Phone number
+                </label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+216 00 000 000"
+                  disabled={updateMutation.isPending}
+                  className="min-h-11 w-full rounded-xl border border-white/18 bg-white/8 px-3 text-sm text-white placeholder:text-white/40 focus:border-white/55 focus:outline-none disabled:opacity-60"
+                  {...register('phoneNumber')}
+                />
+                {errors.phoneNumber ? (
+                  <p role="alert" className="mt-1 text-xs text-[#ffb4a4]">
+                    {errors.phoneNumber.message}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <div>
@@ -476,8 +845,8 @@ export function ProfilePage() {
           </dl>
 
           <p className="mt-5 text-xs leading-relaxed text-[var(--text-secondary)]">
-            Profile avatars are not currently supported because the backend has no
-            profile-picture field or file-storage endpoint yet.
+            Your display name, bio, birthday, gender, phone number, and profile
+            picture are saved directly to your UniSphere account across all roles.
           </p>
         </aside>
       </div>

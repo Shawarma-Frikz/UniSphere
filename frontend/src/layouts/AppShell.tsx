@@ -174,10 +174,21 @@ export function AppShell({
               onClick={() => setMobileOpen(false)}
               className="glass-card-inset block rounded-xl p-3 transition-colors hover:border-white/30"
             >
-              <p className="truncate text-sm font-medium text-white">
-                {user.displayName}
-              </p>
-              <p className="truncate text-xs text-white/60">{user.email}</p>
+              <div className="flex items-center gap-2.5">
+                {user.avatarDataUrl ? (
+                  <img
+                    src={user.avatarDataUrl}
+                    alt=""
+                    className="h-9 w-9 shrink-0 rounded-xl border border-white/20 object-cover"
+                  />
+                ) : null}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-white">
+                    {user.displayName}
+                  </p>
+                  <p className="truncate text-xs text-white/60">{user.email}</p>
+                </div>
+              </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {user.roles.map((role) => (
                   <span

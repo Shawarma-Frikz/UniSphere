@@ -192,9 +192,26 @@ public class IdentityService {
     }
 
     @Transactional
-    public IdentityUser updateProfile(UUID userId, String displayName) {
+    public IdentityUser updateProfile(UUID userId, String displayName, String bio, java.time.LocalDate dateOfBirth,
+            String gender, String phoneNumber, String avatarDataUrl) {
         currentUser(userId);
-        repository.updateProfile(userId, displayName.trim(), clock.instant());
+        String cleanBio = bio == null || bio.isBlank() ? null : bio.trim();
+        String cleanGender = gender == null || gender.isBlank() ? null : gender.trim().toUpperCase(Locale.ROOT);
+        if (cleanGender != null && !Set.of("FEMALE", "MALE", "NON_BINARY", "OTHER", "PREFER_NOT_TO_SAY").contains(cleanGender)) {
+            throw badRequest("INVALID_GENDER", "Choose a supported gender option.");
+        }
+        if (dateOfBirth != null && dateOfBirth.isAfter(java.time.LocalDate.now(clock))) {
+            throw badRequest("INVALID_BIRTHDAY", "Birthday cannot be in the future.");
+        }
+        String cleanPhone = phoneNumber == null || phoneNumber.isBlank() ? null : phoneNumber.trim();
+        String cleanAvatar = avatarDataUrl == null || avatarDataUrl.isBlank() ? null : avatarDataUrl.trim();
+        if (cleanAvatar != null && !(cleanAvatar.startsWith("data:image/png;base64,")
+                || cleanAvatar.startsWith("data:image/jpeg;base64,")
+                || cleanAvatar.startsWith("data:image/webp;base64,"))) {
+            throw badRequest("INVALID_AVATAR", "Profile picture must be a PNG, JPEG, or WebP image.");
+        }
+        repository.updateProfile(userId, displayName.trim(), cleanBio, dateOfBirth, cleanGender, cleanPhone,
+                cleanAvatar, clock.instant());
         return repository.findById(userId).orElseThrow(IdentityService::unauthorized);
     }
 

@@ -133,10 +133,20 @@ export interface CurrentUserResponse {
   emailVerifiedAt: string | null;
   roles: string[];
   permissions: string[];
+  bio?: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  phoneNumber?: string | null;
+  avatarDataUrl?: string | null;
 }
 
 export interface UpdateProfileRequest {
   displayName: string;
+  bio?: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  phoneNumber?: string | null;
+  avatarDataUrl?: string | null;
 }
 
 export interface LoginRequest {

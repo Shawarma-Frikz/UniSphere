@@ -31,13 +31,16 @@ public class IdentityController {
     }
 
     @PutMapping
-    @Operation(summary = "Update the authenticated user's display name")
+    @Operation(summary = "Update the authenticated user's profile")
     public CurrentUserResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
-        return toResponse(identityService.updateProfile(UUID.fromString(jwt.getSubject()), request.displayName()));
+        return toResponse(identityService.updateProfile(UUID.fromString(jwt.getSubject()),
+                request.displayName(), request.bio(), request.dateOfBirth(),
+                request.gender(), request.phoneNumber(), request.avatarDataUrl()));
     }
 
     static CurrentUserResponse toResponse(IdentityUser user) {
         return new CurrentUserResponse(user.id(), user.email(), user.displayName(), user.status(),
-                user.emailVerifiedAt(), user.roles().stream().sorted().toList(), user.permissions().stream().sorted().toList());
+                user.emailVerifiedAt(), user.roles().stream().sorted().toList(), user.permissions().stream().sorted().toList(),
+                user.bio(), user.dateOfBirth(), user.gender(), user.phoneNumber(), user.avatarDataUrl());
     }
 }

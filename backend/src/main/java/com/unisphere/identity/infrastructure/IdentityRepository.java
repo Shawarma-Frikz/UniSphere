@@ -116,9 +116,16 @@ public class IdentityRepository {
         return jdbc.queryForList("SELECT code FROM identity_permissions ORDER BY code", String.class);
     }
 
-    public void updateProfile(UUID userId, String displayName, Instant now) {
-        jdbc.update("UPDATE identity_users SET display_name = ?, updated_at = ?, version = version + 1 WHERE id = ?",
-                displayName, Timestamp.from(now), userId);
+    public void updateProfile(UUID userId, String displayName, String bio, java.time.LocalDate dateOfBirth,
+            String gender, String phoneNumber, String avatarDataUrl, Instant now) {
+        jdbc.update("""
+                UPDATE identity_users
+                SET display_name = ?, bio = ?, date_of_birth = ?, gender = ?, phone_number = ?, avatar_data_url = ?,
+                    updated_at = ?, version = version + 1
+                WHERE id = ?
+                """,
+                displayName, bio, dateOfBirth == null ? null : java.sql.Date.valueOf(dateOfBirth),
+                gender, phoneNumber, avatarDataUrl, Timestamp.from(now), userId);
     }
 
     public int updateStatus(UUID userId, AccountStatus status, Instant now) {
@@ -242,7 +249,10 @@ public class IdentityRepository {
         return (rs, rowNum) -> {
             UUID id = rs.getObject("id", UUID.class);
             Timestamp verified = rs.getTimestamp("email_verified_at");
+            java.sql.Date dob = rs.getDate("date_of_birth");
             return new IdentityUser(id, rs.getString("email"), rs.getString("display_name"),
+                    rs.getString("bio"), dob == null ? null : dob.toLocalDate(),
+                    rs.getString("gender"), rs.getString("phone_number"), rs.getString("avatar_data_url"),
                     rs.getString("password_hash"), AccountStatus.valueOf(rs.getString("status")),
                     verified == null ? null : verified.toInstant(), rs.getTimestamp("created_at").toInstant(),
                     rs.getTimestamp("updated_at").toInstant(), roleNames(id), permissionCodes(id));
