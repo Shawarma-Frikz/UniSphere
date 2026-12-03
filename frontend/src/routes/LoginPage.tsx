@@ -36,21 +36,21 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 function toSafeLoginError(error: ApiClientError): string {
   if (error.isNetworkError) {
-    return error.message;
+    return 'We’re having trouble connecting to UniSphere. Check your internet connection and try again.';
   }
   if (error.status === 401) {
-    return 'The email or password you entered is incorrect, or this account is not yet eligible to sign in.';
+    return 'We couldn’t sign you in with those details. Check your email and password and try again. If you just registered, make sure your email is verified.';
   }
   if (error.status === 429) {
-    return 'Too many sign-in attempts were made. Wait a moment before trying again.';
+    return 'For your security, please wait a little before trying again.';
   }
   if (error.status === 503) {
-    return 'Sign-in is temporarily unavailable while security checks recover. Try again shortly.';
+    return 'Sign-in is temporarily unavailable. Please try again in a few minutes.';
   }
   if (error.status === 400) {
-    return 'Check your email and password format and try again.';
+    return 'Please check your email address and password, then try again.';
   }
-  return 'Unable to sign in right now. Try again shortly.';
+  return 'We couldn’t sign you in right now. Please try again in a moment.';
 }
 
 export function LoginPage() {
@@ -290,11 +290,6 @@ export function LoginPage() {
                     <p className="leading-relaxed font-medium">
                       {toSafeLoginError(safeError)}
                     </p>
-                    {safeError.requestId ? (
-                      <p className="font-technical text-[10px] text-white/60">
-                        REQ / {safeError.requestId}
-                      </p>
-                    ) : null}
                   </div>
                 </div>
               </div>

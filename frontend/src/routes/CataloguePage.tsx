@@ -176,9 +176,9 @@ export function CataloguePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#081217] text-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <header className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+    <div className="workspace-shell min-h-screen bg-(--bg-canvas) text-(--text-primary)">
+      <div className="workspace-main mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="workspace-header glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
           <div className="flex items-center gap-4">
             <Link to={ROUTES.home}>
               <BrandMark subtitle="PUBLIC CATALOGUE" />
@@ -240,7 +240,7 @@ export function CataloguePage() {
             <div
               role="tablist"
               aria-label="Catalogue view"
-              className="inline-flex rounded-xl border border-white/15 bg-black/25 p-1"
+              className="inline-flex rounded-xl border border-white/15 bg-[#f3f0e7] p-1"
             >
               <button
                 type="button"
@@ -249,8 +249,8 @@ export function CataloguePage() {
                 onClick={() => handleTabChange('courses')}
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'courses'
-                    ? 'bg-white text-[#0b141a]'
-                    : 'text-[var(--text-secondary)] hover:text-white'
+                    ? 'bg-[#176b68] text-[#fffdf7]'
+                    : 'text-[var(--text-secondary)] hover:bg-[#e8e4d9] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Courses
@@ -262,8 +262,8 @@ export function CataloguePage() {
                 onClick={() => handleTabChange('offerings')}
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'offerings'
-                    ? 'bg-white text-[#0b141a]'
-                    : 'text-[var(--text-secondary)] hover:text-white'
+                    ? 'bg-[#176b68] text-[#fffdf7]'
+                    : 'text-[var(--text-secondary)] hover:bg-[#e8e4d9] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Offerings

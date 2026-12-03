@@ -185,7 +185,7 @@ describe('LoginPage', () => {
     expect(authApi.logoutAuthSession).toHaveBeenCalledTimes(1);
   });
 
-  it('displays safe non-enumerating errors for invalid credentials and rate limits', async () => {
+  it('shows friendly, non-enumerating sign-in errors without exposing request IDs', async () => {
     const user = userEvent.setup();
     vi.mocked(authApi.loginWithPassword)
       .mockRejectedValueOnce(
@@ -205,6 +205,14 @@ describe('LoginPage', () => {
           requestId: 'req-429',
           isNetworkError: false,
         }),
+      )
+      .mockRejectedValueOnce(
+        new ApiClientError({
+          message: 'The UniSphere API could not be reached.',
+          status: null,
+          code: 'NETWORK_UNAVAILABLE',
+          isNetworkError: true,
+        }),
       );
 
     renderLoginPage();
@@ -215,14 +223,21 @@ describe('LoginPage', () => {
 
     const authAlert = await screen.findByRole('alert');
     expect(authAlert).toHaveTextContent(
-      /email or password you entered is incorrect, or this account is not yet eligible to sign in/i,
+      /couldn’t sign you in with those details.*check your email and password.*if you just registered.*email is verified/i,
     );
-    expect(authAlert).toHaveTextContent('REQ / req-401');
+    expect(authAlert).not.toHaveTextContent('req-401');
 
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /too many sign-in attempts were made/i,
+        /for your security, please wait a little before trying again/i,
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /having trouble connecting to unisphere.*check your internet connection and try again/i,
       );
     });
   });
