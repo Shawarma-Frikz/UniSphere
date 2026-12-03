@@ -67,22 +67,22 @@ export function resolveNotificationLink(
   switch (normalized) {
     case 'COMPLAINT':
       if (roles.has('STUDENT')) {
-        return { to: `${ROUTES.student}#requests`, label: 'View my complaints' };
+        return { to: ROUTES.studentComplaints, label: 'View my complaints' };
       }
       if (isAdmin && permissions.has('COMPLAINT_PROCESS')) {
-        return { to: `${ROUTES.admin}#complaints`, label: 'View complaint queue' };
+        return { to: ROUTES.adminComplaints, label: 'View complaint queue' };
       }
       return null;
 
     case 'ENROLLMENT':
       if (roles.has('STUDENT')) {
-        return { to: `${ROUTES.student}#enrollment`, label: 'View enrollments' };
+        return { to: ROUTES.enrollments, label: 'View enrollments' };
       }
       return null;
 
     case 'RESERVATION':
       if (roles.has('STUDENT')) {
-        return { to: `${ROUTES.student}#requests`, label: 'View my reservations' };
+        return { to: ROUTES.studentReservations, label: 'View my reservations' };
       }
       if (roles.has('PROFESSOR')) {
         return {
@@ -92,7 +92,7 @@ export function resolveNotificationLink(
       }
       if (isAdmin && permissions.has('RESERVATION_REVIEW')) {
         return {
-          to: `${ROUTES.admin}#reservations`,
+          to: ROUTES.adminReservations,
           label: 'Review reservations',
         };
       }
@@ -101,7 +101,7 @@ export function resolveNotificationLink(
     case 'CLASS_SESSION':
     case 'SCHEDULE':
       if (roles.has('STUDENT')) {
-        return { to: `${ROUTES.student}#timetable`, label: 'View timetable' };
+        return { to: ROUTES.studentTimetable, label: 'View timetable' };
       }
       if (roles.has('PROFESSOR')) {
         return {
@@ -110,7 +110,7 @@ export function resolveNotificationLink(
         };
       }
       if (isAdmin && permissions.has('SCHEDULE_MANAGE')) {
-        return { to: `${ROUTES.admin}#schedules`, label: 'View schedules' };
+        return { to: ROUTES.adminSchedules, label: 'View schedules' };
       }
       return null;
 

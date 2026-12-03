@@ -75,15 +75,24 @@ describe('resolveNotificationLink', () => {
     };
 
     expect(resolveNotificationLink('COMPLAINT', student)?.to).toBe(
-      '/student#requests',
+      '/student/complaints',
     );
     expect(resolveNotificationLink('COMPLAINT', complaintAdmin)?.to).toBe(
-      '/admin#complaints',
+      '/admin/complaints',
     );
     expect(resolveNotificationLink('COMPLAINT', professor)).toBeNull();
+    expect(resolveNotificationLink('ENROLLMENT', student)?.to).toBe(
+      '/enrollments',
+    );
     expect(resolveNotificationLink('ENROLLMENT', professor)).toBeNull();
+    expect(resolveNotificationLink('RESERVATION', student)?.to).toBe(
+      '/student/reservations',
+    );
     expect(resolveNotificationLink('RESERVATION', professor)?.to).toBe(
       '/professor#reservations',
+    );
+    expect(resolveNotificationLink('CLASS_SESSION', student)?.to).toBe(
+      '/student/timetable',
     );
   });
 });
@@ -187,10 +196,10 @@ describe('NotificationsPage', () => {
 
     expect(
       screen.getByRole('link', { name: /view my complaints/i }),
-    ).toHaveAttribute('href', '/student#requests');
+    ).toHaveAttribute('href', '/student/complaints');
     expect(
       screen.getByRole('link', { name: /view enrollments/i }),
-    ).toHaveAttribute('href', '/student#enrollment');
+    ).toHaveAttribute('href', '/enrollments');
 
     await user.click(screen.getByRole('button', { name: /mark as read/i }));
     await waitFor(() => {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw, Search, Users, X } from 'lucide-react';
+import { ArrowRight, RefreshCw, Search, Users, X } from 'lucide-react';
+import { ActionLink } from './ActionLink';
 import { StatusBadge } from './StatusBadge';
+import { ROUTES } from '../app/routes';
 import { normalizeApiError } from '../lib/apiClient';
 import {
   fetchPublicCourses,
@@ -84,6 +86,12 @@ export function PublicCataloguePreview() {
             Queried live from PostgreSQL and the Redis public catalogue cache. Sign in
             or register to check semester eligibility and enroll.
           </p>
+          <div className="mt-4">
+            <ActionLink to={ROUTES.catalogue} variant="secondary">
+              <span>Browse full catalogue</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </ActionLink>
+          </div>
         </div>
 
         <div className="w-full max-w-[360px]">

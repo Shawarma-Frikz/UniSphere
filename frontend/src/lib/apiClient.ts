@@ -111,7 +111,8 @@ apiClient.interceptors.response.use(
       status === 403 &&
       !originalConfig._retriedAfterCsrf &&
       MUTATING_METHODS.has((originalConfig.method ?? '').toUpperCase()) &&
-      url.startsWith('/auth/')
+      url !== API_ENDPOINTS.auth.csrf &&
+      error.response?.data?.code !== 'ACCESS_DENIED'
     ) {
       originalConfig._retriedAfterCsrf = true;
       const freshCsrf = await ensureCsrfToken(true);

@@ -1,6 +1,11 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import { describe, expect, it } from 'vitest';
-import { ApiClientError, normalizeApiError } from './apiClient';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  ApiClientError,
+  apiClient,
+  clearCachedCsrfToken,
+  normalizeApiError,
+} from './apiClient';
 
 describe('normalizeApiError', () => {
   it('returns existing ApiClientError unchanged', () => {
@@ -55,5 +60,66 @@ describe('normalizeApiError', () => {
     expect(normalized.message).toBe(
       'Too many attempts were made. Wait before trying again.',
     );
+  });
+});
+
+describe('apiClient 403 CSRF retry', () => {
+  const originalAdapter = apiClient.defaults.adapter;
+
+  afterEach(() => {
+    apiClient.defaults.adapter = originalAdapter;
+    clearCachedCsrfToken();
+    vi.restoreAllMocks();
+  });
+
+  it('refreshes CSRF token and retries once for non-auth mutating 403 responses', async () => {
+    clearCachedCsrfToken();
+    let postCalls = 0;
+
+    apiClient.defaults.adapter = async (config) => {
+      if (config.url === '/auth/csrf') {
+        return {
+          data: {
+            headerName: 'X-XSRF-TOKEN',
+            parameterName: '_csrf',
+            token: `tok-${postCalls + 1}`,
+          },
+          status: 200,
+          statusText: 'OK',
+          headers: new AxiosHeaders(),
+          config,
+        };
+      }
+      if (config.url === '/enrollments') {
+        postCalls += 1;
+        if (postCalls === 1) {
+          throw new AxiosError(
+            'Forbidden',
+            'ERR_BAD_RESPONSE',
+            config,
+            undefined,
+            {
+              status: 403,
+              statusText: 'Forbidden',
+              headers: new AxiosHeaders(),
+              config,
+              data: { detail: 'Invalid CSRF token' },
+            },
+          );
+        }
+        return {
+          data: { id: 'enr-1' },
+          status: 201,
+          statusText: 'Created',
+          headers: new AxiosHeaders(),
+          config,
+        };
+      }
+      throw new Error(`Unexpected url ${config.url}`);
+    };
+
+    const res = await apiClient.post('/enrollments', { offeringId: 'off-1' });
+    expect(res.status).toBe(201);
+    expect(postCalls).toBe(2);
   });
 });
