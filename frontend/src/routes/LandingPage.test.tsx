@@ -94,7 +94,7 @@ describe('LandingPage', () => {
       totalPages: 2,
     });
 
-    renderLandingPage();
+    const { container } = renderLandingPage();
 
     expect(
       screen.getByRole('heading', {
@@ -102,11 +102,15 @@ describe('LandingPage', () => {
         name: /campus life,\s*connected/i,
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('img', {
-        name: /illustration of a welcoming university campus/i,
-      }),
-    ).toBeInTheDocument();
+    const heroVideo = container.querySelector('.landing-hero-video');
+    expect(heroVideo).toHaveProperty('autoplay', true);
+    expect(heroVideo).toHaveProperty('muted', true);
+    expect(heroVideo).toHaveProperty('loop', true);
+    expect(heroVideo).toHaveProperty('playsInline', true);
+    expect(heroVideo?.querySelector('source')).toHaveAttribute(
+      'src',
+      '/videos/welcome-to-cambridge.mp4',
+    );
 
     expect(
       screen.getByText(/unisphere connects students, professors, and university administrators/i),

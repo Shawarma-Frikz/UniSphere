@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -58,6 +58,20 @@ const QUICK_ROLES: Record<
 export function LandingPage() {
   const { user, isAuthenticated, logout } = useAuth();
   const [quickRole, setQuickRole] = useState<QuickRoleId>('STUDENT');
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+    motionPreference.addEventListener('change', updatePreference);
+    return () => motionPreference.removeEventListener('change', updatePreference);
+  }, []);
 
   const foundationQuery = useQuery({
     queryKey: publicQueryKeys.foundation,
@@ -108,10 +122,24 @@ export function LandingPage() {
       <main id="main-content" className="mx-auto max-w-[1360px] space-y-6">
         <section
           aria-labelledby="hero-heading"
-          className="workspace-main landing-hero animate-frame-settle flex min-h-[640px] flex-col rounded-[4px] lg:min-h-[700px]"
+          className="landing-hero animate-frame-settle flex min-h-[640px] flex-col rounded-[24px] lg:min-h-[700px] lg:rounded-[30px]"
         >
-          <header className="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-9 sm:pt-7">
-            <BrandMark subtitle="University Operations" tone="dark" />
+          <video
+            aria-hidden="true"
+            autoPlay={!prefersReducedMotion}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={campusIllustrationUrl}
+            className="landing-hero-video"
+          >
+            <source src="/videos/welcome-to-cambridge.mp4" type="video/mp4" />
+          </video>
+          <div aria-hidden="true" className="landing-video-scrim" />
+
+          <header className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-9 sm:pt-7">
+            <BrandMark subtitle="University Operations" />
 
             <nav
               aria-label="Primary navigation and account access"
@@ -119,13 +147,13 @@ export function LandingPage() {
             >
               <a
                 href="#workflows"
-                className="hidden rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[#f3f0e7] hover:text-[var(--text-primary)] md:inline-flex"
+                className="hidden rounded-xl px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
               >
                 Workflows
               </a>
               <a
                 href="#catalogue"
-                className="hidden rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[#f3f0e7] hover:text-[var(--text-primary)] md:inline-flex"
+                className="hidden rounded-xl px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
               >
                 Catalogue
               </a>
@@ -143,7 +171,7 @@ export function LandingPage() {
                               ? ROUTES.student
                               : ROUTES.login
                     }
-                    variant="light"
+                    variant="secondary"
                   >
                     {user.roles.includes('SUPER_ADMIN')
                       ? 'Super-Admin Overview'
@@ -158,7 +186,7 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={() => void logout()}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#d8d3c7] bg-[#fffdf7] px-4 py-2 text-sm font-semibold text-[#17272c] shadow-sm transition-colors hover:bg-[#f3f0e7]"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/18"
                   >
                     <LogOut aria-hidden="true" className="h-4 w-4" />
                     <span>Sign out</span>
@@ -166,7 +194,7 @@ export function LandingPage() {
                 </>
               ) : (
                 <>
-                  <ActionLink to={ROUTES.login} variant="light">
+                  <ActionLink to={ROUTES.login} variant="secondary">
                     Sign in
                   </ActionLink>
                   <ActionLink to={ROUTES.register} variant="primary">
@@ -177,15 +205,15 @@ export function LandingPage() {
             </nav>
           </header>
 
-          <div className="grid flex-1 grid-cols-1 items-center gap-9 px-5 py-10 sm:px-9 sm:py-12 lg:grid-cols-12 lg:gap-10">
+          <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-9 px-5 py-10 sm:px-9 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div className="space-y-6 lg:col-span-6">
               <div className="animate-hero-rise">
-                <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-teal)] uppercase">
+                <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
                   University operations / One connected campus
                 </p>
                 <h1
                   id="hero-heading"
-                  className="font-display mt-4 text-[clamp(3.2rem,6.7vw,5.4rem)] leading-[0.96] font-light tracking-[-0.045em] text-[var(--text-primary)]"
+                  className="font-display mt-4 text-[clamp(3.2rem,6.7vw,5.4rem)] leading-[0.96] font-light tracking-[-0.045em] text-white"
                 >
                   Campus Life,
                   <br />
@@ -193,7 +221,7 @@ export function LandingPage() {
                 </h1>
               </div>
 
-              <p className="max-w-[490px] text-[15px] leading-relaxed text-[var(--text-secondary)] sm:text-[16px]">
+              <p className="max-w-[490px] text-[15px] leading-relaxed text-white/85 sm:text-[16px]">
                 UniSphere connects students, professors, and university administrators
                 across course enrollment, conflict-free timetables, attendance, campus
                 resources, and official communication.
@@ -204,7 +232,7 @@ export function LandingPage() {
                   <span>Create student account</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </ActionLink>
-                <ActionLink to={ROUTES.login} variant="light">
+                <ActionLink to={ROUTES.login} variant="secondary">
                   Sign in to portal
                 </ActionLink>
               </div>
@@ -219,13 +247,13 @@ export function LandingPage() {
                 ) : foundationQuery.isError ? (
                   <>
                     <StatusBadge tone="clay" label="API offline" />
-                    <span className="text-xs text-[var(--text-secondary)]">
+                    <span className="text-xs text-white/80">
                       {normalizeApiError(foundationQuery.error).message}
                     </span>
                     <button
                       type="button"
                       onClick={() => void foundationQuery.refetch()}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#d8d3c7] bg-[#fffdf7] px-3 py-1 text-xs font-medium text-[#17272c] hover:bg-[#f3f0e7]"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-md hover:bg-white/20"
                     >
                       <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
                       Retry
@@ -238,7 +266,7 @@ export function LandingPage() {
                       label={`Service ${foundationQuery.data.status}`}
                       icon={<CheckCircle2 className="h-3.5 w-3.5" />}
                     />
-                    <span className="font-technical text-[11px] tracking-[0.06em] text-[var(--text-secondary)] uppercase">
+                    <span className="font-technical text-[11px] tracking-[0.06em] text-white/75 uppercase">
                       {foundationQuery.data.application} · /api/v1 ·{' '}
                       {foundationQuery.data.latencyMs} ms
                     </span>
@@ -247,24 +275,8 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <figure className="landing-campus-illustration animate-hero-rise">
-                <img
-                  src={campusIllustrationUrl}
-                  alt="Illustration of a welcoming university campus with connected learning spaces and trees"
-                  className="block h-auto w-full"
-                />
-                <figcaption className="flex items-center justify-between gap-3 border-t border-[#d8d3c7] bg-[#f3f0e7] px-4 py-3">
-                  <span className="font-technical text-[10px] tracking-[0.12em] text-[#4b5c60] uppercase">
-                    A place to learn, teach, and grow
-                  </span>
-                  <span className="font-technical text-[10px] tracking-[0.12em] text-[#80601e] uppercase">
-                    Campus / 01
-                  </span>
-                </figcaption>
-              </figure>
-
-              <div className="workspace-main mt-4 flex justify-center px-4 sm:px-8 lg:px-5">
+            <div className="workspace-main lg:col-span-6 lg:flex lg:justify-end">
+              <div className="flex w-full justify-center px-4 sm:px-8 lg:px-0">
                 <aside
                   aria-label="Campus portal quick overview"
                   className="glass-panel animate-hero-rise w-full max-w-[480px] rounded-2xl p-5 sm:p-6"
