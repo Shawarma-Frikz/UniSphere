@@ -39,7 +39,7 @@ class SchedulingIntegrationTest {
     UUID faculty,department,semester,courseA,courseB,offeringA,offeringB,professorA,professorB,studentA,studentB,admin,roomA,roomB,equipment;
 
     @BeforeEach void setup(){
-        jdbc.update("DELETE FROM academic_attendance_records");jdbc.update("DELETE FROM academic_reservations");jdbc.update("DELETE FROM academic_class_sessions");jdbc.update("DELETE FROM academic_resources");
+        jdbc.update("DELETE FROM academic_attendance_records");jdbc.update("DELETE FROM academic_reservations");jdbc.update("DELETE FROM academic_schedule_breaks");jdbc.update("DELETE FROM academic_class_sessions");jdbc.update("DELETE FROM academic_schedule_series");jdbc.update("DELETE FROM academic_resources");
         jdbc.update("DELETE FROM academic_enrollment_confirmations");jdbc.update("DELETE FROM academic_enrollments");jdbc.update("DELETE FROM academic_registration_windows");jdbc.update("UPDATE academic_course_offerings SET seats_taken=0");jdbc.update("DELETE FROM academic_teaching_assignments");jdbc.update("DELETE FROM academic_course_offerings");jdbc.update("DELETE FROM academic_course_prerequisites");jdbc.update("DELETE FROM academic_courses");jdbc.update("DELETE FROM academic_semesters");jdbc.update("DELETE FROM academic_years");jdbc.update("DELETE FROM academic_departments");jdbc.update("DELETE FROM academic_faculties");
         faculty=UUID.randomUUID();department=UUID.randomUUID();semester=UUID.randomUUID();courseA=UUID.randomUUID();courseB=UUID.randomUUID();offeringA=UUID.randomUUID();offeringB=UUID.randomUUID();
         professorA=addUser("PROFESSOR");professorB=addUser("PROFESSOR");studentA=addUser("STUDENT");studentB=addUser("STUDENT");admin=addUser("ADMIN");
@@ -110,6 +110,17 @@ class SchedulingIntegrationTest {
         Instant other=end.plusSeconds(3600);service.requestReservation(studentA,new ReservationRequest(roomB,"Group study",other,other.plusSeconds(3600)));
         SchedulingException blocked=assertThrows(SchedulingException.class,()->create(offeringB,roomB,professorB,other,other.plusSeconds(3600)));
         assertEquals("RESOURCE_RESERVED",blocked.code());
+    }
+
+    @Test void weeklyScheduleCreatesStudentVisibleOccurrencesAndRejectsOverlappingBreaks() throws Exception {
+        String seriesJson="{\"offeringId\":\""+offeringA+"\",\"resourceId\":\""+roomA+"\",\"professorUserId\":\""+professorA+"\",\"title\":\"Weekly lecture\",\"startsOn\":\"2026-12-07\",\"endsOn\":\"2026-12-28\",\"dayOfWeek\":1,\"startsAt\":\"10:00\",\"endsAt\":\"11:00\"}";
+        mvc.perform(post("/api/v1/admin/schedule-series").with(user(admin.toString()).authorities(()->"ROLE_ADMIN",()->"SCHEDULE_MANAGE")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(seriesJson))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.dayOfWeek").value(1));
+        mvc.perform(get("/api/v1/timetable/me").with(user(studentA.toString()).roles("STUDENT")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(4)).andExpect(jsonPath("$.content[0].courseCode").value("CS101"));
+        String breakJson="{\"semesterId\":\""+semester+"\",\"title\":\"Mid-morning break\",\"startsOn\":\"2026-12-07\",\"endsOn\":\"2026-12-28\",\"dayOfWeek\":1,\"startsAt\":\"10:15\",\"endsAt\":\"10:45\"}";
+        mvc.perform(post("/api/v1/admin/schedule-breaks").with(user(admin.toString()).authorities(()->"ROLE_ADMIN",()->"SCHEDULE_MANAGE")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(breakJson))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SCHEDULE_BREAK_CONFLICT"));
     }
 
     @Test void concurrentReservationRequestsCannotDoubleBookOneResource() throws Exception {

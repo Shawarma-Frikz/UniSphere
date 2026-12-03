@@ -74,6 +74,7 @@ describe('AppShell navigation', () => {
       'Roles & permissions',
       'System configuration',
       'Audit & security',
+      'Schedules',
       'Admin operations',
     ]);
     expect(

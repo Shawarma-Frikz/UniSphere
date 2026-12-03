@@ -101,7 +101,7 @@ export function ProfessorCoursesPage() {
         title="Restoring your session"
         description="Verifying your teaching assignment permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -127,13 +127,13 @@ export function ProfessorCoursesPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 ASSIGNED TEACHING LOAD
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Courses assigned to {user.displayName}
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Showing only course sections where your account is actively assigned,
                 paired with scheduled teaching tasks.
               </p>
@@ -166,7 +166,7 @@ export function ProfessorCoursesPage() {
             </button>
           </div>
         ) : assignedOfferings.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No courses are currently assigned to your account.
             </p>
@@ -187,14 +187,14 @@ export function ProfessorCoursesPage() {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                         {offering.courseCode} · Section {offering.sectionCode} ·{' '}
                         {offering.semesterName}
                       </p>
                       <h2 className="font-display mt-1 text-xl font-medium text-white">
                         {offering.courseTitle}
                       </h2>
-                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      <p className="mt-1 text-xs text-(--text-secondary)">
                         Section capacity: {offering.capacity} seats ·{' '}
                         {sessions.length} scheduled session
                         {sessions.length === 1 ? '' : 's'}
@@ -213,18 +213,18 @@ export function ProfessorCoursesPage() {
                   </div>
 
                   <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-xs">
-                    <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                    <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                       Next teaching task
                     </p>
                     {timetableQuery.isLoading ? (
-                      <p className="mt-1 text-[var(--text-secondary)]">
+                      <p className="mt-1 text-(--text-secondary)">
                         Loading teaching schedule…
                       </p>
                     ) : nextSession ? (
                       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                         <p className="flex items-center gap-2 text-white">
                           <CalendarClock
-                            className="h-3.5 w-3.5 text-[var(--accent-mist)]"
+                            className="h-3.5 w-3.5 text-(--accent-mist)"
                             aria-hidden="true"
                           />
                           <span>
@@ -239,7 +239,7 @@ export function ProfessorCoursesPage() {
                         <StatusBadge tone="teal" label="Roster & attendance ready" />
                       </div>
                     ) : (
-                      <p className="mt-1 text-[var(--text-secondary)]">
+                      <p className="mt-1 text-(--text-secondary)">
                         No class session scheduled for this section yet.
                       </p>
                     )}

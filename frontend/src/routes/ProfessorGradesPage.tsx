@@ -163,7 +163,7 @@ export function ProfessorGradesPage() {
         title="Restoring your session"
         description="Verifying your teaching assignment permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -270,13 +270,13 @@ export function ProfessorGradesPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 ASSIGNED OFFERING GRADEBOOK
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Assessments, draft scores, and publishing
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 max-w-2xl text-sm text-(--text-secondary)">
                 Configure weighted assessments (0–20 scale), save draft grades
                 privately, and publish finalized results when weights total 100%.
               </p>
@@ -291,7 +291,7 @@ export function ProfessorGradesPage() {
             <div className="min-w-[260px] flex-1">
               <label
                 htmlFor="grade-offering-select"
-                className="font-technical block text-[11px] tracking-[0.1em] text-[var(--text-muted)] uppercase"
+                className="font-technical block text-[11px] tracking-widest text-(--text-muted) uppercase"
               >
                 Assigned course offering
               </label>
@@ -303,7 +303,7 @@ export function ProfessorGradesPage() {
                   setFeedback(null);
                   setClientError(null);
                 }}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#0c1d24] px-3 py-2 text-sm text-white focus:border-[var(--accent-teal)] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#0c1d24] px-3 py-2 text-sm text-white focus:border-(--accent-teal) focus:outline-none"
               >
                 {assignedOfferings.length === 0 ? (
                   <option value="">No assigned offerings</option>
@@ -360,11 +360,11 @@ export function ProfessorGradesPage() {
         ) : null}
 
         {!activeOfferingId ? (
-          <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             No active offerings are assigned to your professor account.
           </div>
         ) : gradebookQuery.isLoading ? (
-          <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             Loading gradebook…
           </div>
         ) : gradebook ? (
@@ -375,7 +375,7 @@ export function ProfessorGradesPage() {
                   <h2 className="font-display text-lg font-medium text-white">
                     Weighted assessments
                   </h2>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs text-(--text-secondary)">
                     Total configured weight: <strong>{draftWeightTotal}%</strong>{' '}
                     (must equal 100% before publishing).
                   </p>
@@ -415,7 +415,7 @@ export function ProfessorGradesPage() {
                     className="flex items-end gap-2 rounded-xl border border-white/12 bg-white/4 p-3"
                   >
                     <div className="flex-1">
-                      <label className="font-technical block text-[10px] text-[var(--text-muted)] uppercase">
+                      <label className="font-technical block text-[10px] text-(--text-muted) uppercase">
                         Title
                       </label>
                       <input
@@ -435,7 +435,7 @@ export function ProfessorGradesPage() {
                       />
                     </div>
                     <div className="w-20">
-                      <label className="font-technical block text-[10px] text-[var(--text-muted)] uppercase">
+                      <label className="font-technical block text-[10px] text-(--text-muted) uppercase">
                         Weight %
                       </label>
                       <input
@@ -479,7 +479,7 @@ export function ProfessorGradesPage() {
                   <h2 className="font-display text-lg font-medium text-white">
                     Enrolled students ({gradebook.students.length})
                   </h2>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs text-(--text-secondary)">
                     Enter scores on a 0–20 scale. Draft grades stay hidden from
                     students until published.
                   </p>
@@ -516,11 +516,11 @@ export function ProfessorGradesPage() {
               </div>
 
               {gradebook.students.length === 0 ? (
-                <p className="mt-4 text-sm text-[var(--text-secondary)]">
+                <p className="mt-4 text-sm text-(--text-secondary)">
                   No students are currently enrolled in this offering.
                 </p>
               ) : gradebook.assessments.length === 0 ? (
-                <p className="mt-4 text-sm text-[var(--text-secondary)]">
+                <p className="mt-4 text-sm text-(--text-secondary)">
                   Save your assessment structure above before entering student
                   scores.
                 </p>
@@ -528,7 +528,7 @@ export function ProfessorGradesPage() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[680px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/12 text-[var(--text-muted)] uppercase">
+                      <tr className="border-b border-white/12 text-(--text-muted) uppercase">
                         <th className="py-2.5 pr-3">Student</th>
                         {gradebook.assessments.map((a) => (
                           <th key={a.id} className="px-2 py-2.5">

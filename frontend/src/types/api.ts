@@ -477,6 +477,25 @@ export interface AnnouncementResponse {
   audienceRoles: string[];
   publisherId: string;
   publishedAt: string;
+  offeringId: string | null;
+}
+
+export interface CourseAnnouncementRequest {
+  title: string;
+  body: string;
+  sendEmail: boolean;
+}
+
+export interface CourseMaterialResponse {
+  id: string;
+  offeringId: string;
+  title: string;
+  description: string;
+  originalFilename: string;
+  contentType: string;
+  sizeBytes: number;
+  uploaderId: string;
+  createdAt: string;
 }
 
 export interface WindowRequest {
@@ -493,6 +512,36 @@ export interface SessionRequest {
   title: string;
   startsAt: string;
   endsAt: string;
+}
+
+export interface ScheduleSeriesRequest {
+  offeringId: string;
+  resourceId: string;
+  professorUserId: string;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  dayOfWeek: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ScheduleSeriesResponse extends ScheduleSeriesRequest {
+  id: string;
+}
+
+export interface ScheduleBreakRequest {
+  semesterId: string;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  dayOfWeek: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ScheduleBreakResponse extends ScheduleBreakRequest {
+  id: string;
 }
 
 export interface WindowResponse {

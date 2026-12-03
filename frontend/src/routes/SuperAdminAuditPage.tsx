@@ -124,7 +124,7 @@ export function SuperAdminAuditPage() {
         title="Restoring your session"
         description="Verifying your audit-trail permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -173,13 +173,13 @@ export function SuperAdminAuditPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 SAFE METADATA ONLY · SERVER-BOUNDED
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Audit trail &amp; security events
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Filter audit events by entity type, entity UUID, and bounded
                 result limit (up to 100 events). Sensitive payloads and secrets
                 are never recorded or displayed.
@@ -202,7 +202,7 @@ export function SuperAdminAuditPage() {
             className="mt-4 grid gap-3 sm:grid-cols-12"
           >
             <label className="sm:col-span-4">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Entity type
               </span>
               <input
@@ -211,12 +211,12 @@ export function SuperAdminAuditPage() {
                 value={entityTypeInput}
                 onChange={(e) => setEntityTypeInput(e.target.value)}
                 placeholder="e.g. COMPLAINT, USER, ROLE, ANNOUNCEMENT"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
               />
             </label>
 
             <label className="sm:col-span-4">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Entity UUID
               </span>
               <input
@@ -225,12 +225,12 @@ export function SuperAdminAuditPage() {
                 value={entityIdInput}
                 onChange={(e) => setEntityIdInput(e.target.value)}
                 placeholder="Optional exact entity UUID"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
               />
             </label>
 
             <label className="sm:col-span-2">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Result limit
               </span>
               <select
@@ -279,7 +279,7 @@ export function SuperAdminAuditPage() {
           <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <FileSearch
-                className="h-4 w-4 text-[var(--accent-mist)]"
+                className="h-4 w-4 text-(--accent-mist)"
                 aria-hidden="true"
               />
               <h2 className="font-display text-lg font-medium text-white">
@@ -293,7 +293,7 @@ export function SuperAdminAuditPage() {
           </div>
 
           {auditQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading audit events…
             </p>
           ) : auditQuery.isError ? (
@@ -309,7 +309,7 @@ export function SuperAdminAuditPage() {
               </button>
             </div>
           ) : auditEvents.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No audit events match the selected filters.
             </p>
           ) : (
@@ -321,10 +321,10 @@ export function SuperAdminAuditPage() {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                         {ev.action} · {ev.entityType}
                       </p>
-                      <p className="mt-1 text-[var(--text-secondary)]">
+                      <p className="mt-1 text-(--text-secondary)">
                         Actor: {ev.actorUserId ?? 'SYSTEM'}
                         {ev.entityId ? ` · Target: ${ev.entityId}` : ''}
                         {ev.requestId ? ` · REQ ${ev.requestId}` : ''}
@@ -335,7 +335,7 @@ export function SuperAdminAuditPage() {
                         </p>
                       ) : null}
                     </div>
-                    <span className="text-[11px] text-[var(--text-secondary)]">
+                    <span className="text-[11px] text-(--text-secondary)">
                       {formatDateTime(ev.createdAt)}
                     </span>
                   </div>
@@ -352,7 +352,7 @@ export function SuperAdminAuditPage() {
           <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <ShieldCheck
-                className="h-4 w-4 text-[var(--accent-mist)]"
+                className="h-4 w-4 text-(--accent-mist)"
                 aria-hidden="true"
               />
               <h2 className="font-display text-lg font-medium text-white">
@@ -366,7 +366,7 @@ export function SuperAdminAuditPage() {
           </div>
 
           {securityQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading security events…
             </p>
           ) : securityQuery.isError ? (
@@ -374,7 +374,7 @@ export function SuperAdminAuditPage() {
               {normalizeApiError(securityQuery.error).message}
             </div>
           ) : securityEvents.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No security events recorded.
             </p>
           ) : (
@@ -391,7 +391,7 @@ export function SuperAdminAuditPage() {
                         label={ev.eventType}
                       />
                     </div>
-                    <p className="mt-1.5 text-[var(--text-secondary)]">
+                    <p className="mt-1.5 text-(--text-secondary)">
                       Actor: {ev.actorUserId ?? 'SYSTEM'}
                       {ev.targetUserId ? ` · Target: ${ev.targetUserId}` : ''}
                     </p>
@@ -401,7 +401,7 @@ export function SuperAdminAuditPage() {
                       </p>
                     ) : null}
                   </div>
-                  <span className="text-[11px] text-[var(--text-secondary)]">
+                  <span className="text-[11px] text-(--text-secondary)">
                     {formatDateTime(ev.createdAt)}
                   </span>
                 </li>

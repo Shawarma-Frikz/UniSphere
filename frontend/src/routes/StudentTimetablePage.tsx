@@ -131,7 +131,7 @@ export function StudentTimetablePage() {
         title="Restoring your session"
         description="Verifying your student timetable access."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -160,13 +160,13 @@ export function StudentTimetablePage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 WEEK &amp; DAY SCHEDULE
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Scheduled class sessions
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Review your upcoming classes by day or switch to the accessible table
                 view.
               </p>
@@ -187,7 +187,7 @@ export function StudentTimetablePage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === 'schedule'
                       ? 'bg-white text-[#0b141a]'
-                      : 'text-[var(--text-secondary)] hover:text-white'
+                      : 'text-(--text-secondary) hover:text-white'
                   }`}
                 >
                   Week / Day view
@@ -200,7 +200,7 @@ export function StudentTimetablePage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === 'list'
                       ? 'bg-white text-[#0b141a]'
-                      : 'text-[var(--text-secondary)] hover:text-white'
+                      : 'text-(--text-secondary) hover:text-white'
                   }`}
                 >
                   Accessible list
@@ -211,7 +211,7 @@ export function StudentTimetablePage() {
 
           {dayGroups.length > 0 ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <label className="flex items-center gap-2 text-xs text-(--text-secondary)">
                 <span className="font-technical text-[10px] tracking-[0.12em] uppercase">
                   Focus day
                 </span>
@@ -262,7 +262,7 @@ export function StudentTimetablePage() {
             </button>
           </div>
         ) : sortedSessions.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No class sessions are scheduled on your timetable yet.
             </p>
@@ -303,7 +303,7 @@ export function StudentTimetablePage() {
                       className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-technical text-[11px] tracking-[0.08em] text-[var(--accent-mist)] uppercase">
+                        <span className="font-technical text-[11px] tracking-[0.08em] text-(--accent-mist) uppercase">
                           {formatTimeRange(session.startsAt, session.endsAt)}
                         </span>
                         <StatusBadge
@@ -314,7 +314,7 @@ export function StudentTimetablePage() {
                       <h3 className="mt-1.5 text-sm font-semibold text-white">
                         {session.courseTitle} — {session.title}
                       </h3>
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-(--text-secondary)">
                         <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>
                           {session.resourceCode} · {session.resourceName}
@@ -341,7 +341,7 @@ export function StudentTimetablePage() {
           >
             <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-white/15 font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <tr className="border-b border-white/15 font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   <th scope="col" className="py-2.5 pr-3">
                     Date
                   </th>
@@ -396,7 +396,7 @@ export function StudentTimetablePage() {
 
         {totalPages > 1 ? (
           <div className="glass-panel flex items-center justify-between rounded-2xl px-5 py-3">
-            <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+            <span className="font-technical text-[11px] text-(--text-secondary)">
               Page {page + 1} of {totalPages}
             </span>
             <div className="flex items-center gap-2">

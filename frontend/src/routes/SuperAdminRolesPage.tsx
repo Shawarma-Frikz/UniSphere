@@ -152,7 +152,7 @@ export function SuperAdminRolesPage() {
         title="Restoring your session"
         description="Verifying your super-administrator permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -202,13 +202,13 @@ export function SuperAdminRolesPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 SERVER-DEFINED RBAC CATALOGUE
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Role &amp; permission governance
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Only roles and permissions returned by the backend API can be
                 assigned. Access-changing updates require explicit confirmation.
               </p>
@@ -258,7 +258,7 @@ export function SuperAdminRolesPage() {
             <h2 className="font-display text-lg font-medium text-white">
               Replace role permissions
             </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <p className="mt-1 text-xs text-(--text-secondary)">
               Impact: Replacing permissions for a role immediately updates
               effective access for every user holding that role.
             </p>
@@ -268,7 +268,7 @@ export function SuperAdminRolesPage() {
           permissionsQuery.isLoading ||
           (!selectedRole && roles.length > 0) ||
           (Boolean(selectedRole) && rolePermissionsQuery.isLoading) ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               Loading roles and their current permissions…
             </p>
           ) : rolesQuery.isError ||
@@ -300,7 +300,7 @@ export function SuperAdminRolesPage() {
           ) : (
             <div className="mt-4 space-y-4">
               <label className="block max-w-sm">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Target role
                 </span>
                 <select
@@ -323,10 +323,10 @@ export function SuperAdminRolesPage() {
               </label>
 
               <fieldset>
-                <legend className="font-technical mb-2 text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <legend className="font-technical mb-2 text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Server-registered permissions ({permissions.length})
                 </legend>
-                <p className="mb-2 text-xs text-[var(--text-secondary)]">
+                <p className="mb-2 text-xs text-(--text-secondary)">
                   Showing the permissions currently assigned to {selectedRole}.
                   Student and professor access to their own learning and teaching
                   workflows is granted by their role.
@@ -406,7 +406,7 @@ export function SuperAdminRolesPage() {
             <h2 className="font-display text-lg font-medium text-white">
               Replace user roles
             </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <p className="mt-1 text-xs text-(--text-secondary)">
               Impact: Replacing a user’s roles changes which workspaces and
               operations they can access on next token refresh.
             </p>
@@ -414,7 +414,7 @@ export function SuperAdminRolesPage() {
 
           <div className="mt-4 space-y-4">
             <label className="block max-w-md">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 User account
               </span>
               <select
@@ -436,7 +436,7 @@ export function SuperAdminRolesPage() {
             </label>
 
             <fieldset>
-              <legend className="font-technical mb-2 text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <legend className="font-technical mb-2 text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Assigned roles
               </legend>
               <div className="flex flex-wrap gap-2">

@@ -94,6 +94,9 @@ const SettingsPage = lazy(async () => ({
 const StudentAttendancePage = lazy(async () => ({
   default: (await import('../routes/StudentAttendancePage')).StudentAttendancePage,
 }));
+const StudentCommunicationsPage = lazy(async () => ({
+  default: (await import('../routes/StudentCommunicationsPage')).StudentCommunicationsPage,
+}));
 const StudentComplaintsPage = lazy(async () => ({
   default: (await import('../routes/StudentComplaintsPage')).StudentComplaintsPage,
 }));
@@ -133,7 +136,7 @@ function RouteLoadingFallback() {
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-6 text-sm text-[var(--text-primary)]"
+      className="flex min-h-screen items-center justify-center bg-(--bg-canvas) px-6 text-sm text-(--text-primary)"
     >
       Loading UniSphere…
     </div>
@@ -162,6 +165,10 @@ export default function App() {
               <Route path={ROUTES.student} element={<StudentOverviewPage />} />
               <Route path={ROUTES.studentTimetable} element={<StudentTimetablePage />} />
               <Route path={ROUTES.studentAttendance} element={<StudentAttendancePage />} />
+              <Route
+                path={ROUTES.studentCommunications}
+                element={<StudentCommunicationsPage />}
+              />
               <Route path={ROUTES.studentGrades} element={<StudentGradesPage />} />
               <Route path={ROUTES.studentReservations} element={<StudentReservationsPage />} />
               <Route path={ROUTES.studentComplaints} element={<StudentComplaintsPage />} />

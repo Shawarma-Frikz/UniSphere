@@ -134,7 +134,7 @@ function PanelEmpty({
   return (
     <div className="glass-card-inset rounded-xl p-5">
       <p className="font-display text-lg font-medium text-white">{title}</p>
-      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+      <p className="mt-1.5 text-xs leading-relaxed text-(--text-secondary)">
         {description}
       </p>
     </div>
@@ -157,13 +157,13 @@ function PanelLoading({ label }: { label: string }) {
 
 function PanelScopeNotice({ permission }: { permission: string }) {
   return (
-    <div className="glass-card-inset flex items-start gap-3 rounded-xl p-5 text-xs text-[var(--text-secondary)]">
-      <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-amber)]" />
+    <div className="glass-card-inset flex items-start gap-3 rounded-xl p-5 text-xs text-(--text-secondary)">
+      <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-(--accent-amber)" />
       <div>
         <p className="font-medium text-white">Outside assigned scope</p>
         <p className="mt-1 leading-relaxed">
           Your account does not hold the{' '}
-          <span className="font-technical text-[var(--accent-mist)]">
+          <span className="font-technical text-(--accent-mist)">
             {permission}
           </span>{' '}
           permission required for this operational queue.
@@ -194,7 +194,7 @@ function SectionCard({
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3.5">
         <div>
-          <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
             {eyebrow}
           </p>
           <h2
@@ -291,7 +291,7 @@ export function AdminOverviewPage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -312,7 +312,7 @@ export function AdminOverviewPage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in with your administrator
             account to continue.
           </p>
@@ -342,7 +342,7 @@ export function AdminOverviewPage() {
             label="Access denied"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are signed in as <strong className="text-white">{user.displayName}</strong>{' '}
             ({user.roles.join(', ')}), which does not include administrative access.
           </p>
@@ -494,13 +494,13 @@ export function AdminOverviewPage() {
                 user.permissions.map((perm) => (
                   <span
                     key={perm}
-                    className="font-technical rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[10px] text-[var(--accent-mist)]"
+                    className="font-technical rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[10px] text-(--accent-mist)"
                   >
                     {perm}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-[var(--text-secondary)]">
+                <span className="text-xs text-(--text-secondary)">
                   No granular permissions assigned
                 </span>
               )}
@@ -641,7 +641,7 @@ export function AdminOverviewPage() {
                           className="glass-card-inset flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs"
                         >
                           <span className="text-white">
-                            <span className="font-technical mr-2 font-semibold text-[var(--accent-amber)]">
+                            <span className="font-technical mr-2 font-semibold text-(--accent-amber)">
                               {offering.courseCode}
                             </span>
                             {offering.courseTitle} ({offering.sectionCode})
@@ -688,7 +688,7 @@ export function AdminOverviewPage() {
                         <p className="font-technical text-xs text-white">
                           {formatTimeRange(windowItem.opensAt, windowItem.closesAt)}
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           Max {windowItem.maxCreditsPerStudent} credits / student
                         </p>
                       </div>
@@ -731,16 +731,16 @@ export function AdminOverviewPage() {
                     >
                       <div>
                         <p className="text-sm font-medium text-white">
-                          <span className="font-technical mr-2 text-xs text-[var(--accent-amber)]">
+                          <span className="font-technical mr-2 text-xs text-(--accent-amber)">
                             {session.courseCode}
                           </span>
                           {session.title}
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           {formatTimeRange(session.startsAt, session.endsAt)}
                         </p>
                       </div>
-                      <span className="font-technical text-xs text-[var(--accent-mist)]">
+                      <span className="font-technical text-xs text-(--accent-mist)">
                         {session.resourceCode}
                       </span>
                     </li>
@@ -784,12 +784,12 @@ export function AdminOverviewPage() {
                     >
                       <div>
                         <p className="text-sm font-medium text-white">
-                          <span className="font-technical mr-2 text-xs text-[var(--accent-amber)]">
+                          <span className="font-technical mr-2 text-xs text-(--accent-amber)">
                             {resource.code}
                           </span>
                           {resource.name}
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           {resource.kind} · Capacity {resource.capacity}
                           {resource.location ? ` · ${resource.location}` : ''}
                         </p>
@@ -835,7 +835,7 @@ export function AdminOverviewPage() {
                         <p className="text-sm font-medium text-white">
                           {reservation.resourceName} ({reservation.resourceCode})
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           {reservation.purpose} ·{' '}
                           {formatTimeRange(
                             reservation.startsAt,
@@ -882,7 +882,7 @@ export function AdminOverviewPage() {
                     >
                       <div>
                         <p className="text-sm font-medium text-white">
-                          <span className="font-technical mr-2 text-xs text-[var(--accent-amber)]">
+                          <span className="font-technical mr-2 text-xs text-(--accent-amber)">
                             {complaint.ticketCode}
                           </span>
                           {complaint.title}
@@ -933,7 +933,7 @@ export function AdminOverviewPage() {
                         <p className="text-sm font-medium text-white">
                           {account.displayName}
                         </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                           {account.email} · {account.roles.join(', ')}
                         </p>
                       </div>

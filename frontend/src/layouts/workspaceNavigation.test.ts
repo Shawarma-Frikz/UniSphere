@@ -48,6 +48,7 @@ describe('workspace navigation', () => {
       'Course catalogue',
       'Enroll',
       'My courses',
+      'Course updates',
       'Timetable',
       'Attendance',
       'Grades',
@@ -98,6 +99,7 @@ describe('workspace navigation', () => {
       labelsFor('/admin/users', ['SUPER_ADMIN'], SUPER_ADMIN_PERMISSIONS),
     ).toContain('User directory');
     expect(items?.map((item) => item.href)).toContain('/super-admin/roles');
+    expect(items?.map((item) => item.href)).toContain('/admin/schedules');
     expect(items?.map((item) => item.href)).toContain('/admin');
   });
 

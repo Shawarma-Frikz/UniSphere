@@ -192,7 +192,7 @@ export function AdminOrganizationPage() {
         title="Restoring your session"
         description="Verifying your administrative permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -265,13 +265,13 @@ export function AdminOrganizationPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 ACADEMIC HIERARCHY
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Faculties and departments
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Search, create, edit, and safely archive faculties and child
                 departments using the live catalogue APIs.
               </p>
@@ -316,7 +316,7 @@ export function AdminOrganizationPage() {
                 setFacultyPage(0);
               }}
               placeholder="Search faculties…"
-              className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+              className="rounded-xl border border-white/15 bg-white/4 px-3 py-1.5 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
             />
           </div>
 
@@ -326,7 +326,7 @@ export function AdminOrganizationPage() {
               className="mt-4 grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:grid-cols-12"
             >
               <label className="sm:col-span-3">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Code
                 </span>
                 <input
@@ -336,11 +336,11 @@ export function AdminOrganizationPage() {
                   value={facultyCode}
                   onChange={(event) => setFacultyCode(event.target.value)}
                   placeholder="ENG"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Name
                 </span>
                 <input
@@ -350,11 +350,11 @@ export function AdminOrganizationPage() {
                   value={facultyName}
                   onChange={(event) => setFacultyName(event.target.value)}
                   placeholder="Engineering"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-5">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Description
                 </span>
                 <input
@@ -364,7 +364,7 @@ export function AdminOrganizationPage() {
                   value={facultyDescription}
                   onChange={(event) => setFacultyDescription(event.target.value)}
                   placeholder="Optional description"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
 
@@ -418,7 +418,7 @@ export function AdminOrganizationPage() {
           ) : null}
 
           {facultiesQuery.isLoading ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               Loading faculties…
             </p>
           ) : facultiesQuery.isError ? (
@@ -434,7 +434,7 @@ export function AdminOrganizationPage() {
               </button>
             </div>
           ) : faculties.length === 0 ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               No faculties found.
             </p>
           ) : (
@@ -445,14 +445,14 @@ export function AdminOrganizationPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs"
                 >
                   <div>
-                    <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                    <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                       {f.code}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-white">
                       {f.name}
                     </p>
                     {f.description ? (
-                      <p className="mt-0.5 text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-(--text-secondary)">
                         {f.description}
                       </p>
                     ) : null}
@@ -565,7 +565,7 @@ export function AdminOrganizationPage() {
                   setDeptPage(0);
                 }}
                 placeholder="Search departments…"
-                className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/40"
+                className="rounded-xl border border-white/15 bg-white/4 px-3 py-1.5 text-xs text-white placeholder:text-white/40"
               />
             </div>
           </div>
@@ -576,7 +576,7 @@ export function AdminOrganizationPage() {
               className="mt-4 grid gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:grid-cols-12"
             >
               <label className="sm:col-span-3">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Parent Faculty
                 </span>
                 <select
@@ -594,7 +594,7 @@ export function AdminOrganizationPage() {
                 </select>
               </label>
               <label className="sm:col-span-2">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Code
                 </span>
                 <input
@@ -604,11 +604,11 @@ export function AdminOrganizationPage() {
                   value={deptCode}
                   onChange={(event) => setDeptCode(event.target.value)}
                   placeholder="CS"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-3">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Name
                 </span>
                 <input
@@ -618,11 +618,11 @@ export function AdminOrganizationPage() {
                   value={deptName}
                   onChange={(event) => setDeptName(event.target.value)}
                   placeholder="Computer Science"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Description
                 </span>
                 <input
@@ -632,7 +632,7 @@ export function AdminOrganizationPage() {
                   value={deptDescription}
                   onChange={(event) => setDeptDescription(event.target.value)}
                   placeholder="Optional description"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
 
@@ -685,7 +685,7 @@ export function AdminOrganizationPage() {
           ) : null}
 
           {departmentsQuery.isLoading ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               Loading departments…
             </p>
           ) : departmentsQuery.isError ? (
@@ -693,7 +693,7 @@ export function AdminOrganizationPage() {
               {normalizeApiError(departmentsQuery.error).message}
             </div>
           ) : departments.length === 0 ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               No departments match the current filter.
             </p>
           ) : (
@@ -704,14 +704,14 @@ export function AdminOrganizationPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs"
                 >
                   <div>
-                    <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                    <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                       {d.code} · {d.facultyName}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-white">
                       {d.name}
                     </p>
                     {d.description ? (
-                      <p className="mt-0.5 text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-(--text-secondary)">
                         {d.description}
                       </p>
                     ) : null}

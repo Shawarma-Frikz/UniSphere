@@ -2,11 +2,15 @@ package com.unisphere.scheduling.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,8 +30,9 @@ public class SchedulingService {
     private final SchedulingRepository repository;private final CatalogueTeachingDirectory teaching;
     private final EnrollmentCatalogueDirectory offerings;private final EnrollmentScheduleDirectory enrollments;
     private final IdentityDirectory identities;private final Clock clock;
+    private final ZoneId campusZone;
     public SchedulingService(SchedulingRepository repository,CatalogueTeachingDirectory teaching,EnrollmentCatalogueDirectory offerings,
-            EnrollmentScheduleDirectory enrollments,IdentityDirectory identities,Clock clock){this.repository=repository;this.teaching=teaching;this.offerings=offerings;this.enrollments=enrollments;this.identities=identities;this.clock=clock;}
+            EnrollmentScheduleDirectory enrollments,IdentityDirectory identities,Clock clock,@Value("${app.scheduling.zone:Africa/Tunis}") String campusZone){this.repository=repository;this.teaching=teaching;this.offerings=offerings;this.enrollments=enrollments;this.identities=identities;this.clock=clock;this.campusZone=ZoneId.of(campusZone);}
 
     @Transactional(readOnly=true) public Page<Resource> resources(String kind,String status,int page,int size){checkPage(page,size);return repository.resources(clean(kind),clean(status),page,size);}
     @Transactional public Resource createResource(ResourceRequest r){validateResource(r);UUID id=UUID.randomUUID();try{repository.createResource(id,code(r.code()),r.name().trim(),upper(r.kind()),clean(r.location()),r.capacity(),upper(r.status()),clean(r.description()));}catch(DataIntegrityViolationException ex){throw error(HttpStatus.CONFLICT,"RESOURCE_CONFLICT","A resource with that code already exists.");}return repository.resource(id);}
@@ -39,11 +44,68 @@ public class SchedulingService {
         Resource resource=repository.lockResource(request.resourceId());if(resource==null)throw error(HttpStatus.NOT_FOUND,"RESOURCE_NOT_FOUND","The resource was not found.");if(!Set.of("ROOM","LAB").contains(resource.kind()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"RESOURCE_NOT_SCHEDULABLE","Class sessions can use rooms or labs, not equipment.");if(!resource.status().equals("AVAILABLE"))throw error(HttpStatus.CONFLICT,"RESOURCE_UNAVAILABLE","The resource is not available for scheduling.");
         if(!identities.lockActiveVerifiedProfessor(professor)||!teaching.isAssignedProfessor(request.offeringId(),professor))throw error(HttpStatus.FORBIDDEN,"PROFESSOR_NOT_ASSIGNED","The selected professor is not actively assigned to this course offering.");
         List<StudentSummary> roster=enrollments.roster(request.offeringId());for(StudentSummary student:roster.stream().sorted(java.util.Comparator.comparing(StudentSummary::id)).toList())if(!identities.lockActiveVerifiedStudent(student.id()))throw error(HttpStatus.CONFLICT,"STUDENT_ACCOUNT_UNAVAILABLE","An enrolled student account is not active.");
+        LocalDateTime localStart=LocalDateTime.ofInstant(request.startsAt(),campusZone),localEnd=LocalDateTime.ofInstant(request.endsAt(),campusZone);
+        if(!localStart.toLocalDate().equals(localEnd.toLocalDate())||repository.hasBreakAt(localStart.toLocalDate(),localStart.toLocalTime(),localEnd.toLocalTime()))throw error(HttpStatus.CONFLICT,"SCHEDULE_BREAK_CONFLICT","The class overlaps a scheduled break.");
         if(repository.hasSessionForResourceOverlap(resource.id(),request.startsAt(),request.endsAt(),null))throw error(HttpStatus.CONFLICT,"ROOM_TIME_CONFLICT","The room or lab already has a session during that time.");
         if(repository.hasSessionForProfessorOverlap(professor,request.startsAt(),request.endsAt(),null))throw error(HttpStatus.CONFLICT,"PROFESSOR_TIME_CONFLICT","The professor already has a session during that time.");
         if(repository.hasReservationOverlap(resource.id(),request.startsAt(),request.endsAt(),null))throw error(HttpStatus.CONFLICT,"RESOURCE_RESERVED","An active reservation already uses this resource during that time.");
         for(SessionConflict conflict:repository.overlappingSessions(request.startsAt(),request.endsAt(),null))if(enrollments.hasSharedStudent(request.offeringId(),conflict.offeringId()))throw error(HttpStatus.CONFLICT,"STUDENT_TIME_CONFLICT","At least one student enrolled in both courses has a timetable conflict.");
         UUID id=UUID.randomUUID();try{repository.createSession(id,request.offeringId(),resource.id(),professor,offering.courseCode(),offering.courseTitle(),offering.sectionCode(),request.title().trim(),request.startsAt(),request.endsAt(),clock.instant());}catch(DataIntegrityViolationException ex){throw error(HttpStatus.CONFLICT,"SESSION_CONFLICT","The class session conflicts with a related record.");}return repository.session(id);}
+
+    @Transactional(readOnly=true) public List<ScheduleSeries> scheduleSeries(UUID semester){if(repository.semesterDates(semester)==null)throw error(HttpStatus.NOT_FOUND,"SEMESTER_NOT_FOUND","The semester was not found.");return repository.scheduleSeriesForSemester(semester);}
+    @Transactional(readOnly=true) public List<ScheduleBreak> scheduleBreaks(UUID semester){if(repository.semesterDates(semester)==null)throw error(HttpStatus.NOT_FOUND,"SEMESTER_NOT_FOUND","The semester was not found.");return repository.scheduleBreaks(semester);}
+    @Transactional public ScheduleSeries createScheduleSeries(ScheduleSeriesRequest request){return saveScheduleSeries(UUID.randomUUID(),request,null);}
+    @Transactional public ScheduleSeries updateScheduleSeries(UUID id,ScheduleSeriesRequest request){ScheduleSeries current=repository.lockScheduleSeries(id);if(current==null)throw error(HttpStatus.NOT_FOUND,"SCHEDULE_SERIES_NOT_FOUND","The weekly class was not found.");if(repository.hasFutureAttendance(id,clock.instant()))throw error(HttpStatus.CONFLICT,"SCHEDULE_HAS_ATTENDANCE","This weekly class has attendance recorded. Its future schedule cannot be changed.");return saveScheduleSeries(id,request,id);}
+    private ScheduleSeries saveScheduleSeries(UUID id,ScheduleSeriesRequest request,UUID replacingSeries){
+        if(!request.endsAt().isAfter(request.startsAt()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"INVALID_TIME_RANGE","The end time must be after the start time.");
+        if(request.endsOn().isBefore(request.startsOn()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"INVALID_DATE_RANGE","The end date must be on or after the start date.");
+        SemesterDateRange semester=repository.semesterDatesForOffering(request.offeringId());if(semester==null)throw error(HttpStatus.NOT_FOUND,"OFFERING_NOT_FOUND","The course offering was not found.");
+        if(request.startsOn().isBefore(semester.startsOn())||request.endsOn().isAfter(semester.endsOn()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"SCHEDULE_OUTSIDE_SEMESTER","The weekly class dates must stay within the course semester.");
+        Resource resource=repository.lockResource(request.resourceId());if(resource==null)throw error(HttpStatus.NOT_FOUND,"RESOURCE_NOT_FOUND","The room or lab was not found.");
+        if(!Set.of("ROOM","LAB").contains(resource.kind()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"RESOURCE_NOT_SCHEDULABLE","Class sessions can use rooms or labs, not equipment.");
+        if(!resource.status().equals("AVAILABLE"))throw error(HttpStatus.CONFLICT,"RESOURCE_UNAVAILABLE","The room or lab is not available for scheduling.");
+        OfferingDetails offering=offerings.findOffering(request.offeringId());if(offering==null||!teaching.isActiveOffering(request.offeringId()))throw error(HttpStatus.NOT_FOUND,"OFFERING_NOT_FOUND","The course offering was not found.");
+        UUID professor=request.professorUserId();
+        if(!identities.lockActiveVerifiedProfessor(professor)||!teaching.isAssignedProfessor(request.offeringId(),professor))throw error(HttpStatus.FORBIDDEN,"PROFESSOR_NOT_ASSIGNED","The selected professor is not actively assigned to this course offering.");
+        List<StudentSummary> roster=enrollments.roster(request.offeringId());for(StudentSummary student:roster.stream().sorted(java.util.Comparator.comparing(StudentSummary::id)).toList())if(!identities.lockActiveVerifiedStudent(student.id()))throw error(HttpStatus.CONFLICT,"STUDENT_ACCOUNT_UNAVAILABLE","An enrolled student account is not active.");
+        if(repository.hasSeriesBreakOverlap(semester.id(),request.dayOfWeek(),request.startsOn(),request.endsOn(),request.startsAt(),request.endsAt(),null,replacingSeries))throw error(HttpStatus.CONFLICT,"SCHEDULE_BREAK_CONFLICT","The weekly class overlaps a break block.");
+        LocalDate today=LocalDate.now(clock.withZone(campusZone));LocalDate first=request.startsOn().isBefore(today)?today:request.startsOn();
+        first=first.plusDays((request.dayOfWeek()-first.getDayOfWeek().getValue()+7)%7);
+        List<Instant[]> occurrences=new java.util.ArrayList<>();
+        for(LocalDate date=first;!date.isAfter(request.endsOn());date=date.plusWeeks(1)){
+            Instant start=LocalDateTime.of(date,request.startsAt()).atZone(campusZone).toInstant();Instant end=LocalDateTime.of(date,request.endsAt()).atZone(campusZone).toInstant();
+            if(start.isBefore(clock.instant()))continue;
+            if(repository.hasSessionForResourceOverlap(resource.id(),start,end,null,replacingSeries))throw error(HttpStatus.CONFLICT,"ROOM_TIME_CONFLICT","The room or lab already has a session during one of these weeks.");
+            if(repository.hasSessionForProfessorOverlap(professor,start,end,null,replacingSeries))throw error(HttpStatus.CONFLICT,"PROFESSOR_TIME_CONFLICT","The professor already has a session during one of these weeks.");
+            if(repository.hasReservationOverlap(resource.id(),start,end,null))throw error(HttpStatus.CONFLICT,"RESOURCE_RESERVED","An active reservation uses the room or lab during one of these weeks.");
+            for(SessionConflict conflict:repository.overlappingSessionsExcludingSeries(start,end,replacingSeries))if(enrollments.hasSharedStudent(request.offeringId(),conflict.offeringId()))throw error(HttpStatus.CONFLICT,"STUDENT_TIME_CONFLICT","At least one student enrolled in both courses has a timetable conflict.");
+            occurrences.add(new Instant[]{start,end});
+        }
+        Instant now=clock.instant();
+        if(replacingSeries==null)repository.createScheduleSeries(id,request.offeringId(),resource.id(),professor,request.title().trim(),request.startsOn(),request.endsOn(),request.dayOfWeek(),request.startsAt(),request.endsAt(),now);
+        else{repository.cancelFutureSeriesSessions(id,now);repository.updateScheduleSeries(id,request.offeringId(),resource.id(),professor,request.title().trim(),request.startsOn(),request.endsOn(),request.dayOfWeek(),request.startsAt(),request.endsAt(),now);}
+        for(Instant[] occurrence:occurrences){UUID sessionId=UUID.randomUUID();try{repository.createSeriesSession(sessionId,id,request.offeringId(),resource.id(),professor,offering.courseCode(),offering.courseTitle(),offering.sectionCode(),request.title().trim(),occurrence[0],occurrence[1],now);}catch(DataIntegrityViolationException ex){throw error(HttpStatus.CONFLICT,"SESSION_CONFLICT","The weekly class conflicts with another schedule.");}}
+        return repository.scheduleSeries(id);
+    }
+    @Transactional public void cancelScheduleSeries(UUID id){ScheduleSeries series=repository.lockScheduleSeries(id);if(series==null)throw error(HttpStatus.NOT_FOUND,"SCHEDULE_SERIES_NOT_FOUND","The weekly class was not found.");repository.cancelScheduleSeries(id,clock.instant());}
+
+    @Transactional public ScheduleBreak createScheduleBreak(ScheduleBreakRequest request){return saveScheduleBreak(UUID.randomUUID(),request,null);}
+    @Transactional public ScheduleBreak updateScheduleBreak(UUID id,ScheduleBreakRequest request){if(repository.lockScheduleBreak(id)==null)throw error(HttpStatus.NOT_FOUND,"SCHEDULE_BREAK_NOT_FOUND","The break block was not found.");return saveScheduleBreak(id,request,id);}
+    private ScheduleBreak saveScheduleBreak(UUID id,ScheduleBreakRequest request,UUID replacingBreak){
+        if(!request.endsAt().isAfter(request.startsAt()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"INVALID_TIME_RANGE","The end time must be after the start time.");
+        if(request.endsOn().isBefore(request.startsOn()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"INVALID_DATE_RANGE","The end date must be on or after the start date.");
+        SemesterDateRange semester=repository.semesterDates(request.semesterId());if(semester==null)throw error(HttpStatus.NOT_FOUND,"SEMESTER_NOT_FOUND","The semester was not found.");
+        if(request.startsOn().isBefore(semester.startsOn())||request.endsOn().isAfter(semester.endsOn()))throw error(HttpStatus.UNPROCESSABLE_CONTENT,"BREAK_OUTSIDE_SEMESTER","Break dates must stay within the semester.");
+        if(repository.hasSeriesBreakOverlap(semester.id(),request.dayOfWeek(),request.startsOn(),request.endsOn(),request.startsAt(),request.endsAt(),replacingBreak,null))throw error(HttpStatus.CONFLICT,"SCHEDULE_BREAK_CONFLICT","This break overlaps another break or a scheduled weekly class.");
+        LocalDate occurrence=request.startsOn().plusDays((request.dayOfWeek()-request.startsOn().getDayOfWeek().getValue()+7)%7);
+        for(LocalDate date=occurrence;!date.isAfter(request.endsOn());date=date.plusWeeks(1)){
+            Instant start=LocalDateTime.of(date,request.startsAt()).atZone(campusZone).toInstant();Instant end=LocalDateTime.of(date,request.endsAt()).atZone(campusZone).toInstant();
+            if(repository.hasStandaloneSessionOverlap(start,end))throw error(HttpStatus.CONFLICT,"SCHEDULE_BREAK_CONFLICT","This break overlaps an existing class session.");
+        }
+        Instant now=clock.instant();if(replacingBreak==null)repository.createScheduleBreak(id,semester.id(),request.title().trim(),request.startsOn(),request.endsOn(),request.dayOfWeek(),request.startsAt(),request.endsAt(),now);else repository.updateScheduleBreak(id,request.title().trim(),request.startsOn(),request.endsOn(),request.dayOfWeek(),request.startsAt(),request.endsAt(),now);
+        return repository.scheduleBreak(id);
+    }
+    @Transactional public void deleteScheduleBreak(UUID id){if(repository.lockScheduleBreak(id)==null)throw error(HttpStatus.NOT_FOUND,"SCHEDULE_BREAK_NOT_FOUND","The break block was not found.");repository.deleteScheduleBreak(id);}
 
     @Transactional(readOnly=true) public Page<Session> timetable(UUID user,boolean student,int page,int size){checkPage(page,size);List<UUID> ids=student?enrollments.enrolledOfferings(user):teaching.assignedOfferings(user);return repository.sessionsForOfferings(ids,page,size);}
     @Transactional(readOnly=true) public Page<Session> allSessions(int page,int size){checkPage(page,size);return repository.allSessions(page,size);}

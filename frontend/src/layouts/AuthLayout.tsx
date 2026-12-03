@@ -36,7 +36,7 @@ export function AuthLayout({
   }, []);
 
   return (
-    <div className="min-h-screen px-3 py-3 text-[var(--text-primary)] sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+    <div className="min-h-screen px-3 py-3 text-(--text-primary) sm:px-5 sm:py-5 lg:px-7 lg:py-6">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -73,7 +73,7 @@ export function AuthLayout({
 
           <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-10 px-5 py-10 sm:px-9 lg:grid-cols-12 lg:gap-12">
             <div className="animate-hero-rise lg:col-span-6">
-              <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
                 {eyebrow}
               </p>
               <h1 className="font-display mt-3 max-w-[540px] text-[clamp(2.3rem,5vw,4.1rem)] leading-[1.02] font-light tracking-[-0.03em] text-white">

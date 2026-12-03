@@ -11,6 +11,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MapPin,
+  Megaphone,
   MessageSquareWarning,
   Settings2,
   Users,
@@ -32,6 +33,7 @@ const STUDENT_NAV: readonly WorkspaceNavItem[] = [
   { label: 'Course catalogue', href: ROUTES.catalogue, icon: Compass },
   { label: 'Enroll', href: ROUTES.enroll, icon: BookOpen },
   { label: 'My courses', href: ROUTES.enrollments, icon: CalendarClock },
+  { label: 'Course updates', href: ROUTES.studentCommunications, icon: Megaphone },
   { label: 'Timetable', href: ROUTES.studentTimetable, icon: CalendarClock },
   { label: 'Attendance', href: ROUTES.studentAttendance, icon: ClipboardList },
   { label: 'Grades', href: ROUTES.studentGrades, icon: GraduationCap },
@@ -125,6 +127,12 @@ const SUPER_ADMIN_NAV: readonly WorkspaceNavItem[] = [
     href: ROUTES.superAdminAudit,
     icon: FileSearch,
     requiresAnyPermission: ['AUDIT_EVENT_READ', 'SECURITY_EVENT_READ'],
+  },
+  {
+    label: 'Schedules',
+    href: ROUTES.adminSchedules,
+    icon: CalendarClock,
+    requiresAnyPermission: ['SCHEDULE_MANAGE'],
   },
   {
     label: 'Admin operations',

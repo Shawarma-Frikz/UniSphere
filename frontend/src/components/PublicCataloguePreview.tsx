@@ -73,7 +73,7 @@ export function PublicCataloguePreview() {
     >
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
             02 / Live Academic Catalogue
           </p>
           <h2
@@ -82,7 +82,7 @@ export function PublicCataloguePreview() {
           >
             Published university structure
           </h2>
-          <p className="mt-2 max-w-[540px] text-sm text-[var(--text-secondary)]">
+          <p className="mt-2 max-w-[540px] text-sm text-(--text-secondary)">
             Queried live from PostgreSQL and the Redis public catalogue cache. Sign in
             or register to check semester eligibility and enroll.
           </p>
@@ -175,7 +175,7 @@ export function PublicCataloguePreview() {
           <h3 className="font-display mt-4 text-[24px] leading-tight font-normal text-white">
             No public courses or faculties are published yet.
           </h3>
-          <p className="mt-2 max-w-[560px] text-sm text-[var(--text-secondary)]">
+          <p className="mt-2 max-w-[560px] text-sm text-(--text-secondary)">
             The catalogue API is connected and responding, with zero published records
             so far. Once an administrator publishes faculties, courses, and semester
             offerings, they will appear here live.
@@ -235,13 +235,13 @@ export function PublicCataloguePreview() {
                       key={course.id}
                       className="border-b border-white/8 transition-colors duration-150 last:border-b-0 hover:bg-white/6"
                     >
-                      <td className="font-technical px-4 py-3.5 text-xs font-semibold text-[var(--accent-amber)]">
+                      <td className="font-technical px-4 py-3.5 text-xs font-semibold text-(--accent-amber)">
                         {course.code}
                       </td>
                       <td className="px-4 py-3.5 font-medium text-white">
                         {course.title}
                       </td>
-                      <td className="px-4 py-3.5 text-[var(--text-secondary)]">
+                      <td className="px-4 py-3.5 text-(--text-secondary)">
                         {course.departmentName}
                       </td>
                       <td className="font-technical px-4 py-3.5 text-right text-xs text-white/85">
@@ -271,15 +271,15 @@ export function PublicCataloguePreview() {
           ) : null}
 
           {facultiesQuery.data && facultiesQuery.data.content.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-              <Users aria-hidden="true" className="h-4 w-4 text-[var(--accent-mist)]" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-(--text-secondary)">
+              <Users aria-hidden="true" className="h-4 w-4 text-(--accent-mist)" />
               <span className="font-medium text-white">Faculties:</span>
               {facultiesQuery.data.content.map((faculty) => (
                 <span
                   key={faculty.id}
                   className="rounded-full border border-white/15 bg-white/6 px-3 py-1 text-white/90"
                 >
-                  <span className="font-technical mr-1.5 text-[11px] text-[var(--accent-amber)]">
+                  <span className="font-technical mr-1.5 text-[11px] text-(--accent-amber)">
                     {faculty.code}
                   </span>
                   {faculty.name}

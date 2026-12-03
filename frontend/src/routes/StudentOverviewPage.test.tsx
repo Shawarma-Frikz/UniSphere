@@ -304,6 +304,7 @@ describe('StudentOverviewPage', () => {
           audienceRoles: ['STUDENT'],
           publisherId: 'a-1',
           publishedAt: '2026-12-01T08:00:00Z',
+          offeringId: null,
         },
       ],
       page: 0,

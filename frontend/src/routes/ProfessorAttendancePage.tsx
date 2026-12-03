@@ -112,7 +112,7 @@ export function ProfessorAttendancePage() {
         title="Restoring your session"
         description="Verifying your teaching assignment permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -209,13 +209,13 @@ export function ProfessorAttendancePage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 ASSIGNED SESSION ATTENDANCE
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Record student attendance
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Only active sessions assigned to your account can accept attendance
                 submissions.
               </p>
@@ -226,7 +226,7 @@ export function ProfessorAttendancePage() {
           {sessions.length > 0 ? (
             <div className="mt-4">
               <label className="block max-w-xl">
-                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Assigned session
                 </span>
                 <select
@@ -260,7 +260,7 @@ export function ProfessorAttendancePage() {
         ) : null}
 
         {!activeSessionId && !timetableQuery.isLoading ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No assigned sessions are scheduled for attendance recording.
             </p>
@@ -316,7 +316,7 @@ export function ProfessorAttendancePage() {
             </div>
           </div>
         ) : roster.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No enrolled students in this session’s roster.
             </p>
@@ -351,13 +351,13 @@ export function ProfessorAttendancePage() {
                       <p className="text-sm font-semibold text-white">
                         {student.displayName}
                       </p>
-                      <p className="font-technical text-[11px] text-[var(--text-secondary)]">
+                      <p className="font-technical text-[11px] text-(--text-secondary)">
                         {student.id}
                       </p>
                     </div>
 
                     <label className="sm:col-span-3">
-                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                         Status
                       </span>
                       <select
@@ -385,7 +385,7 @@ export function ProfessorAttendancePage() {
                     </label>
 
                     <label className="sm:col-span-5">
-                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                         Optional note
                       </span>
                       <input
@@ -404,7 +404,7 @@ export function ProfessorAttendancePage() {
                           }));
                         }}
                         placeholder="Optional note (max 500 chars)"
-                        className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                        className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
                       />
                     </label>
                   </li>

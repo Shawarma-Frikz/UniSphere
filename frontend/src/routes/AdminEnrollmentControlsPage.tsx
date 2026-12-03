@@ -190,7 +190,7 @@ export function AdminEnrollmentControlsPage() {
         title="Restoring your session"
         description="Verifying your enrollment-control permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -281,13 +281,13 @@ export function AdminEnrollmentControlsPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 SEMESTER REGISTRATION WINDOWS
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Enrollment windows &amp; credit limits
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Configure per-semester opening/closing dates and student credit
                 limits confirmed by the enrollment service.
               </p>
@@ -314,7 +314,7 @@ export function AdminEnrollmentControlsPage() {
           </h2>
           <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-12">
             <label className="sm:col-span-4">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Semester
               </span>
               <select
@@ -334,7 +334,7 @@ export function AdminEnrollmentControlsPage() {
             </label>
 
             <label className="sm:col-span-3">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Opens at
               </span>
               <input
@@ -342,12 +342,12 @@ export function AdminEnrollmentControlsPage() {
                 aria-label="Window opens at"
                 value={opensAt}
                 onChange={(e) => setOpensAt(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
               />
             </label>
 
             <label className="sm:col-span-3">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Closes at
               </span>
               <input
@@ -355,12 +355,12 @@ export function AdminEnrollmentControlsPage() {
                 aria-label="Window closes at"
                 value={closesAt}
                 onChange={(e) => setClosesAt(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
               />
             </label>
 
             <label className="sm:col-span-2">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Max credits
               </span>
               <input
@@ -370,7 +370,7 @@ export function AdminEnrollmentControlsPage() {
                 aria-label="Max credits per student"
                 value={maxCredits}
                 onChange={(e) => setMaxCredits(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
               />
             </label>
 
@@ -433,7 +433,7 @@ export function AdminEnrollmentControlsPage() {
           ) : null}
 
           {windowsQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading windows…
             </p>
           ) : windowsQuery.isError ? (
@@ -449,7 +449,7 @@ export function AdminEnrollmentControlsPage() {
               </button>
             </div>
           ) : windows.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No registration windows configured yet.
             </p>
           ) : (
@@ -464,7 +464,7 @@ export function AdminEnrollmentControlsPage() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs"
                   >
                     <div>
-                      <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                         {semesterById.get(w.semesterId) ?? w.semesterId} ·{' '}
                         {offeringsCount} active offering
                         {offeringsCount === 1 ? '' : 's'}
@@ -472,7 +472,7 @@ export function AdminEnrollmentControlsPage() {
                       <p className="mt-1 text-sm font-medium text-white">
                         {formatDateTime(w.opensAt)} — {formatDateTime(w.closesAt)}
                       </p>
-                      <p className="mt-0.5 text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-(--text-secondary)">
                         Credit limit: {w.maxCreditsPerStudent} credits per student
                       </p>
                     </div>

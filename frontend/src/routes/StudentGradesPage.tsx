@@ -52,7 +52,7 @@ export function StudentGradesPage() {
         title="Restoring your session"
         description="Verifying your student account."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -90,13 +90,13 @@ export function StudentGradesPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 OFFICIAL TRANSCRIPT SUMMARY (0–20 SCALE)
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Grades by term and course
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 max-w-2xl text-sm text-(--text-secondary)">
                 Restricted to your signed-in student account ({user.displayName}).
                 Only published course grades appear here; passing threshold is 10.00 / 20.
               </p>
@@ -120,7 +120,7 @@ export function StudentGradesPage() {
           {transcript ? (
             <div className="mt-5 grid gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-white/12 bg-white/4 p-3.5">
-                <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--text-muted)] uppercase">
+                <p className="font-technical text-[10px] tracking-widest text-(--text-muted) uppercase">
                   Cumulative average
                 </p>
                 <p className="font-display mt-1 text-xl font-medium text-white">
@@ -128,7 +128,7 @@ export function StudentGradesPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-white/12 bg-white/4 p-3.5">
-                <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--text-muted)] uppercase">
+                <p className="font-technical text-[10px] tracking-widest text-(--text-muted) uppercase">
                   Earned credits
                 </p>
                 <p className="font-display mt-1 text-xl font-medium text-white">
@@ -136,7 +136,7 @@ export function StudentGradesPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-white/12 bg-white/4 p-3.5">
-                <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--text-muted)] uppercase">
+                <p className="font-technical text-[10px] tracking-widest text-(--text-muted) uppercase">
                   Graded credits
                 </p>
                 <p className="font-display mt-1 text-xl font-medium text-white">
@@ -144,7 +144,7 @@ export function StudentGradesPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-white/12 bg-white/4 p-3.5">
-                <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--text-muted)] uppercase">
+                <p className="font-technical text-[10px] tracking-widest text-(--text-muted) uppercase">
                   Enrolled credits
                 </p>
                 <p className="font-display mt-1 text-xl font-medium text-white">
@@ -174,7 +174,7 @@ export function StudentGradesPage() {
             </button>
           </div>
         ) : !transcript || transcript.terms.length === 0 ? (
-          <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             No enrolled courses found yet. Once you enroll in courses and your
             professors publish grades, they will appear here by term.
           </div>
@@ -187,7 +187,7 @@ export function StudentGradesPage() {
                     <h2 className="font-display text-lg font-medium text-white">
                       {term.semesterName}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-0.5 text-xs text-(--text-secondary)">
                       Earned {term.earnedCredits} / {term.totalCredits} credits
                     </p>
                   </div>
@@ -218,7 +218,7 @@ export function StudentGradesPage() {
                           <p className="text-sm font-medium text-white">
                             {course.courseCode} · {course.courseTitle}
                           </p>
-                          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                          <p className="mt-0.5 text-xs text-(--text-secondary)">
                             Section {course.sectionCode} · {course.credits} credits
                           </p>
                         </div>
@@ -245,7 +245,7 @@ export function StudentGradesPage() {
                           {course.assessments.map((item) => (
                             <span
                               key={item.assessmentId}
-                              className="rounded-lg border border-white/12 bg-white/6 px-2.5 py-1 text-xs text-[var(--text-secondary)]"
+                              className="rounded-lg border border-white/12 bg-white/6 px-2.5 py-1 text-xs text-(--text-secondary)"
                             >
                               {item.title} ({item.weightPercent}%):{' '}
                               <strong className="text-white">
@@ -257,7 +257,7 @@ export function StudentGradesPage() {
                       ) : null}
 
                       {course.gradeStatus === 'PUBLISHED' && course.note ? (
-                        <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-2 text-xs text-(--text-secondary)">
                           Instructor note: {course.note}
                         </p>
                       ) : null}

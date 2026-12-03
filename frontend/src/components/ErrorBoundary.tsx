@@ -11,7 +11,7 @@ export interface ErrorFallbackViewProps {
 
 export function ErrorFallbackView({ onRetry }: ErrorFallbackViewProps) {
   return (
-    <div className="min-h-screen px-3 py-3 text-[var(--text-primary)] sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+    <div className="min-h-screen px-3 py-3 text-(--text-primary) sm:px-5 sm:py-5 lg:px-7 lg:py-6">
       <main className="mx-auto max-w-[1360px]">
         <div className="hero-frame flex min-h-[calc(100vh-2rem)] flex-col justify-between rounded-[24px] lg:min-h-[calc(100vh-3rem)] lg:rounded-[30px]">
           <img
@@ -46,7 +46,7 @@ export function ErrorFallbackView({ onRetry }: ErrorFallbackViewProps) {
                 Something went wrong on this page.
               </h1>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-2.5 text-sm leading-relaxed text-(--text-secondary)">
                 An unexpected client issue interrupted this view. No account
                 details are shown here. Try reloading the view or return to the
                 UniSphere home page.

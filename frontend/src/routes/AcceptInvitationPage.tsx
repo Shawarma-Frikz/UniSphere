@@ -78,7 +78,7 @@ export function AcceptInvitationPage() {
           <span>Already set up your account?</span>
           <Link
             to={ROUTES.login}
-            className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/35 underline-offset-4 hover:text-[var(--accent-mist)]"
+            className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/35 underline-offset-4 hover:text-(--accent-mist)"
           >
             Sign in <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
           </Link>
@@ -96,7 +96,7 @@ export function AcceptInvitationPage() {
             <h2 className="font-display text-2xl font-medium text-white">
               Your staff account is ready
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-(--text-secondary)">
               Your email is verified and your password has been set. Sign in to
               continue to your workspace.
             </p>
@@ -116,7 +116,7 @@ export function AcceptInvitationPage() {
             <h2 className="font-display mt-3 text-2xl font-medium text-white">
               Set up your account
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Use the 6-digit code from your invitation email. It expires
               shortly and can only be used once.
             </p>
@@ -126,7 +126,7 @@ export function AcceptInvitationPage() {
             <div>
               <label
                 htmlFor="invitation-email"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address
               </label>
@@ -149,7 +149,7 @@ export function AcceptInvitationPage() {
             <div>
               <label
                 htmlFor="invitation-code"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Invitation code
               </label>

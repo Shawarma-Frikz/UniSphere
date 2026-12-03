@@ -123,7 +123,7 @@ export function LoginPage() {
           <span>New student at UniSphere?</span>
           <Link
             to={ROUTES.register}
-            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--accent-mist)]"
+            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-(--accent-mist)"
           >
             <span>Create a student account</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ export function LoginPage() {
       {isRestoring ? (
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Restoring session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Checking for an active session cookie…
           </p>
         </div>
@@ -155,11 +155,11 @@ export function LoginPage() {
             <h2 className="font-display text-2xl font-medium text-white">
               Signed in as {user.displayName}
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{user.email}</p>
+            <p className="mt-1 text-sm text-(--text-secondary)">{user.email}</p>
           </div>
 
           <div className="glass-card-inset rounded-xl p-4">
-            <span className="font-technical block text-[10px] tracking-[0.1em] text-white/55 uppercase">
+            <span className="font-technical block text-[10px] tracking-widest text-white/55 uppercase">
               Assigned Roles
             </span>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -218,7 +218,7 @@ export function LoginPage() {
             <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
               Sign in
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Enter your account email and password to continue.
             </p>
           </div>
@@ -227,7 +227,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="login-email"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address
               </label>
@@ -268,7 +268,7 @@ export function LoginPage() {
               labelAction={
                 <Link
                   to={ROUTES.forgotPassword}
-                  className="text-xs font-medium text-[var(--accent-mist)] transition-colors hover:text-white hover:underline"
+                  className="text-xs font-medium text-(--accent-mist) transition-colors hover:text-white hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -319,11 +319,11 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-[var(--text-secondary)]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-(--text-secondary)">
             <span>Need a student account?</span>
             <Link
               to={ROUTES.register}
-              className="font-semibold text-white transition-colors hover:text-[var(--accent-mist)] hover:underline"
+              className="font-semibold text-white transition-colors hover:text-(--accent-mist) hover:underline"
             >
               Register with email
             </Link>

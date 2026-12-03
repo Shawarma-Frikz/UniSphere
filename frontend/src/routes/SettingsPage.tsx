@@ -140,7 +140,7 @@ export function SettingsPage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -161,7 +161,7 @@ export function SettingsPage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in to view or update your
             settings.
           </p>
@@ -277,9 +277,9 @@ export function SettingsPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div className="flex items-center gap-2.5">
-              <Bell aria-hidden="true" className="h-4 w-4 text-[var(--accent-amber)]" />
+              <Bell aria-hidden="true" className="h-4 w-4 text-(--accent-amber)" />
               <div>
-                <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                   Communication
                 </p>
                 <h2
@@ -332,7 +332,7 @@ export function SettingsPage() {
                   <span className="block text-sm font-medium text-white">
                     In-app notifications
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-xs text-(--text-secondary)">
                     Receive enrollment receipts, complaint updates, and
                     announcements inside UniSphere.
                   </span>
@@ -354,7 +354,7 @@ export function SettingsPage() {
                   <span className="block text-sm font-medium text-white">
                     Email notifications
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-xs text-(--text-secondary)">
                     Receive asynchronous SMTP email updates for complaints and
                     targeted announcements.
                   </span>
@@ -444,9 +444,9 @@ export function SettingsPage() {
           className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-5"
         >
           <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-            <KeyRound aria-hidden="true" className="h-4 w-4 text-[var(--accent-amber)]" />
+            <KeyRound aria-hidden="true" className="h-4 w-4 text-(--accent-amber)" />
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 Security
               </p>
               <h2
@@ -461,7 +461,7 @@ export function SettingsPage() {
           <div className="mt-6 space-y-4">
             <div className="glass-card-inset rounded-xl p-4">
               <p className="text-sm font-medium text-white">Active session</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">
                 Your session uses a short-lived in-memory bearer token and an
                 HttpOnly rotating refresh cookie. Token values are never shown.
               </p>
@@ -506,13 +506,13 @@ export function SettingsPage() {
 
             <div className="glass-card-inset rounded-xl p-4">
               <p className="text-sm font-medium text-white">Password recovery</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">
                 To change your password, use the email OTP recovery flow (which
                 also revokes active refresh sessions).
               </p>
               <Link
                 to={ROUTES.forgotPassword}
-                className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-[var(--accent-mist)] hover:text-white hover:underline"
+                className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-(--accent-mist) hover:text-white hover:underline"
               >
                 <span>Reset password via email</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />

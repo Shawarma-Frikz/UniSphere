@@ -28,7 +28,7 @@ export function UnauthorizedPage() {
           <h2 className="font-display text-2xl font-medium text-white">
             Permission required
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-2 text-sm leading-relaxed text-(--text-secondary)">
             {isAuthenticated && user
               ? `You are signed in as ${user.displayName}, but your current role or permission scope does not allow access to this section.`
               : 'This section requires an authenticated account with the appropriate campus role.'}

@@ -121,7 +121,7 @@ function PanelEmpty({
   return (
     <div className="glass-card-inset rounded-xl p-5">
       <p className="font-display text-lg font-medium text-white">{title}</p>
-      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+      <p className="mt-1.5 text-xs leading-relaxed text-(--text-secondary)">
         {description}
       </p>
     </div>
@@ -144,13 +144,13 @@ function PanelLoading({ label }: { label: string }) {
 
 function PanelScopeNotice({ permission }: { permission: string }) {
   return (
-    <div className="glass-card-inset flex items-start gap-3 rounded-xl p-5 text-xs text-[var(--text-secondary)]">
-      <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-amber)]" />
+    <div className="glass-card-inset flex items-start gap-3 rounded-xl p-5 text-xs text-(--text-secondary)">
+      <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-(--accent-amber)" />
       <div>
         <p className="font-medium text-white">Outside assigned scope</p>
         <p className="mt-1 leading-relaxed">
           Your account does not hold the{' '}
-          <span className="font-technical text-[var(--accent-mist)]">
+          <span className="font-technical text-(--accent-mist)">
             {permission}
           </span>{' '}
           permission required for this view.
@@ -181,7 +181,7 @@ function SectionCard({
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3.5">
         <div>
-          <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
             {eyebrow}
           </p>
           <h2
@@ -265,7 +265,7 @@ export function SuperAdminOverviewPage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -286,7 +286,7 @@ export function SuperAdminOverviewPage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in with your super-administrator
             account to continue.
           </p>
@@ -316,7 +316,7 @@ export function SuperAdminOverviewPage() {
             label="Access denied"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are signed in as <strong className="text-white">{user.displayName}</strong>{' '}
             ({user.roles.join(', ')}), which does not include super-administrator
             privileges.
@@ -536,7 +536,7 @@ export function SuperAdminOverviewPage() {
                         <p className="text-sm font-medium text-white">
                           {account.displayName}
                         </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                           {account.email} · {account.roles.join(', ')}
                         </p>
                       </div>
@@ -571,14 +571,14 @@ export function SuperAdminOverviewPage() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <p className="font-technical mb-2 text-[10px] tracking-[0.1em] text-white/60 uppercase">
+                    <p className="font-technical mb-2 text-[10px] tracking-widest text-white/60 uppercase">
                       Active Roles
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {rolesQuery.data.map((role) => (
                         <span
                           key={role}
-                          className="font-technical rounded-full border border-[var(--accent-mist)]/30 bg-[#123842]/70 px-3 py-1 text-[11px] font-medium text-[#b6e8f2]"
+                          className="font-technical rounded-full border border-(--accent-mist)/30 bg-[#123842]/70 px-3 py-1 text-[11px] font-medium text-[#b6e8f2]"
                         >
                           {role}
                         </span>
@@ -586,7 +586,7 @@ export function SuperAdminOverviewPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="font-technical mb-2 text-[10px] tracking-[0.1em] text-white/60 uppercase">
+                    <p className="font-technical mb-2 text-[10px] tracking-widest text-white/60 uppercase">
                       Available Permissions
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -628,7 +628,7 @@ export function SuperAdminOverviewPage() {
                   />
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-(--text-secondary)">
                       Registered Micrometer metrics ({metricsQuery.data.names.length}{' '}
                       total). Application highlights:
                     </p>
@@ -637,13 +637,13 @@ export function SuperAdminOverviewPage() {
                         unisphereMetrics.map((metric) => (
                           <span
                             key={metric}
-                            className="font-technical rounded-lg border border-white/15 bg-white/6 px-2.5 py-1 text-[10px] text-[var(--accent-amber)]"
+                            className="font-technical rounded-lg border border-white/15 bg-white/6 px-2.5 py-1 text-[10px] text-(--accent-amber)"
                           >
                             {metric}
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[var(--text-secondary)]">
+                        <span className="text-xs text-(--text-secondary)">
                           No application metric names reported yet.
                         </span>
                       )}
@@ -651,7 +651,7 @@ export function SuperAdminOverviewPage() {
                   </div>
                 )}
 
-                <div className="glass-card-inset rounded-xl p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <div className="glass-card-inset rounded-xl p-4 text-xs leading-relaxed text-(--text-secondary)">
                   <span className="font-semibold text-white">
                     System configuration posture:
                   </span>{' '}
@@ -697,7 +697,7 @@ export function SuperAdminOverviewPage() {
                           label={event.eventType}
                         />
                         {event.safeMetadata ? (
-                          <p className="font-technical mt-1.5 text-[11px] text-[var(--text-secondary)]">
+                          <p className="font-technical mt-1.5 text-[11px] text-(--text-secondary)">
                             {event.safeMetadata}
                           </p>
                         ) : null}
@@ -739,7 +739,7 @@ export function SuperAdminOverviewPage() {
                       className="glass-card-inset rounded-xl px-4 py-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-technical text-xs font-semibold text-[var(--accent-amber)]">
+                        <span className="font-technical text-xs font-semibold text-(--accent-amber)">
                           {audit.action}
                         </span>
                         <span className="font-technical text-[10px] text-white/55">
@@ -747,7 +747,7 @@ export function SuperAdminOverviewPage() {
                         </span>
                       </div>
                       {audit.safeMetadata || audit.requestId ? (
-                        <p className="font-technical mt-1.5 text-[11px] text-[var(--text-secondary)]">
+                        <p className="font-technical mt-1.5 text-[11px] text-(--text-secondary)">
                           {[
                             audit.safeMetadata,
                             audit.requestId ? `REQ/${audit.requestId}` : null,

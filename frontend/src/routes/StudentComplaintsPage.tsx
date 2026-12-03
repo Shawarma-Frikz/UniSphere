@@ -147,7 +147,7 @@ export function StudentComplaintsPage() {
         title="Restoring your session"
         description="Verifying your student complaint access."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -220,13 +220,13 @@ export function StudentComplaintsPage() {
           aria-label="Submit a complaint"
           className="glass-panel rounded-2xl p-5 sm:p-6"
         >
-          <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
             NEW TICKET
           </p>
           <h1 className="font-display mt-1 text-xl font-medium text-white">
             Submit a complaint or support request
           </h1>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-(--text-secondary)">
             Tickets are private to your account and assigned staff. File uploads are
             not supported by the current API—include any reference details in your
             description.
@@ -234,7 +234,7 @@ export function StudentComplaintsPage() {
 
           <form onSubmit={handleCreateSubmit} className="mt-4 grid gap-3 sm:grid-cols-12">
             <label className="sm:col-span-4">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Category
               </span>
               <select
@@ -254,7 +254,7 @@ export function StudentComplaintsPage() {
             </label>
 
             <label className="sm:col-span-8">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Subject
               </span>
               <input
@@ -264,12 +264,12 @@ export function StudentComplaintsPage() {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder="Brief summary of the issue"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
               />
             </label>
 
             <label className="sm:col-span-12">
-              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Description
               </span>
               <textarea
@@ -279,7 +279,7 @@ export function StudentComplaintsPage() {
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder="Provide clear details, dates, and location or course context"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
               />
             </label>
 
@@ -339,7 +339,7 @@ export function StudentComplaintsPage() {
                 </button>
               </div>
             ) : tickets.length === 0 ? (
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-(--text-secondary)">
                 You have not submitted any complaints yet.
               </p>
             ) : (
@@ -354,13 +354,13 @@ export function StudentComplaintsPage() {
                         aria-pressed={isSelected}
                         className={`w-full rounded-xl border p-3.5 text-left transition ${
                           isSelected
-                            ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
-                            : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                            ? 'border-(--accent-mist)/60 bg-white/[0.09]'
+                            : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/6'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                            <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                               {ticket.ticketCode} · {ticket.category}
                             </p>
                             <h3 className="mt-0.5 text-sm font-semibold text-white">
@@ -372,7 +372,7 @@ export function StudentComplaintsPage() {
                             label={ticket.status}
                           />
                         </div>
-                        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                        <p className="mt-1 text-[11px] text-(--text-secondary)">
                           Updated {formatDateTime(ticket.updatedAt)}
                         </p>
                       </button>
@@ -384,7 +384,7 @@ export function StudentComplaintsPage() {
 
             {totalPages > 1 ? (
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                <span className="font-technical text-[11px] text-(--text-secondary)">
                   Page {page + 1} of {totalPages}
                 </span>
                 <div className="flex items-center gap-2">
@@ -420,7 +420,7 @@ export function StudentComplaintsPage() {
             </h2>
 
             {!selectedId ? (
-              <p className="mt-4 text-sm text-[var(--text-secondary)]">
+              <p className="mt-4 text-sm text-(--text-secondary)">
                 Select one of your tickets to view its status history, staff replies,
                 and comment thread.
               </p>
@@ -440,7 +440,7 @@ export function StudentComplaintsPage() {
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                         {detail.complaint.ticketCode} · {detail.complaint.category}
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
@@ -458,11 +458,11 @@ export function StudentComplaintsPage() {
                 </div>
 
                 <div>
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Status history
                   </p>
                   {detail.history.length === 0 ? (
-                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       No status transitions recorded yet.
                     </p>
                   ) : (
@@ -475,7 +475,7 @@ export function StudentComplaintsPage() {
                           <span>
                             {h.fromStatus ?? 'CREATED'} → {h.toStatus}
                           </span>
-                          <span className="text-[11px] text-[var(--text-secondary)]">
+                          <span className="text-[11px] text-(--text-secondary)">
                             {formatDateTime(h.createdAt)}
                           </span>
                         </li>
@@ -485,11 +485,11 @@ export function StudentComplaintsPage() {
                 </div>
 
                 <div>
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Comments &amp; staff replies
                   </p>
                   {detail.comments.length === 0 ? (
-                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       No comments on this ticket yet.
                     </p>
                   ) : (
@@ -504,11 +504,11 @@ export function StudentComplaintsPage() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-medium text-white">
                                 {comment.authorName}{' '}
-                                <span className="text-[11px] font-normal text-[var(--accent-mist)]">
+                                <span className="text-[11px] font-normal text-(--accent-mist)">
                                   ({isStaffReply ? 'Staff reply' : 'You'})
                                 </span>
                               </span>
-                              <span className="text-[11px] text-[var(--text-secondary)]">
+                              <span className="text-[11px] text-(--text-secondary)">
                                 {formatDateTime(comment.createdAt)}
                               </span>
                             </div>
@@ -525,7 +525,7 @@ export function StudentComplaintsPage() {
                 {detail.complaint.status !== 'CLOSED' ? (
                   <form onSubmit={handleCommentSubmit} className="space-y-2.5">
                     <label className="block">
-                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                      <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                         Add a reply
                       </span>
                       <textarea
@@ -535,7 +535,7 @@ export function StudentComplaintsPage() {
                         value={commentBody}
                         onChange={(event) => setCommentBody(event.target.value)}
                         placeholder="Write a follow-up note for assigned staff"
-                        className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                        className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
                       />
                     </label>
                     {commentError || commentMutation.isError ? (
@@ -556,7 +556,7 @@ export function StudentComplaintsPage() {
                     </button>
                   </form>
                 ) : (
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-xs text-(--text-secondary)">
                     This ticket is closed and can no longer receive new comments.
                   </p>
                 )}

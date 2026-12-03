@@ -268,7 +268,7 @@ export function ProfilePage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -289,7 +289,7 @@ export function ProfilePage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in to view or update your
             account profile.
           </p>
@@ -451,7 +451,7 @@ export function ProfilePage() {
                 </div>
               )}
               <div>
-                <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                   Editable Profile
                 </p>
                 <h2
@@ -556,7 +556,7 @@ export function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-display-name"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Display name
               </label>
@@ -598,7 +598,7 @@ export function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-bio"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Bio
               </label>
@@ -625,7 +625,7 @@ export function ProfilePage() {
               <div>
                 <label
                   htmlFor="profile-birthday"
-                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
                 >
                   Birthday
                 </label>
@@ -647,7 +647,7 @@ export function ProfilePage() {
               <div>
                 <label
                   htmlFor="profile-gender"
-                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
                 >
                   Gender
                 </label>
@@ -668,7 +668,7 @@ export function ProfilePage() {
               <div>
                 <label
                   htmlFor="profile-phone"
-                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                  className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
                 >
                   Phone number
                 </label>
@@ -692,7 +692,7 @@ export function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-email-readonly"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address (read-only)
               </label>
@@ -778,7 +778,7 @@ export function ProfilePage() {
           className="glass-panel rounded-2xl p-6 sm:p-8 lg:col-span-5"
         >
           <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-            <KeyRound aria-hidden="true" className="h-4 w-4 text-[var(--accent-amber)]" />
+            <KeyRound aria-hidden="true" className="h-4 w-4 text-(--accent-amber)" />
             <h2
               id="account-security-heading"
               className="font-display text-xl font-medium text-white"
@@ -832,7 +832,7 @@ export function ProfilePage() {
                   activeProfile.permissions.map((perm) => (
                     <span
                       key={perm}
-                      className="font-technical rounded-full border border-white/15 bg-white/6 px-2.5 py-0.5 text-[10px] text-[var(--accent-mist)]"
+                      className="font-technical rounded-full border border-white/15 bg-white/6 px-2.5 py-0.5 text-[10px] text-(--accent-mist)"
                     >
                       {perm}
                     </span>
@@ -844,7 +844,7 @@ export function ProfilePage() {
             </div>
           </dl>
 
-          <p className="mt-5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-5 text-xs leading-relaxed text-(--text-secondary)">
             Your display name, bio, birthday, gender, phone number, and profile
             picture are saved directly to your UniSphere account across all roles.
           </p>

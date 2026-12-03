@@ -191,7 +191,7 @@ export function VerifyEmailPage() {
           <span>Already verified?</span>
           <Link
             to={ROUTES.login}
-            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--accent-mist)]"
+            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-(--accent-mist)"
           >
             <span>Sign in to portal</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -216,7 +216,7 @@ export function VerifyEmailPage() {
             <h2 className="font-display text-2xl font-medium text-white">
               Your email is verified
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-(--text-secondary)">
               Your student account is now active. You can sign in using your email
               and password.
             </p>
@@ -238,7 +238,7 @@ export function VerifyEmailPage() {
             <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
               Enter verification code
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Codes expire after 5 minutes and can only be used once.
             </p>
           </div>
@@ -247,10 +247,10 @@ export function VerifyEmailPage() {
             <div className="glass-card-inset mb-5 flex items-start gap-2.5 rounded-xl p-3.5 text-xs text-white/80">
               <MailCheck
                 aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-mist)]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-(--accent-mist)"
               />
               <div>
-                <span className="font-technical block text-[10px] tracking-[0.08em] text-[var(--accent-mist)] uppercase">
+                <span className="font-technical block text-[10px] tracking-[0.08em] text-(--accent-mist) uppercase">
                   Destination
                 </span>
                 <p className="mt-0.5">
@@ -268,7 +268,7 @@ export function VerifyEmailPage() {
             <div>
               <label
                 htmlFor="verify-email"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address
               </label>
@@ -302,7 +302,7 @@ export function VerifyEmailPage() {
             <div>
               <label
                 htmlFor="verify-code"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 6-digit verification code
               </label>
@@ -408,7 +408,7 @@ export function VerifyEmailPage() {
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[var(--text-secondary)]">
+              <span className="text-xs text-(--text-secondary)">
                 Didn&apos;t receive a code?
               </span>
               <button
@@ -424,7 +424,7 @@ export function VerifyEmailPage() {
                   </>
                 ) : cooldownSeconds > 0 ? (
                   <>
-                    <Clock aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
+                    <Clock aria-hidden="true" className="h-3.5 w-3.5 text-(--accent-amber)" />
                     <span>Resend in {cooldownSeconds}s</span>
                   </>
                 ) : (

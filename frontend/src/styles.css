@@ -183,7 +183,11 @@ a {
   color: var(--text-primary) !important;
 }
 
-.workspace-main [class*="bg-[#081217]"] {
+.workspace-main [class*="bg-[#081217]"],
+.workspace-main [class*="bg-[#0c171c]"],
+.workspace-main input:not([type="checkbox"]):not([type="radio"]),
+.workspace-main textarea,
+.workspace-main select {
   background-color: #fffdf7 !important;
   color: var(--text-primary) !important;
 }

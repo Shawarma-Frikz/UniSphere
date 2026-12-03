@@ -18,6 +18,10 @@ import type {
   SemesterRequest,
   SessionRequest,
   SessionResponse,
+  ScheduleSeriesRequest,
+  ScheduleSeriesResponse,
+  ScheduleBreakRequest,
+  ScheduleBreakResponse,
   StaffInvitationRequest,
   StaffInvitationResponse,
   WindowRequest,
@@ -29,6 +33,10 @@ export const adminQueryKeys = {
     ['admin', 'enrollment-windows', page, size] as const,
   sessions: (page: number, size: number) =>
     ['admin', 'sessions', page, size] as const,
+  scheduleSeries: (semesterId: string) =>
+    ['admin', 'schedule-series', semesterId] as const,
+  scheduleBreaks: (semesterId: string) =>
+    ['admin', 'schedule-breaks', semesterId] as const,
   resources: (page: number, size: number, kind = '', status = '') =>
     ['admin', 'resources', page, size, kind, status] as const,
   pendingReservations: (page: number, size: number) =>
@@ -77,6 +85,84 @@ export function fetchAdminSessions(page = 0, size = 5, signal?: AbortSignal) {
     size,
     signal,
   );
+}
+
+export async function fetchScheduleSeries(
+  semesterId: string,
+  signal?: AbortSignal,
+): Promise<ScheduleSeriesResponse[]> {
+  try {
+    const response = await apiClient.get<ScheduleSeriesResponse[]>(
+      API_ENDPOINTS.admin.scheduleSeries,
+      { params: { semesterId }, signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function saveScheduleSeries(
+  payload: ScheduleSeriesRequest,
+  id?: string,
+): Promise<ScheduleSeriesResponse> {
+  try {
+    const response = id
+      ? await apiClient.put<ScheduleSeriesResponse>(
+          API_ENDPOINTS.admin.scheduleSeriesById(id),
+          payload,
+        )
+      : await apiClient.post<ScheduleSeriesResponse>(
+          API_ENDPOINTS.admin.scheduleSeries,
+          payload,
+        );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function cancelScheduleSeries(id: string): Promise<void> {
+  return deleteResource(API_ENDPOINTS.admin.scheduleSeriesById(id));
+}
+
+export async function fetchScheduleBreaks(
+  semesterId: string,
+  signal?: AbortSignal,
+): Promise<ScheduleBreakResponse[]> {
+  try {
+    const response = await apiClient.get<ScheduleBreakResponse[]>(
+      API_ENDPOINTS.admin.scheduleBreaks,
+      { params: { semesterId }, signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function saveScheduleBreak(
+  payload: ScheduleBreakRequest,
+  id?: string,
+): Promise<ScheduleBreakResponse> {
+  try {
+    const response = id
+      ? await apiClient.put<ScheduleBreakResponse>(
+          API_ENDPOINTS.admin.scheduleBreakById(id),
+          payload,
+        )
+      : await apiClient.post<ScheduleBreakResponse>(
+          API_ENDPOINTS.admin.scheduleBreaks,
+          payload,
+        );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function deleteScheduleBreak(id: string): Promise<void> {
+  return deleteResource(API_ENDPOINTS.admin.scheduleBreakById(id));
 }
 
 export async function fetchCampusResources(

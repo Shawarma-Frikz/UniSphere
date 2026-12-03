@@ -93,7 +93,7 @@ export function ForgotPasswordPage() {
           <span>Remembered your password?</span>
           <Link
             to={ROUTES.login}
-            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--accent-mist)]"
+            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-(--accent-mist)"
           >
             <span>Return to sign in</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -118,7 +118,7 @@ export function ForgotPasswordPage() {
             <h2 className="font-display text-2xl font-medium text-white">
               Check your inbox
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-(--text-secondary)">
               {resetRequestMutation.data.message}
             </p>
           </div>
@@ -149,7 +149,7 @@ export function ForgotPasswordPage() {
             <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
               Forgot password
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Request a 6-digit password reset code by email.
             </p>
           </div>
@@ -158,7 +158,7 @@ export function ForgotPasswordPage() {
             <div>
               <label
                 htmlFor="forgot-email"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address
               </label>
@@ -239,11 +239,11 @@ export function ForgotPasswordPage() {
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-[var(--text-secondary)]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-(--text-secondary)">
             <span>Already have a reset code?</span>
             <Link
               to={ROUTES.resetPassword}
-              className="font-semibold text-white transition-colors hover:text-[var(--accent-mist)] hover:underline"
+              className="font-semibold text-white transition-colors hover:text-(--accent-mist) hover:underline"
             >
               Enter reset code
             </Link>

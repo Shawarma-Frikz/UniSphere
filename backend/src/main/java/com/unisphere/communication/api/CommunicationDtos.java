@@ -15,6 +15,8 @@ public final class CommunicationDtos {
     public record PreferenceRequest(boolean inAppEnabled,boolean emailEnabled) {}
     public record PreferenceResponse(boolean inAppEnabled,boolean emailEnabled,Instant updatedAt) { public static PreferenceResponse from(Preference p){return new PreferenceResponse(p.inAppEnabled(),p.emailEnabled(),p.updatedAt());} }
     public record AnnouncementRequest(@NotBlank @Size(max=180) String title,@NotBlank @Size(max=5000) String body,@NotEmpty Set<@NotBlank @Size(max=48) String> audienceRoles,boolean sendEmail) {}
-    public record AnnouncementResponse(UUID id,String title,String body,Set<String> audienceRoles,UUID publisherId,Instant publishedAt) { public static AnnouncementResponse from(Announcement a){return new AnnouncementResponse(a.id(),a.title(),a.body(),a.audienceRoles(),a.publisherId(),a.publishedAt());} }
+    public record CourseAnnouncementRequest(@NotBlank @Size(max=180) String title,@NotBlank @Size(max=5000) String body,boolean sendEmail) {}
+    public record AnnouncementResponse(UUID id,String title,String body,Set<String> audienceRoles,UUID publisherId,Instant publishedAt,UUID offeringId) { public static AnnouncementResponse from(Announcement a){return new AnnouncementResponse(a.id(),a.title(),a.body(),a.audienceRoles(),a.publisherId(),a.publishedAt(),a.offeringId());} }
+    public record CourseMaterialResponse(UUID id,UUID offeringId,String title,String description,String originalFilename,String contentType,long sizeBytes,UUID uploaderId,Instant createdAt) { public static CourseMaterialResponse from(CourseMaterial m){return new CourseMaterialResponse(m.id(),m.offeringId(),m.title(),m.description(),m.originalFilename(),m.contentType(),m.sizeBytes(),m.uploaderId(),m.createdAt());} }
     public record PageResponse<T>(List<T> content,int page,int size,long totalElements,int totalPages) {}
 }

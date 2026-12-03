@@ -169,7 +169,7 @@ export function EnrollPage() {
         title="Restoring your session"
         description="Verifying your student enrollment permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -214,13 +214,13 @@ export function EnrollPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 REGISTRATION WORKFLOW
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Enroll in eligible offerings
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 max-w-2xl text-sm text-(--text-secondary)">
                 Only offerings within an open registration window with available seats,
                 satisfied prerequisites, and remaining credit allowance appear as
                 eligible.
@@ -249,7 +249,7 @@ export function EnrollPage() {
 
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <label className="min-w-[240px] flex-1">
-              <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 Search eligible offerings
               </span>
               <div className="relative">
@@ -262,7 +262,7 @@ export function EnrollPage() {
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Filter by course code, title, or section"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2.5 pr-3 pl-9 text-sm text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 py-2.5 pr-3 pl-9 text-sm text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
                 />
               </div>
             </label>
@@ -360,7 +360,7 @@ export function EnrollPage() {
                 </button>
               </div>
             ) : eligibleOfferings.length === 0 ? (
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-6 text-sm text-[var(--text-secondary)]">
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-6 text-sm text-(--text-secondary)">
                 <p className="font-medium text-white">
                   No eligible offerings found right now.
                 </p>
@@ -383,7 +383,7 @@ export function EnrollPage() {
                       key={offering.id}
                       className={`rounded-xl border p-4 transition ${
                         isSelected
-                          ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
+                          ? 'border-(--accent-mist)/60 bg-white/[0.09]'
                           : 'border-white/10 bg-white/[0.03]'
                       }`}
                     >
@@ -393,13 +393,13 @@ export function EnrollPage() {
                           onClick={() => setSelectedOfferingId(offering.id)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                          <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                             {offering.courseCode} · Section {offering.sectionCode}
                           </p>
                           <h3 className="mt-1 text-sm font-semibold text-white">
                             {offering.courseTitle}
                           </h3>
-                          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          <p className="mt-1 text-xs text-(--text-secondary)">
                             {offering.semesterName} · {offering.credits} credits ·{' '}
                             {remainingSeats} of {offering.capacity} seats left
                           </p>
@@ -430,7 +430,7 @@ export function EnrollPage() {
 
             {totalPages > 1 ? (
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                <span className="font-technical text-[11px] text-(--text-secondary)">
                   Page {page + 1} of {totalPages}
                 </span>
                 <div className="flex items-center gap-2">
@@ -466,7 +466,7 @@ export function EnrollPage() {
             </h2>
 
             {!targetOfferingId ? (
-              <p className="mt-4 text-sm text-[var(--text-secondary)]">
+              <p className="mt-4 text-sm text-(--text-secondary)">
                 Select an offering to review its credits, section capacity, and
                 prerequisites before confirming enrollment.
               </p>
@@ -474,14 +474,14 @@ export function EnrollPage() {
               <div className="mt-4 space-y-4">
                 {activeEligible ? (
                   <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                    <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                    <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                       {activeEligible.courseCode} · Section{' '}
                       {activeEligible.sectionCode}
                     </p>
                     <p className="mt-1 text-base font-semibold text-white">
                       {activeEligible.courseTitle}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1 text-xs text-(--text-secondary)">
                       {activeEligible.semesterName} · {activeEligible.credits} credits
                       · {Math.max(0, activeEligible.capacity - activeEligible.seatsTaken)}{' '}
                       remaining seats
@@ -489,14 +489,14 @@ export function EnrollPage() {
                   </div>
                 ) : requestedOfferingQuery.data ? (
                   <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                    <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                    <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                       {requestedOfferingQuery.data.courseCode} · Section{' '}
                       {requestedOfferingQuery.data.sectionCode}
                     </p>
                     <p className="mt-1 text-base font-semibold text-white">
                       {requestedOfferingQuery.data.courseTitle}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1 text-xs text-(--text-secondary)">
                       {requestedOfferingQuery.data.semesterName} · Capacity{' '}
                       {requestedOfferingQuery.data.capacity}
                     </p>
@@ -516,11 +516,11 @@ export function EnrollPage() {
                 ) : null}
 
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Course prerequisites
                   </p>
                   {courseDetailQuery.isLoading ? (
-                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       Loading prerequisites…
                     </p>
                   ) : courseDetailQuery.data ? (
@@ -543,7 +543,7 @@ export function EnrollPage() {
                       </ul>
                     )
                   ) : (
-                    <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1.5 text-xs text-(--text-secondary)">
                       Course metadata unavailable.
                     </p>
                   )}

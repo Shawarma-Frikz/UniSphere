@@ -155,7 +155,7 @@ export function ResetPasswordPage() {
           <span>Need a new recovery code?</span>
           <Link
             to={ROUTES.forgotPassword}
-            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-[var(--accent-mist)]"
+            className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-(--accent-mist)"
           >
             <span>Request reset code</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -180,7 +180,7 @@ export function ResetPasswordPage() {
             <h2 className="font-display text-2xl font-medium text-white">
               Your password has been reset
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-(--text-secondary)">
               Your new password is active and any previous refresh sessions were
               revoked for security. Sign in with your updated credentials.
             </p>
@@ -202,7 +202,7 @@ export function ResetPasswordPage() {
             <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
               Confirm password reset
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-(--text-secondary)">
               Recovery codes expire after 5 minutes and can only be used once.
             </p>
           </div>
@@ -211,10 +211,10 @@ export function ResetPasswordPage() {
             <div className="glass-card-inset mb-5 flex items-start gap-2.5 rounded-xl p-3.5 text-xs text-white/80">
               <MailCheck
                 aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-mist)]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-(--accent-mist)"
               />
               <div>
-                <span className="font-technical block text-[10px] tracking-[0.08em] text-[var(--accent-mist)] uppercase">
+                <span className="font-technical block text-[10px] tracking-[0.08em] text-(--accent-mist) uppercase">
                   Destination
                 </span>
                 <p className="mt-0.5">
@@ -232,7 +232,7 @@ export function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-email"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 Email address
               </label>
@@ -266,7 +266,7 @@ export function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-code"
-                className="font-technical mb-1.5 block text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+                className="font-technical mb-1.5 block text-[11px] font-medium tracking-widest text-white/75 uppercase"
               >
                 6-digit recovery code
               </label>
@@ -374,11 +374,11 @@ export function ResetPasswordPage() {
             </button>
           </form>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-[var(--text-secondary)]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-5 text-xs text-(--text-secondary)">
             <span>Remembered your password?</span>
             <Link
               to={ROUTES.login}
-              className="font-semibold text-white transition-colors hover:text-[var(--accent-mist)] hover:underline"
+              className="font-semibold text-white transition-colors hover:text-(--accent-mist) hover:underline"
             >
               Back to sign in
             </Link>

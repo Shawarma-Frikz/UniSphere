@@ -23,7 +23,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         <div className="mb-1.5 flex items-center justify-between gap-3">
           <label
             htmlFor={id}
-            className="font-technical text-[11px] font-medium tracking-[0.1em] text-white/75 uppercase"
+            className="font-technical text-[11px] font-medium tracking-widest text-white/75 uppercase"
           >
             {label}
           </label>

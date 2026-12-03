@@ -207,7 +207,7 @@ export function AdminComplaintsPage() {
         title="Restoring your session"
         description="Verifying your complaint-processing permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -290,13 +290,13 @@ export function AdminComplaintsPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 PRIVATE TICKET TRIAGE
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Staff complaint queue
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Assign tickets, transition allowed statuses, and distinguish
                 internal staff notes from student-visible replies.
               </p>
@@ -342,7 +342,7 @@ export function AdminComplaintsPage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Filter loaded page by ticket code or title…"
-              className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+              className="rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
             />
           </div>
         </section>
@@ -373,7 +373,7 @@ export function AdminComplaintsPage() {
             </div>
 
             {queueQuery.isLoading ? (
-              <p className="text-xs text-[var(--text-secondary)]">Loading…</p>
+              <p className="text-xs text-(--text-secondary)">Loading…</p>
             ) : queueQuery.isError ? (
               <div role="alert" className="text-xs text-[#ffd7ce]">
                 <p>{normalizeApiError(queueQuery.error).message}</p>
@@ -387,7 +387,7 @@ export function AdminComplaintsPage() {
                 </button>
               </div>
             ) : tickets.length === 0 ? (
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-(--text-secondary)">
                 No complaints match the selected filters.
               </p>
             ) : (
@@ -402,13 +402,13 @@ export function AdminComplaintsPage() {
                         aria-pressed={isSelected}
                         className={`w-full rounded-xl border p-3.5 text-left transition ${
                           isSelected
-                            ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
+                            ? 'border-(--accent-mist)/60 bg-white/[0.09]'
                             : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                            <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                               {t.ticketCode} · {t.category}
                             </p>
                             <h3 className="mt-0.5 text-sm font-semibold text-white">
@@ -420,7 +420,7 @@ export function AdminComplaintsPage() {
                             label={t.status}
                           />
                         </div>
-                        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                        <p className="mt-1 text-[11px] text-(--text-secondary)">
                           Assignee:{' '}
                           {t.assigneeId
                             ? (userMap.get(t.assigneeId) ?? t.assigneeId)
@@ -469,12 +469,12 @@ export function AdminComplaintsPage() {
             </h2>
 
             {!selectedId ? (
-              <p className="mt-4 text-sm text-[var(--text-secondary)]">
+              <p className="mt-4 text-sm text-(--text-secondary)">
                 Select a ticket from the queue to review ownership, status
                 transitions, and staff/student comments.
               </p>
             ) : detailQuery.isLoading ? (
-              <p className="mt-4 text-xs text-[var(--text-secondary)]">
+              <p className="mt-4 text-xs text-(--text-secondary)">
                 Loading ticket details…
               </p>
             ) : detailQuery.isError ? (
@@ -486,14 +486,14 @@ export function AdminComplaintsPage() {
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                         {detail.complaint.ticketCode} ·{' '}
                         {detail.complaint.category}
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-white">
                         {detail.complaint.title}
                       </h3>
-                      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-[11px] text-(--text-secondary)">
                         Owner:{' '}
                         {userMap.get(detail.complaint.ownerId) ??
                           detail.complaint.ownerId}{' '}
@@ -516,7 +516,7 @@ export function AdminComplaintsPage() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-xs">
-                    <p className="font-technical mb-2 text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                    <p className="font-technical mb-2 text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                       Assignment
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -572,11 +572,11 @@ export function AdminComplaintsPage() {
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-xs">
-                    <p className="font-technical mb-2 text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                    <p className="font-technical mb-2 text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                       Allowed status transitions
                     </p>
                     {allowedNext.length === 0 ? (
-                      <p className="text-[var(--text-secondary)]">
+                      <p className="text-(--text-secondary)">
                         Ticket is closed (terminal status).
                       </p>
                     ) : (
@@ -614,11 +614,11 @@ export function AdminComplaintsPage() {
                 ) : null}
 
                 <div>
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Actor &amp; time history
                   </p>
                   {detail.history.length === 0 ? (
-                    <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1.5 text-xs text-(--text-secondary)">
                       No transitions recorded yet.
                     </p>
                   ) : (
@@ -632,7 +632,7 @@ export function AdminComplaintsPage() {
                             {h.fromStatus ?? 'CREATED'} → {h.toStatus} (by{' '}
                             {userMap.get(h.actorId) ?? h.actorId})
                           </span>
-                          <span className="text-[11px] text-[var(--text-secondary)]">
+                          <span className="text-[11px] text-(--text-secondary)">
                             {formatDateTime(h.createdAt)}
                           </span>
                         </li>
@@ -642,11 +642,11 @@ export function AdminComplaintsPage() {
                 </div>
 
                 <div>
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Comments (Public &amp; Internal)
                   </p>
                   {detail.comments.length === 0 ? (
-                    <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1.5 text-xs text-(--text-secondary)">
                       No comments yet.
                     </p>
                   ) : (
@@ -667,7 +667,7 @@ export function AdminComplaintsPage() {
                                 }
                                 label={c.visibility}
                               />
-                              <span className="text-[11px] text-[var(--text-secondary)]">
+                              <span className="text-[11px] text-(--text-secondary)">
                                 {formatDateTime(c.createdAt)}
                               </span>
                             </div>
@@ -690,7 +690,7 @@ export function AdminComplaintsPage() {
                       value={commentBody}
                       onChange={(e) => setCommentBody(e.target.value)}
                       placeholder="Write a student-visible reply or internal staff note"
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+                      className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <label className="inline-flex items-center gap-2 text-xs text-white">

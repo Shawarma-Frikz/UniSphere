@@ -144,7 +144,7 @@ export function AdminReservationsPage() {
         title="Restoring your session"
         description="Verifying your reservation-review permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -212,13 +212,13 @@ export function AdminReservationsPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 PENDING RESOURCE RESERVATIONS
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Reservation review queue
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Approve or reject pending campus resource requests. Requests that
                 are no longer pending cannot be decided.
               </p>
@@ -244,7 +244,7 @@ export function AdminReservationsPage() {
           className="glass-panel rounded-2xl p-5 sm:p-6"
         >
           {queueQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading pending reservations…
             </p>
           ) : queueQuery.isError ? (
@@ -260,7 +260,7 @@ export function AdminReservationsPage() {
               </button>
             </div>
           ) : queue.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No pending reservation requests in the queue.
             </p>
           ) : (
@@ -274,14 +274,14 @@ export function AdminReservationsPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                        <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                           {item.resourceCode} · {item.resourceName} · Requester:{' '}
                           {userMap.get(item.requesterId) ?? item.requesterId}
                         </p>
                         <p className="mt-1 text-sm font-semibold text-white">
                           {item.purpose}
                         </p>
-                        <p className="mt-1 text-[var(--text-secondary)]">
+                        <p className="mt-1 text-(--text-secondary)">
                           Requested time: {formatDateTime(item.startsAt)} —{' '}
                           {formatDateTime(item.endsAt)}
                         </p>
@@ -310,7 +310,7 @@ export function AdminReservationsPage() {
                             }))
                           }
                           placeholder="Optional approval note or required rejection reason"
-                          className="min-w-[220px] flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+                          className="min-w-[220px] flex-1 rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
                         />
                         <button
                           type="button"
@@ -384,7 +384,7 @@ export function AdminReservationsPage() {
                     <p className="font-medium text-white">
                       {d.resourceCode} · {d.resourceName} — {d.purpose}
                     </p>
-                    <p className="text-[11px] text-[var(--text-secondary)]">
+                    <p className="text-[11px] text-(--text-secondary)">
                       Decided {formatDateTime(d.updatedAt)}
                       {d.reviewNote ? ` · Note: ${d.reviewNote}` : ''}
                     </p>

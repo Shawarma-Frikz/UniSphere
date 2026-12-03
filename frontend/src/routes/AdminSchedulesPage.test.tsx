@@ -28,6 +28,7 @@ vi.mock('../lib/publicApi', async () => {
   return {
     ...actual,
     fetchPublicOfferings: vi.fn(),
+    fetchPublicSemesters: vi.fn(),
   };
 });
 
@@ -40,6 +41,12 @@ vi.mock('../lib/adminApi', async () => {
     fetchAdminSessions: vi.fn(),
     fetchCampusResources: vi.fn(),
     fetchAdminUsers: vi.fn(),
+    fetchScheduleSeries: vi.fn(),
+    fetchScheduleBreaks: vi.fn(),
+    saveScheduleSeries: vi.fn(),
+    saveScheduleBreak: vi.fn(),
+    cancelScheduleSeries: vi.fn(),
+    deleteScheduleBreak: vi.fn(),
     createAdminSession: vi.fn(),
     cancelAdminSession: vi.fn(),
   };
@@ -110,6 +117,24 @@ describe('AdminSchedulesPage', () => {
       totalElements: 1,
       totalPages: 1,
     });
+    vi.mocked(publicApi.fetchPublicSemesters).mockResolvedValue({
+      content: [
+        {
+          id: 'sem-1',
+          academicYearId: 'year-1',
+          academicYearName: '2026/2027',
+          code: 'FALL',
+          name: 'Fall 2026',
+          startsOn: '2026-09-01',
+          endsOn: '2026-12-31',
+          archivedAt: null,
+        },
+      ],
+      page: 0,
+      size: 100,
+      totalElements: 1,
+      totalPages: 1,
+    });
     vi.mocked(adminApi.fetchCampusResources).mockResolvedValue({
       content: [
         {
@@ -146,6 +171,8 @@ describe('AdminSchedulesPage', () => {
       totalElements: 1,
       totalPages: 1,
     });
+    vi.mocked(adminApi.fetchScheduleSeries).mockResolvedValue([]);
+    vi.mocked(adminApi.fetchScheduleBreaks).mockResolvedValue([]);
   });
 
   it('displays server student/room/professor conflict labels clearly without overriding rejected schedules', async () => {

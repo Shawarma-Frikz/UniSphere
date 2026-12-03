@@ -157,7 +157,7 @@ export function StudentAttendancePage() {
         title="Restoring your session"
         description="Verifying your student attendance access."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -186,13 +186,13 @@ export function StudentAttendancePage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 SESSION ATTENDANCE HISTORY
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Attendance by course and term
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Showing only your own recorded attendance sessions across enrolled
                 courses.
               </p>
@@ -213,7 +213,7 @@ export function StudentAttendancePage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === 'table'
                       ? 'bg-white text-[#0b141a]'
-                      : 'text-[var(--text-secondary)] hover:text-white'
+                      : 'text-(--text-secondary) hover:text-white'
                   }`}
                 >
                   Table view
@@ -226,7 +226,7 @@ export function StudentAttendancePage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === 'cards'
                       ? 'bg-white text-[#0b141a]'
-                      : 'text-[var(--text-secondary)] hover:text-white'
+                      : 'text-(--text-secondary) hover:text-white'
                   }`}
                 >
                   Card list
@@ -238,7 +238,7 @@ export function StudentAttendancePage() {
           {records.length > 0 ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label>
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Course (loaded records)
                 </span>
                 <select
@@ -257,7 +257,7 @@ export function StudentAttendancePage() {
               </label>
 
               <label>
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Term (loaded records)
                 </span>
                 <select
@@ -283,7 +283,7 @@ export function StudentAttendancePage() {
             aria-label="Attendance textual summary"
             className="glass-panel rounded-2xl p-5"
           >
-            <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+            <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
               TEXTUAL SUMMARY
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-white">
@@ -324,7 +324,7 @@ export function StudentAttendancePage() {
             </button>
           </div>
         ) : records.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No attendance records have been recorded for you yet.
             </p>
@@ -342,7 +342,7 @@ export function StudentAttendancePage() {
             </div>
           </section>
         ) : filteredRecords.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               No attendance records match the selected course or term filter.
             </p>
@@ -364,7 +364,7 @@ export function StudentAttendancePage() {
           >
             <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-white/15 font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <tr className="border-b border-white/15 font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   <th scope="col" className="py-2.5 pr-3">
                     Course &amp; Section
                   </th>
@@ -404,10 +404,10 @@ export function StudentAttendancePage() {
                         label={record.status}
                       />
                     </td>
-                    <td className="py-3 pr-3 text-[var(--text-secondary)]">
+                    <td className="py-3 pr-3 text-(--text-secondary)">
                       {record.note ?? '—'}
                     </td>
-                    <td className="py-3 whitespace-nowrap text-[var(--text-secondary)]">
+                    <td className="py-3 whitespace-nowrap text-(--text-secondary)">
                       {formatDateTime(record.recordedAt)}
                     </td>
                   </tr>
@@ -423,14 +423,14 @@ export function StudentAttendancePage() {
                 className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
               >
                 <div>
-                  <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                  <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                     {record.courseCode} · Section {record.sectionCode} ·{' '}
                     {record.termName}
                   </p>
                   <h2 className="mt-1 text-sm font-semibold text-white">
                     {record.courseTitle}
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-(--text-secondary)">
                     Session: {formatDateTime(record.startsAt)} · Recorded:{' '}
                     {formatDateTime(record.recordedAt)}
                   </p>
@@ -449,7 +449,7 @@ export function StudentAttendancePage() {
 
         {totalPages > 1 ? (
           <div className="glass-panel flex items-center justify-between rounded-2xl px-5 py-3">
-            <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+            <span className="font-technical text-[11px] text-(--text-secondary)">
               Page {page + 1} of {totalPages}
             </span>
             <div className="flex items-center gap-2">

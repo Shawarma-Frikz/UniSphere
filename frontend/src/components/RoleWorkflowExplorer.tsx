@@ -185,7 +185,7 @@ export function RoleWorkflowExplorer() {
     >
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
             01 / Role-Aware Workflows
           </p>
           <h2
@@ -236,7 +236,7 @@ export function RoleWorkflowExplorer() {
       >
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-mist)]/30 bg-[#123842]/75 px-3 py-1 font-technical text-[11px] font-medium tracking-[0.08em] text-[#b6e8f2] uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-(--accent-mist)/30 bg-[#123842]/75 px-3 py-1 font-technical text-[11px] font-medium tracking-[0.08em] text-[#b6e8f2] uppercase">
               <Icon aria-hidden="true" className="h-3.5 w-3.5" />
               <span>ROLE / {current.id}</span>
             </div>
@@ -245,7 +245,7 @@ export function RoleWorkflowExplorer() {
               {current.headline}
             </h3>
 
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
               {current.description}
             </p>
 
@@ -254,7 +254,7 @@ export function RoleWorkflowExplorer() {
                 <li key={guarantee} className="flex items-start gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-amber)]"
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--accent-amber)"
                   />
                   <span>{guarantee}</span>
                 </li>
@@ -274,13 +274,13 @@ export function RoleWorkflowExplorer() {
                   className="flex flex-col justify-between rounded-2xl border border-white/12 bg-[#081217]/75 p-5 transition-colors duration-150 hover:border-white/30"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-2xl font-light text-[var(--accent-amber)]">
+                    <span className="font-display text-2xl font-light text-(--accent-amber)">
                       {stage.step}
                     </span>
                     {idx < current.pipeline.length - 1 ? (
                       <ArrowRight aria-hidden="true" className="h-4 w-4 text-white/40" />
                     ) : (
-                      <span className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                      <span className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                         Verified
                       </span>
                     )}
@@ -288,7 +288,7 @@ export function RoleWorkflowExplorer() {
 
                   <div className="mt-5">
                     <p className="text-base font-medium text-white">{stage.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                    <p className="mt-1 text-xs leading-relaxed text-(--text-muted)">
                       {stage.detail}
                     </p>
                   </div>

@@ -168,7 +168,7 @@ export function AdminUsersPage() {
         title="Restoring your session"
         description="Verifying your user-administration permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -225,13 +225,13 @@ export function AdminUsersPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 SAFE ACCOUNT SUMMARIES · NO CREDENTIALS EXPOSED
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 User lookup &amp; account status
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Review account summaries and manage allowed account statuses. Role
                 and permission assignments remain restricted to the Super-Admin
                 governance area.
@@ -271,7 +271,7 @@ export function AdminUsersPage() {
                   <h2 className="font-display text-lg font-medium text-white">
                     Invite an administrator or professor
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-(--text-secondary)">
                     They’ll receive a one-time setup code and choose their own
                     password. Credentials are never shown to you.
                   </p>
@@ -279,7 +279,7 @@ export function AdminUsersPage() {
                 <StatusBadge tone="teal" label="USER_CREATE" />
               </div>
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_180px_auto]">
-                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs text-(--text-secondary)">
                   <span>Full name</span>
                   <input
                     type="text"
@@ -289,10 +289,10 @@ export function AdminUsersPage() {
                     maxLength={160}
                     value={staffDisplayName}
                     onChange={(event) => setStaffDisplayName(event.target.value)}
-                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
+                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/4 px-3 text-sm text-white"
                   />
                 </label>
-                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs text-(--text-secondary)">
                   <span>Work email</span>
                   <input
                     type="email"
@@ -301,10 +301,10 @@ export function AdminUsersPage() {
                     maxLength={320}
                     value={staffEmail}
                     onChange={(event) => setStaffEmail(event.target.value)}
-                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
+                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/4 px-3 text-sm text-white"
                   />
                 </label>
-                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs text-(--text-secondary)">
                   <span>Staff role</span>
                   <select
                     value={staffRole}
@@ -343,7 +343,7 @@ export function AdminUsersPage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Filter loaded page by name or email…"
-              className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+              className="rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
             />
             <select
               aria-label="Filter loaded users by status"
@@ -412,7 +412,7 @@ export function AdminUsersPage() {
 
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           {usersQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading users…
             </p>
           ) : usersQuery.isError ? (
@@ -428,7 +428,7 @@ export function AdminUsersPage() {
               </button>
             </div>
           ) : visibleUsers.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No user accounts match the current filter.
             </p>
           ) : (
@@ -444,7 +444,7 @@ export function AdminUsersPage() {
                       <p className="text-sm font-semibold text-white">
                         {account.displayName}
                       </p>
-                      <p className="mt-0.5 text-[var(--text-secondary)]">
+                      <p className="mt-0.5 text-(--text-secondary)">
                         {account.email} · Roles: {account.roles.join(', ') || 'None'}
                       </p>
                     </div>
@@ -458,7 +458,7 @@ export function AdminUsersPage() {
                         ['ADMIN', 'PROFESSOR'].includes(role),
                       ) ? (
                         <>
-                          <span className="text-[var(--text-secondary)]">
+                          <span className="text-(--text-secondary)">
                             Awaiting invitation acceptance
                           </span>
                           {canCreateStaff ? (

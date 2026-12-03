@@ -117,7 +117,7 @@ export function SuperAdminSystemPage() {
         title="Restoring your session"
         description="Verifying your super-administrator permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -143,13 +143,13 @@ export function SuperAdminSystemPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 RUNTIME POLICY &amp; HEALTH
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 System configuration &amp; runtime health
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Manage public registration and maintenance behavior. Changes
                 are audited and take effect across the application.
               </p>
@@ -174,7 +174,7 @@ export function SuperAdminSystemPage() {
               system-wide settings.
             </div>
           ) : settingsQuery.isLoading ? (
-            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+            <p className="mt-4 text-xs text-(--text-secondary)">
               Loading persisted settings…
             </p>
           ) : settingsQuery.isError ? (
@@ -214,7 +214,7 @@ export function SuperAdminSystemPage() {
                   <span className="block text-sm font-medium text-white">
                     Allow student registration
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-xs text-(--text-secondary)">
                     When disabled, new student accounts cannot be registered.
                     Existing users can still sign in.
                   </span>
@@ -237,14 +237,14 @@ export function SuperAdminSystemPage() {
                   <span className="block text-sm font-medium text-white">
                     Enable maintenance mode
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                  <span className="mt-1 block text-xs text-(--text-secondary)">
                     Restricts normal application access while preserving
                     Super-Admin controls, sign-in, and account recovery.
                   </span>
                 </span>
               </label>
 
-              <label className="block space-y-1.5 text-xs text-[var(--text-secondary)]">
+              <label className="block space-y-1.5 text-xs text-(--text-secondary)">
                 <span>Maintenance notice shown to users</span>
                 <textarea
                   required
@@ -257,7 +257,7 @@ export function SuperAdminSystemPage() {
                       maintenanceMessage: event.target.value,
                     })
                   }
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-sm text-white"
                 />
                 <span className="block text-right">
                   {settingsDraft.maintenanceMessage.length}/500
@@ -283,7 +283,7 @@ export function SuperAdminSystemPage() {
               ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {settingsQuery.data ? (
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[11px] text-(--text-secondary)">
                     Last updated{' '}
                     {new Date(settingsQuery.data.updatedAt).toLocaleString()}
                   </p>
@@ -313,13 +313,13 @@ export function SuperAdminSystemPage() {
             className="glass-panel rounded-2xl p-5 sm:p-6"
           >
             <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-2.5">
-              <Activity className="h-4 w-4 text-[var(--accent-mist)]" aria-hidden="true" />
+              <Activity className="h-4 w-4 text-(--accent-mist)" aria-hidden="true" />
               <h2 className="font-display text-lg font-medium text-white">
                 Service identity &amp; health
               </h2>
             </div>
             {foundationQuery.isLoading ? (
-              <p className="text-xs text-[var(--text-secondary)]">Loading…</p>
+              <p className="text-xs text-(--text-secondary)">Loading…</p>
             ) : foundationQuery.isError ? (
               <div role="alert" className="text-xs text-[#ffd7ce]">
                 <p>{normalizeApiError(foundationQuery.error).message}</p>
@@ -335,13 +335,13 @@ export function SuperAdminSystemPage() {
             ) : foundationQuery.data ? (
               <dl className="space-y-2 text-xs">
                 <div className="flex justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <dt className="text-[var(--text-secondary)]">Application</dt>
+                  <dt className="text-(--text-secondary)">Application</dt>
                   <dd className="font-medium text-white">
                     {foundationQuery.data.application}
                   </dd>
                 </div>
                 <div className="flex justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <dt className="text-[var(--text-secondary)]">Status</dt>
+                  <dt className="text-(--text-secondary)">Status</dt>
                   <dd>
                     <StatusBadge
                       tone="teal"
@@ -350,7 +350,7 @@ export function SuperAdminSystemPage() {
                   </dd>
                 </div>
                 <div className="flex justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <dt className="text-[var(--text-secondary)]">Probe latency</dt>
+                  <dt className="text-(--text-secondary)">Probe latency</dt>
                   <dd className="font-technical text-white">
                     {foundationQuery.data.latencyMs} ms
                   </dd>
@@ -373,7 +373,7 @@ export function SuperAdminSystemPage() {
               />
             </div>
             {metricsQuery.isLoading ? (
-              <p className="text-xs text-[var(--text-secondary)]">Loading…</p>
+              <p className="text-xs text-(--text-secondary)">Loading…</p>
             ) : metricsQuery.isError ? (
               <div role="alert" className="text-xs text-[#ffd7ce]">
                 {normalizeApiError(metricsQuery.error).message}
@@ -383,14 +383,14 @@ export function SuperAdminSystemPage() {
                 {metricsQuery.data.names.map((name) => (
                   <li
                     key={name}
-                    className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-technical text-[10px] text-white/85"
+                    className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1 font-technical text-[10px] text-white/85"
                   >
                     {name}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-xs text-(--text-secondary)">
                 No actuator metric names returned.
               </p>
             )}

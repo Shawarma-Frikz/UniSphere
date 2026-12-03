@@ -117,14 +117,29 @@ export function resolveNotificationLink(
     case 'ANNOUNCEMENT':
       if (roles.has('STUDENT')) {
         return {
-          to: `${ROUTES.student}#notifications`,
-          label: 'View announcements',
+          to: ROUTES.studentCommunications,
+          label: 'View course updates',
         };
       }
       if (roles.has('PROFESSOR')) {
         return {
-          to: `${ROUTES.professor}#notifications`,
-          label: 'View announcements',
+          to: ROUTES.professorCommunications,
+          label: 'View course announcements',
+        };
+      }
+      return null;
+
+    case 'COURSE_MATERIAL':
+      if (roles.has('STUDENT')) {
+        return {
+          to: ROUTES.studentCommunications,
+          label: 'View course material',
+        };
+      }
+      if (roles.has('PROFESSOR')) {
+        return {
+          to: ROUTES.professorCommunications,
+          label: 'Manage course material',
         };
       }
       return null;
@@ -189,7 +204,7 @@ export function NotificationsPage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -210,7 +225,7 @@ export function NotificationsPage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in to view your notifications.
           </p>
           <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -367,7 +382,7 @@ export function NotificationsPage() {
             <h2 className="font-display mt-4 text-2xl font-medium text-white">
               No notifications yet
             </h2>
-            <p className="mt-2 max-w-[520px] text-sm text-[var(--text-secondary)]">
+            <p className="mt-2 max-w-[520px] text-sm text-(--text-secondary)">
               When enrollments, complaints, reservations, or university
               announcements generate updates for your account, they will appear
               here.
@@ -403,7 +418,7 @@ export function NotificationsPage() {
                               )
                             }
                           />
-                          <span className="font-technical text-[10px] tracking-[0.08em] text-[var(--accent-mist)] uppercase">
+                          <span className="font-technical text-[10px] tracking-[0.08em] text-(--accent-mist) uppercase">
                             {notification.category}
                           </span>
                           <span className="font-technical text-[10px] text-white/50">
@@ -420,7 +435,7 @@ export function NotificationsPage() {
                         {relatedLink ? (
                           <Link
                             to={relatedLink.to}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-[var(--accent-mist)] transition-colors hover:bg-white/16 hover:text-white"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-(--accent-mist) transition-colors hover:bg-white/16 hover:text-white"
                           >
                             <span>{relatedLink.label}</span>
                             <ExternalLink aria-hidden="true" className="h-3 w-3" />
@@ -444,7 +459,7 @@ export function NotificationsPage() {
                       </div>
                     </div>
 
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-(--text-secondary)">
                       {notification.message}
                     </p>
                   </li>

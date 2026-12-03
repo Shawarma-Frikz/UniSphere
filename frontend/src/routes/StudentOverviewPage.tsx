@@ -144,7 +144,7 @@ function PanelEmpty({
   return (
     <div className="glass-card-inset rounded-xl p-5">
       <p className="font-display text-lg font-medium text-white">{title}</p>
-      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+      <p className="mt-1.5 text-xs leading-relaxed text-(--text-secondary)">
         {description}
       </p>
     </div>
@@ -186,7 +186,7 @@ function SectionCard({
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3.5">
         <div>
-          <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+          <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
             {eyebrow}
           </p>
           <h2
@@ -283,7 +283,7 @@ export function StudentOverviewPage() {
       >
         <div role="status" aria-live="polite" className="space-y-3 py-6">
           <StatusBadge tone="neutral" label="Checking session" />
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Please wait while UniSphere restores your active session…
           </p>
         </div>
@@ -304,7 +304,7 @@ export function StudentOverviewPage() {
             label="Sign in required"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are not currently signed in. Sign in with your verified student
             account to load your personal workspace.
           </p>
@@ -334,7 +334,7 @@ export function StudentOverviewPage() {
             label="Access denied"
             icon={<ShieldAlert className="h-3.5 w-3.5" />}
           />
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-sm leading-relaxed text-(--text-secondary)">
             You are signed in as <strong className="text-white">{user.displayName}</strong>{' '}
             ({user.roles.join(', ')}), which does not include student access.
           </p>
@@ -408,6 +408,11 @@ export function StudentOverviewPage() {
       label: 'My enrollments',
       href: ROUTES.enrollments,
       icon: CalendarClock,
+    },
+    {
+      label: 'Course updates',
+      href: ROUTES.studentCommunications,
+      icon: Megaphone,
     },
     {
       label: 'Full timetable',
@@ -507,7 +512,7 @@ export function StudentOverviewPage() {
             href="#notifications"
             className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/16"
           >
-            <Bell aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
+            <Bell aria-hidden="true" className="h-3.5 w-3.5 text-(--accent-amber)" />
             <span>
               {unreadCountQuery.isPending
                 ? 'Notifications'
@@ -586,7 +591,7 @@ export function StudentOverviewPage() {
           className="glass-panel rounded-2xl p-5 sm:p-6"
         >
           <div className="mb-4 flex items-center gap-2">
-            <Compass aria-hidden="true" className="h-4 w-4 text-[var(--accent-amber)]" />
+            <Compass aria-hidden="true" className="h-4 w-4 text-(--accent-amber)" />
             <h2
               id="next-actions-heading"
               className="font-technical text-[11px] font-semibold tracking-[0.12em] text-white/80 uppercase"
@@ -609,14 +614,14 @@ export function StudentOverviewPage() {
                     </span>
                     <StatusBadge tone={action.tone} label="Open" />
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-xs text-(--text-secondary)">
                     {action.detail}
                   </p>
                 </a>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No urgent actions right now. Once registration windows open or class
               sessions and notifications arrive, your next steps will appear here.
             </p>
@@ -660,14 +665,14 @@ export function StudentOverviewPage() {
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-technical text-xs font-semibold text-[var(--accent-amber)]">
+                          <span className="font-technical text-xs font-semibold text-(--accent-amber)">
                             {session.courseCode} · {session.sectionCode}
                           </span>
                           <span className="text-sm font-medium text-white">
                             {session.title}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-1 text-xs text-(--text-secondary)">
                           {session.courseTitle}
                         </p>
                       </div>
@@ -675,7 +680,7 @@ export function StudentOverviewPage() {
                         <p className="font-technical text-xs text-white">
                           {formatTimeRange(session.startsAt, session.endsAt)}
                         </p>
-                        <p className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--accent-mist)]">
+                        <p className="mt-1 inline-flex items-center gap-1 text-xs text-(--accent-mist)">
                           <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
                           <span>
                             {session.resourceName} ({session.resourceCode})
@@ -703,7 +708,7 @@ export function StudentOverviewPage() {
             >
               <div className="space-y-5">
                 <div>
-                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
                     Eligible for enrollment
                   </h3>
                   {eligibleQuery.isPending ? (
@@ -745,7 +750,7 @@ export function StudentOverviewPage() {
                               className="border-b border-white/8 last:border-b-0"
                             >
                               <td className="px-3.5 py-2.5">
-                                <span className="font-technical font-semibold text-[var(--accent-amber)]">
+                                <span className="font-technical font-semibold text-(--accent-amber)">
                                   {item.courseCode}
                                 </span>{' '}
                                 <span className="text-white">{item.courseTitle}</span>
@@ -753,13 +758,13 @@ export function StudentOverviewPage() {
                                   ({item.sectionCode})
                                 </span>
                               </td>
-                              <td className="px-3.5 py-2.5 text-[var(--text-secondary)]">
+                              <td className="px-3.5 py-2.5 text-(--text-secondary)">
                                 {item.semesterName}
                               </td>
                               <td className="font-technical px-3.5 py-2.5 text-right text-white">
                                 {item.credits}
                               </td>
-                              <td className="font-technical px-3.5 py-2.5 text-right text-[var(--accent-mist)]">
+                              <td className="font-technical px-3.5 py-2.5 text-right text-(--accent-mist)">
                                 {item.seatsTaken}/{item.capacity}
                               </td>
                             </tr>
@@ -771,7 +776,7 @@ export function StudentOverviewPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
                     Your enrollments
                   </h3>
                   {enrollmentsQuery.isPending ? (
@@ -796,12 +801,12 @@ export function StudentOverviewPage() {
                         >
                           <div>
                             <p className="text-sm font-medium text-white">
-                              <span className="font-technical mr-2 text-xs font-semibold text-[var(--accent-amber)]">
+                              <span className="font-technical mr-2 text-xs font-semibold text-(--accent-amber)">
                                 {enrollment.courseCode}
                               </span>
                               {enrollment.courseTitle}
                             </p>
-                            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                            <p className="mt-0.5 text-xs text-(--text-secondary)">
                               {enrollment.semesterName} · Section{' '}
                               {enrollment.sectionCode} · {enrollment.credits} credits
                             </p>
@@ -845,12 +850,12 @@ export function StudentOverviewPage() {
                     >
                       <div>
                         <p className="text-sm font-medium text-white">
-                          <span className="font-technical mr-2 text-xs font-semibold text-[var(--accent-amber)]">
+                          <span className="font-technical mr-2 text-xs font-semibold text-(--accent-amber)">
                             {record.courseCode}
                           </span>
                           {record.courseTitle}
                         </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-xs text-(--text-secondary)">
                           {formatTimeRange(record.startsAt, record.endsAt)}
                           {record.note ? ` · ${record.note}` : ''}
                         </p>
@@ -882,7 +887,7 @@ export function StudentOverviewPage() {
             >
               <div className="space-y-5">
                 <div>
-                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
                     Recent notifications
                   </h3>
                   {notificationsQuery.isPending ? (
@@ -939,11 +944,11 @@ export function StudentOverviewPage() {
                               ) : (
                                 <CheckCircle2
                                   aria-hidden="true"
-                                  className="h-4 w-4 shrink-0 text-[var(--accent-mist)]"
+                                  className="h-4 w-4 shrink-0 text-(--accent-mist)"
                                 />
                               )}
                             </div>
-                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <p className="mt-1.5 text-xs leading-relaxed text-(--text-secondary)">
                               {notification.message}
                             </p>
                             <p className="font-technical mt-2 text-[10px] text-white/45">
@@ -957,8 +962,8 @@ export function StudentOverviewPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-technical mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
-                    <Megaphone aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-mist)]" />
+                  <h3 className="font-technical mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
+                    <Megaphone aria-hidden="true" className="h-3.5 w-3.5 text-(--accent-mist)" />
                     <span>Campus announcements</span>
                   </h3>
                   {announcementsQuery.isPending ? (
@@ -984,7 +989,7 @@ export function StudentOverviewPage() {
                           <p className="text-sm font-medium text-white">
                             {announcement.title}
                           </p>
-                          <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">
                             {announcement.body}
                           </p>
                           <p className="font-technical mt-2 text-[10px] text-white/45">
@@ -1005,7 +1010,7 @@ export function StudentOverviewPage() {
             >
               <div className="space-y-5">
                 <div>
-                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
                     Your complaints
                   </h3>
                   {complaintsQuery.isPending ? (
@@ -1030,7 +1035,7 @@ export function StudentOverviewPage() {
                         >
                           <div>
                             <p className="text-sm font-medium text-white">
-                              <span className="font-technical mr-2 text-xs text-[var(--accent-amber)]">
+                              <span className="font-technical mr-2 text-xs text-(--accent-amber)">
                                 {complaint.ticketCode}
                               </span>
                               {complaint.title}
@@ -1051,7 +1056,7 @@ export function StudentOverviewPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-[0.1em] text-white/70 uppercase">
+                  <h3 className="font-technical mb-2.5 text-[11px] font-semibold tracking-widest text-white/70 uppercase">
                     Your resource reservations
                   </h3>
                   {reservationsQuery.isPending ? (
@@ -1081,7 +1086,7 @@ export function StudentOverviewPage() {
                                 ({reservation.resourceCode})
                               </span>
                             </p>
-                            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                            <p className="mt-0.5 text-xs text-(--text-secondary)">
                               {formatTimeRange(
                                 reservation.startsAt,
                                 reservation.endsAt,

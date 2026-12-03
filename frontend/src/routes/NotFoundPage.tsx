@@ -54,11 +54,11 @@ export function NotFoundPage() {
               className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-white/20 bg-white/8 transition-transform duration-300"
               style={{ transform: `rotate(${dialAngle}deg)` }}
             >
-              <Compass className="h-7 w-7 text-[var(--accent-amber)]" />
+              <Compass className="h-7 w-7 text-(--accent-amber)" />
             </div>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
             {HALLWAY_NOTES[noteIndex]}
           </p>
 
@@ -67,7 +67,7 @@ export function NotFoundPage() {
             onClick={spinCompass}
             className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/16"
           >
-            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-mist)]" />
+            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 text-(--accent-mist)" />
             <span>Check another hallway</span>
           </button>
         </div>

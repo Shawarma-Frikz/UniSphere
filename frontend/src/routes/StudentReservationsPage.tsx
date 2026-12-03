@@ -159,7 +159,7 @@ export function StudentReservationsPage() {
         title="Restoring your session"
         description="Verifying your student reservation access."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -240,7 +240,7 @@ export function StudentReservationsPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div>
-                <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                   RESOURCE DIRECTORY
                 </p>
                 <h1 className="font-display mt-1 text-xl font-medium text-white">
@@ -255,7 +255,7 @@ export function StudentReservationsPage() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label>
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Resource kind
                 </span>
                 <select
@@ -275,7 +275,7 @@ export function StudentReservationsPage() {
               </label>
 
               <label>
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Availability status
                 </span>
                 <select
@@ -317,7 +317,7 @@ export function StudentReservationsPage() {
                   </button>
                 </div>
               ) : resources.length === 0 ? (
-                <p className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-xs text-[var(--text-secondary)]">
+                <p className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-xs text-(--text-secondary)">
                   No resources match the selected kind and status filters.
                 </p>
               ) : (
@@ -330,19 +330,19 @@ export function StudentReservationsPage() {
                         key={resource.id}
                         className={`rounded-xl border p-3.5 transition ${
                           isSelected
-                            ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
+                            ? 'border-(--accent-mist)/60 bg-white/[0.09]'
                             : 'border-white/10 bg-white/[0.03]'
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                            <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                               {resource.code} · {resource.kind}
                             </p>
                             <h2 className="mt-0.5 text-sm font-semibold text-white">
                               {resource.name}
                             </h2>
-                            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                            <p className="mt-0.5 text-xs text-(--text-secondary)">
                               Capacity {resource.capacity}
                               {resource.location ? ` · ${resource.location}` : ''}
                             </p>
@@ -371,7 +371,7 @@ export function StudentReservationsPage() {
 
             {resourceTotalPages > 1 ? (
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                <span className="font-technical text-[11px] text-(--text-secondary)">
                   Page {resourcePage + 1} of {resourceTotalPages}
                 </span>
                 <div className="flex items-center gap-2">
@@ -408,7 +408,7 @@ export function StudentReservationsPage() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs">
-                <span className="font-technical block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Selected resource
                 </span>
                 {selectedResource ? (
@@ -416,14 +416,14 @@ export function StudentReservationsPage() {
                     {selectedResource.code} · {selectedResource.name}
                   </p>
                 ) : (
-                  <p className="mt-1 text-[var(--text-secondary)]">
+                  <p className="mt-1 text-(--text-secondary)">
                     Select an available resource from the directory.
                   </p>
                 )}
               </div>
 
               <label className="block">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Start date &amp; time
                 </span>
                 <input
@@ -431,12 +431,12 @@ export function StudentReservationsPage() {
                   aria-label="Reservation start time"
                   value={startsAt}
                   onChange={(event) => setStartsAt(event.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white focus:border-white/35 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white focus:border-white/35 focus:outline-none"
                 />
               </label>
 
               <label className="block">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   End date &amp; time
                 </span>
                 <input
@@ -444,12 +444,12 @@ export function StudentReservationsPage() {
                   aria-label="Reservation end time"
                   value={endsAt}
                   onChange={(event) => setEndsAt(event.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white focus:border-white/35 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white focus:border-white/35 focus:outline-none"
                 />
               </label>
 
               <label className="block">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Purpose
                 </span>
                 <textarea
@@ -459,7 +459,7 @@ export function StudentReservationsPage() {
                   value={purpose}
                   onChange={(event) => setPurpose(event.target.value)}
                   placeholder="Describe your academic study group, lab work, or club activity"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
                 />
               </label>
 
@@ -520,7 +520,7 @@ export function StudentReservationsPage() {
               {normalizeApiError(reservationsQuery.error).message}
             </div>
           ) : reservations.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               You have not submitted any resource reservations yet.
             </p>
           ) : (
@@ -535,13 +535,13 @@ export function StudentReservationsPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                        <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                           {res.resourceCode} · {res.resourceName}
                         </p>
                         <p className="mt-1 text-sm font-medium text-white">
                           {res.purpose}
                         </p>
-                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        <p className="mt-1 text-xs text-(--text-secondary)">
                           {formatDateTime(res.startsAt)} —{' '}
                           {formatDateTime(res.endsAt)}
                         </p>
@@ -583,7 +583,7 @@ export function StudentReservationsPage() {
 
           {myTotalPages > 1 ? (
             <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-              <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+              <span className="font-technical text-[11px] text-(--text-secondary)">
                 Page {myPage + 1} of {myTotalPages}
               </span>
               <div className="flex items-center gap-2">

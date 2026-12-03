@@ -94,6 +94,15 @@ describe('resolveNotificationLink', () => {
     expect(resolveNotificationLink('CLASS_SESSION', student)?.to).toBe(
       '/student/timetable',
     );
+    expect(resolveNotificationLink('ANNOUNCEMENT', student)?.to).toBe(
+      '/student/communications',
+    );
+    expect(resolveNotificationLink('ANNOUNCEMENT', professor)?.to).toBe(
+      '/professor/communications',
+    );
+    expect(resolveNotificationLink('COURSE_MATERIAL', student)?.to).toBe(
+      '/student/communications',
+    );
   });
 });
 

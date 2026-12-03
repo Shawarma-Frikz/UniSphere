@@ -59,6 +59,17 @@ export const API_ENDPOINTS = {
     markNotificationRead: (id: string) => `/notifications/${id}/read`,
     notificationPreferences: '/notifications/preferences',
     announcements: '/announcements',
+    professorOfferingAnnouncements: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/announcements`,
+    professorOfferingAnnouncement: (offeringId: string, announcementId: string) =>
+      `/professor/offerings/${offeringId}/announcements/${announcementId}`,
+    offeringMaterials: (offeringId: string) => `/offerings/${offeringId}/materials`,
+    professorOfferingMaterials: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/materials`,
+    professorOfferingMaterial: (offeringId: string, materialId: string) =>
+      `/professor/offerings/${offeringId}/materials/${materialId}`,
+    materialDownload: (materialId: string) =>
+      `/course-materials/${materialId}/download`,
   },
   admin: {
     users: '/admin/users',
@@ -75,6 +86,10 @@ export const API_ENDPOINTS = {
     enrollmentWindows: '/admin/enrollment-windows',
     enrollmentWindowById: (id: string) => `/admin/enrollment-windows/${id}`,
     sessions: '/admin/sessions',
+    scheduleSeries: '/admin/schedule-series',
+    scheduleSeriesById: (id: string) => `/admin/schedule-series/${id}`,
+    scheduleBreaks: '/admin/schedule-breaks',
+    scheduleBreakById: (id: string) => `/admin/schedule-breaks/${id}`,
     resources: '/admin/resources',
     resourceById: (id: string) => `/admin/resources/${id}`,
     reservations: '/admin/reservations',

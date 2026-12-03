@@ -248,7 +248,7 @@ describe('SuperAdminOverviewPage', () => {
       screen.getByRole('link', { name: /invite instructors & admins/i }),
     ).toHaveAttribute('href', '/admin/users');
     expect(
-      screen.getByRole('link', { name: /admin operations/i, hidden: true }),
+      screen.getByRole('link', { name: /admin workspace/i, hidden: true }),
     ).toHaveAttribute('href', '/admin');
   });
 

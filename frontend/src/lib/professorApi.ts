@@ -3,6 +3,8 @@ import { API_ENDPOINTS } from './endpoints';
 import type {
   AnnouncementResponse,
   AttendanceBatchPayload,
+  CourseAnnouncementRequest,
+  CourseMaterialResponse,
   NotificationResponse,
   Offering,
   OfferingGradebookResponse,
@@ -156,6 +158,75 @@ export function fetchProfessorAnnouncements(
     size,
     signal,
   );
+}
+
+export async function publishOfferingAnnouncement(
+  offeringId: string,
+  payload: CourseAnnouncementRequest,
+): Promise<AnnouncementResponse> {
+  try {
+    const response = await apiClient.post<AnnouncementResponse>(
+      API_ENDPOINTS.communication.professorOfferingAnnouncements(offeringId),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function archiveOfferingAnnouncement(
+  offeringId: string,
+  announcementId: string,
+): Promise<void> {
+  try {
+    await apiClient.delete(
+      API_ENDPOINTS.communication.professorOfferingAnnouncement(
+        offeringId,
+        announcementId,
+      ),
+    );
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function uploadOfferingMaterial(
+  offeringId: string,
+  title: string,
+  description: string,
+  file: File,
+): Promise<CourseMaterialResponse> {
+  const formData = new FormData();
+  formData.append('title', title);
+  formData.append('description', description);
+  formData.append('file', file);
+  try {
+    const response = await apiClient.post<CourseMaterialResponse>(
+      API_ENDPOINTS.communication.professorOfferingMaterials(offeringId),
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function archiveOfferingMaterial(
+  offeringId: string,
+  materialId: string,
+): Promise<void> {
+  try {
+    await apiClient.delete(
+      API_ENDPOINTS.communication.professorOfferingMaterial(
+        offeringId,
+        materialId,
+      ),
+    );
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }
 
 export async function fetchOfferingGradebook(

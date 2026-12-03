@@ -74,13 +74,13 @@ function EnrollmentRecordList({
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5"
         >
           <div className="min-w-0">
-            <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+            <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
               {record.courseCode} · Section {record.sectionCode} · {record.semesterName}
             </p>
             <h3 className="mt-1 text-sm font-semibold text-white">
               {record.courseTitle}
             </h3>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <p className="mt-1 text-xs text-(--text-secondary)">
               {record.credits} credits · Recorded {formatDateTime(record.enrolledAt)}
             </p>
           </div>
@@ -112,7 +112,7 @@ export function MyEnrollmentsPage() {
         title="Restoring your session"
         description="Verifying your student account."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -144,13 +144,13 @@ export function MyEnrollmentsPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 STUDENT ACADEMIC RECORD
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Current courses and enrollment history
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Showing only your personal enrollments, terms, sections, and statuses.
               </p>
             </div>
@@ -192,7 +192,7 @@ export function MyEnrollmentsPage() {
             </button>
           </div>
         ) : records.length === 0 ? (
-          <section className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <section className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
             <p className="font-medium text-white">
               You have no enrollment records yet.
             </p>
@@ -230,7 +230,7 @@ export function MyEnrollmentsPage() {
               {currentRecords.length > 0 ? (
                 <EnrollmentRecordList records={currentRecords} />
               ) : (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   No active enrollments on this page.
                 </p>
               )}
@@ -255,7 +255,7 @@ export function MyEnrollmentsPage() {
               {historicalRecords.length > 0 ? (
                 <EnrollmentRecordList records={historicalRecords} />
               ) : (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   No completed or past enrollment records on this page.
                 </p>
               )}
@@ -263,7 +263,7 @@ export function MyEnrollmentsPage() {
 
             {totalPages > 1 ? (
               <div className="glass-panel flex items-center justify-between rounded-2xl px-5 py-3">
-                <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                <span className="font-technical text-[11px] text-(--text-secondary)">
                   Page {page + 1} of {totalPages}
                 </span>
                 <div className="flex items-center gap-2">

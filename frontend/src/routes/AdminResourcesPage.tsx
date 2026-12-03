@@ -151,7 +151,7 @@ export function AdminResourcesPage() {
         title="Restoring your session"
         description="Verifying your resource-management permissions."
       >
-        <div className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+        <div className="glass-panel rounded-2xl p-6 text-sm text-(--text-secondary)">
           Loading session…
         </div>
       </AuthLayout>
@@ -230,13 +230,13 @@ export function AdminResourcesPage() {
         <section className="glass-panel rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                 ROOMS · LABS · EQUIPMENT
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 Rooms and resource inventory
               </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-(--text-secondary)">
                 Filter campus resources by kind and availability status, and
                 manage capacity or maintenance states safely.
               </p>
@@ -284,7 +284,7 @@ export function AdminResourcesPage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Filter loaded page by code or name…"
-              className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-white/40"
+              className="rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white placeholder:text-white/40"
             />
           </div>
         </section>
@@ -306,7 +306,7 @@ export function AdminResourcesPage() {
             </h2>
             <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-12">
               <label className="sm:col-span-2">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Code
                 </span>
                 <input
@@ -316,11 +316,11 @@ export function AdminResourcesPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="LAB-101"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Name
                 </span>
                 <input
@@ -330,11 +330,11 @@ export function AdminResourcesPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Robotics Lab"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-2">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Kind
                 </span>
                 <select
@@ -351,7 +351,7 @@ export function AdminResourcesPage() {
                 </select>
               </label>
               <label className="sm:col-span-2">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Capacity
                 </span>
                 <input
@@ -360,11 +360,11 @@ export function AdminResourcesPage() {
                   aria-label="Resource capacity"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-2">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Status
                 </span>
                 <select
@@ -384,7 +384,7 @@ export function AdminResourcesPage() {
               </label>
 
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Location
                 </span>
                 <input
@@ -394,11 +394,11 @@ export function AdminResourcesPage() {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="North Wing, Floor 2"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
               <label className="sm:col-span-8">
-                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Description
                 </span>
                 <input
@@ -408,7 +408,7 @@ export function AdminResourcesPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional equipment or room notes"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 px-3 py-2 text-xs text-white"
                 />
               </label>
 
@@ -458,7 +458,7 @@ export function AdminResourcesPage() {
           ) : null}
 
           {resourcesQuery.isLoading ? (
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Loading resources…
             </p>
           ) : resourcesQuery.isError ? (
@@ -474,7 +474,7 @@ export function AdminResourcesPage() {
               </button>
             </div>
           ) : resources.length === 0 ? (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
               No resources match the current filter.
             </p>
           ) : (
@@ -485,13 +485,13 @@ export function AdminResourcesPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs"
                 >
                   <div>
-                    <p className="font-technical text-[10px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                    <p className="font-technical text-[10px] tracking-widest text-(--accent-mist) uppercase">
                       {r.code} · {r.kind}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-white">
                       {r.name}
                     </p>
-                    <p className="mt-0.5 text-[var(--text-secondary)]">
+                    <p className="mt-0.5 text-(--text-secondary)">
                       Capacity {r.capacity}
                       {r.location ? ` · ${r.location}` : ''}
                     </p>
