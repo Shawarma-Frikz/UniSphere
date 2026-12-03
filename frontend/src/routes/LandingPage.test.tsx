@@ -99,7 +99,12 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /campus life, connected/i,
+        name: /campus life,\s*connected/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: /illustration of a welcoming university campus/i,
       }),
     ).toBeInTheDocument();
 

@@ -14,5 +14,6 @@ public interface IdentityDirectory {
     boolean lockActiveVerifiedStudent(UUID userId);
     Optional<UserContact> activeVerifiedContact(UUID userId);
     List<UserContact> activeVerifiedUsersWithAnyRole(Set<String> roles);
+    List<UserContact> activeVerifiedUsersWithAnyRoleAndPermission(Set<String> roles, String permissionCode);
     boolean isActiveVerifiedAdmin(UUID userId);
 }

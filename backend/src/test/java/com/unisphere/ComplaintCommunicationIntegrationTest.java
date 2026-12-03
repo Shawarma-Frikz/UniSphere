@@ -49,7 +49,12 @@ class ComplaintCommunicationIntegrationTest {
         mvc.perform(get("/api/v1/complaints/me").with(auth(studentA,"ROLE_STUDENT"))).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
         mvc.perform(get("/api/v1/complaints/"+id).with(auth(studentB,"ROLE_STUDENT"))).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/complaints/"+id).with(auth(studentA,"ROLE_STUDENT"))).andExpect(status().isOk()).andExpect(jsonPath("$.complaint.description").value("Private detail unique phrase"));
-        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_email_outbox WHERE recipient_email=? AND status='PENDING'",Integer.class,email(studentA)));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,studentA));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM communication_email_outbox WHERE recipient_email=? AND status='PENDING'",Integer.class,email(studentA)));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,admin));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,superAdmin));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_email_outbox WHERE recipient_email=? AND status='PENDING'",Integer.class,email(admin)));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_email_outbox WHERE recipient_email=? AND status='PENDING'",Integer.class,email(superAdmin)));
     }
 
     @Test void staffStatusHistoryAndInternalNotesAreHiddenFromTheStudent() throws Exception {
@@ -63,7 +68,14 @@ class ComplaintCommunicationIntegrationTest {
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/complaints/"+complaint).with(auth(studentA,"ROLE_STUDENT"))).andExpect(status().isOk()).andExpect(jsonPath("$.history.length()").value(2)).andExpect(jsonPath("$.comments.length()").value(0));
         mvc.perform(get("/api/v1/complaints/"+complaint).with(auth(admin,adminAuth))).andExpect(status().isOk()).andExpect(jsonPath("$.comments[0].visibility").value("INTERNAL"));
-        assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,studentA));
+        mvc.perform(post("/api/v1/complaints/"+complaint+"/comments").with(auth(studentA,"ROLE_STUDENT")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"body\":\"A public follow-up\",\"internalNote\":false}"))
+                .andExpect(status().isNoContent());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,studentA));
+        assertEquals(3,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,admin));
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,superAdmin));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,studentB));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM communication_notifications WHERE user_id=? AND category='COMPLAINT'",Integer.class,professor));
     }
 
     @Test void studentsCannotCreateInternalNotesAndClosedComplaintsRejectComments() throws Exception {

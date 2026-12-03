@@ -5,8 +5,11 @@ import type {
   AttendanceBatchPayload,
   NotificationResponse,
   Offering,
+  OfferingGradebookResponse,
   PageResponse,
   ReservationResponse,
+  SaveAssessmentsPayload,
+  SaveGradesPayload,
   SessionResponse,
   StudentSummary,
   UnreadCountResponse,
@@ -19,6 +22,8 @@ export const professorQueryKeys = {
     ['professor', 'timetable', page, size] as const,
   roster: (sessionId: string) =>
     ['professor', 'roster', sessionId] as const,
+  gradebook: (offeringId: string) =>
+    ['professor', 'gradebook', offeringId] as const,
   reservations: (page: number, size: number) =>
     ['professor', 'reservations', page, size] as const,
   notifications: (page: number, size: number) =>
@@ -151,4 +156,64 @@ export function fetchProfessorAnnouncements(
     size,
     signal,
   );
+}
+
+export async function fetchOfferingGradebook(
+  offeringId: string,
+  signal?: AbortSignal,
+): Promise<OfferingGradebookResponse> {
+  try {
+    const response = await apiClient.get<OfferingGradebookResponse>(
+      API_ENDPOINTS.grading.professorOffering(offeringId),
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function saveOfferingAssessments(
+  offeringId: string,
+  payload: SaveAssessmentsPayload,
+): Promise<OfferingGradebookResponse> {
+  try {
+    const response = await apiClient.put<OfferingGradebookResponse>(
+      API_ENDPOINTS.grading.professorAssessments(offeringId),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function saveOfferingDraftGrades(
+  offeringId: string,
+  payload: SaveGradesPayload,
+): Promise<OfferingGradebookResponse> {
+  try {
+    const response = await apiClient.put<OfferingGradebookResponse>(
+      API_ENDPOINTS.grading.professorGrades(offeringId),
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function publishOfferingGrades(
+  offeringId: string,
+  enrollmentIds?: string[],
+): Promise<OfferingGradebookResponse> {
+  try {
+    const response = await apiClient.post<OfferingGradebookResponse>(
+      API_ENDPOINTS.grading.professorPublish(offeringId),
+      enrollmentIds && enrollmentIds.length > 0 ? { enrollmentIds } : {},
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }

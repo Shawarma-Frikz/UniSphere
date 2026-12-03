@@ -159,6 +159,7 @@ describe('SuperAdminOverviewPage', () => {
         roles: ['SUPER_ADMIN'],
         permissions: [
           'USER_READ',
+          'USER_CREATE',
           'ROLE_PERMISSION_ASSIGN',
           'SECURITY_EVENT_READ',
           'AUDIT_EVENT_READ',
@@ -244,7 +245,10 @@ describe('SuperAdminOverviewPage', () => {
     expect(screen.getByText('ANNOUNCEMENT_PUBLISHED')).toBeInTheDocument();
     expect(screen.getByText('unisphere.cache.operations')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /admin overview/i }),
+      screen.getByRole('link', { name: /invite instructors & admins/i }),
+    ).toHaveAttribute('href', '/admin/users');
+    expect(
+      screen.getByRole('link', { name: /admin operations/i, hidden: true }),
     ).toHaveAttribute('href', '/admin');
   });
 

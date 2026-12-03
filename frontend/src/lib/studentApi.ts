@@ -14,6 +14,7 @@ import type {
   ReservationResponse,
   ResourceResponse,
   SessionResponse,
+  StudentTranscriptResponse,
   UnreadCountResponse,
 } from '../types/api';
 
@@ -22,6 +23,7 @@ export const studentQueryKeys = {
     ['student', 'eligible-offerings', page, size, q] as const,
   enrollments: (page: number, size: number) =>
     ['student', 'enrollments', page, size] as const,
+  grades: ['student', 'grades'] as const,
   timetable: (page: number, size: number) =>
     ['student', 'timetable', page, size] as const,
   attendance: (page: number, size: number) =>
@@ -275,4 +277,18 @@ export function fetchAnnouncements(page = 0, size = 4, signal?: AbortSignal) {
     size,
     signal,
   );
+}
+
+export async function fetchMyGrades(
+  signal?: AbortSignal,
+): Promise<StudentTranscriptResponse> {
+  try {
+    const response = await apiClient.get<StudentTranscriptResponse>(
+      API_ENDPOINTS.grading.studentMe,
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
 }

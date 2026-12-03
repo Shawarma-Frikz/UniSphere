@@ -2,18 +2,24 @@ package com.unisphere.identity.api;
 
 import java.util.List;
 import java.util.UUID;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.unisphere.identity.api.IdentityDtos.AccountStatusRequest;
+import com.unisphere.identity.api.IdentityDtos.StaffInvitationRequest;
+import com.unisphere.identity.api.IdentityDtos.StaffInvitationResponse;
 import com.unisphere.identity.api.IdentityDtos.CurrentUserResponse;
 import com.unisphere.identity.api.IdentityDtos.PermissionsRequest;
 import com.unisphere.identity.api.IdentityDtos.PageResponse;
@@ -40,6 +46,31 @@ public class AdminIdentityController {
         IdentityService.UserPage result = identityService.listUsers(page, size);
         return new PageResponse<>(result.content().stream().map(IdentityController::toResponse).toList(),
                 result.page(), result.size(), result.totalElements(), result.totalPages());
+    }
+
+    @PostMapping("/users/invitations")
+    @PreAuthorize("hasRole('SUPER_ADMIN') and hasAuthority('USER_CREATE')")
+    @Operation(summary = "Create a pending staff account and email a one-time setup invitation")
+    public ResponseEntity<StaffInvitationResponse> inviteStaff(@AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody StaffInvitationRequest request, HttpServletRequest httpRequest) {
+        var user = identityService.inviteStaff(UUID.fromString(jwt.getSubject()), request.email(),
+                request.displayName(), request.role(), httpRequest.getRemoteAddr());
+        String role = request.role().trim().toUpperCase(java.util.Locale.ROOT);
+        StaffInvitationResponse response = new StaffInvitationResponse(
+                user.id(), user.email(), user.displayName(), role, user.status());
+        var location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/v1/admin/users/{userId}").buildAndExpand(user.id()).toUri();
+        return ResponseEntity.created(location).body(response);
+    }
+
+    @PostMapping("/users/{userId}/invitation/resend")
+    @PreAuthorize("hasRole('SUPER_ADMIN') and hasAuthority('USER_CREATE')")
+    @Operation(summary = "Resend a pending staff account invitation")
+    public ResponseEntity<Void> resendStaffInvitation(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID userId, HttpServletRequest httpRequest) {
+        identityService.resendStaffInvitation(UUID.fromString(jwt.getSubject()), userId,
+                httpRequest.getRemoteAddr());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/users/{userId}/status")

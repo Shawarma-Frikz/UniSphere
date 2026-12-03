@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -25,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import jakarta.servlet.http.Cookie;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -59,21 +62,34 @@ class IdentityLifecycleIntegrationTest {
 
     private final AtomicReference<String> lastVerificationCode = new AtomicReference<>();
     private final AtomicReference<String> lastResetCode = new AtomicReference<>();
+    private final AtomicReference<String> lastStaffInvitationCode = new AtomicReference<>();
     private Cookie lastCsrfCookie;
 
     @BeforeEach
     void cleanIdentityDataAndCaptureEmailCodes() {
+        jdbc.update("""
+                UPDATE system_runtime_settings
+                SET student_registration_enabled = TRUE, maintenance_mode = FALSE,
+                    maintenance_message = 'UniSphere is temporarily undergoing maintenance.',
+                    updated_by = NULL
+                WHERE id = 1
+                """);
         jdbc.update("DELETE FROM identity_security_events");
         jdbc.update("DELETE FROM identity_refresh_sessions");
+        jdbc.update("DELETE FROM identity_staff_invitation_challenges");
         jdbc.update("DELETE FROM identity_otp_challenges");
         jdbc.update("DELETE FROM identity_user_roles");
         jdbc.update("DELETE FROM identity_users");
         lastVerificationCode.set(null);
         lastResetCode.set(null);
+        lastStaffInvitationCode.set(null);
         doAnswer(invocation -> { lastVerificationCode.set(invocation.getArgument(1)); return null; })
                 .when(emailSender).sendVerificationCode(anyString(), anyString());
         doAnswer(invocation -> { lastResetCode.set(invocation.getArgument(1)); return null; })
                 .when(emailSender).sendPasswordResetCode(anyString(), anyString());
+        doAnswer(invocation -> { lastStaffInvitationCode.set(invocation.getArgument(3)); return null; })
+                .when(emailSender).sendStaffInvitation(anyString(), anyString(), anyString(), anyString(),
+                        anyString(), anyInt());
     }
 
     @Test
@@ -290,6 +306,119 @@ class IdentityLifecycleIntegrationTest {
         assertEquals(knownResponse, unknownResponse);
     }
 
+    @Test
+    void superAdminInvitationsActivateOnceAndStoreOnlyHashedCodes() throws Exception {
+        IdentityUser admin = registerAndVerify("root@gmail.com", PASSWORD, "Root Admin");
+        repository.replaceUserRoles(admin.id(), Set.of("SUPER_ADMIN"));
+        String adminToken = accessToken("root@gmail.com", PASSWORD);
+
+        MvcResult invitation = mockMvc.perform(postWithCsrf("/api/v1/admin/users/invitations")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"professor@gmail.com","displayName":"Professor User","role":"PROFESSOR"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING_VERIFICATION"))
+                .andExpect(jsonPath("$.role").value("PROFESSOR"))
+                .andReturn();
+
+        String invitationCode = lastStaffInvitationCode.get();
+        assertNotNull(invitationCode);
+        assertTrue(invitationCode.matches("[0-9]{6}"));
+        String storedHash = jdbc.queryForObject(
+                "SELECT code_hash FROM identity_staff_invitation_challenges", String.class);
+        assertEquals(64, storedHash.length());
+        assertNotEquals(invitationCode, storedHash);
+
+        String completeRequest = """
+                {"email":"professor@gmail.com","code":"%s","newPassword":"%s"}
+                """.formatted(invitationCode, PASSWORD);
+        mockMvc.perform(postWithCsrf("/api/v1/auth/staff-invitation/complete")
+                        .contentType(MediaType.APPLICATION_JSON).content(completeRequest))
+                .andExpect(status().isNoContent());
+        assertEquals("ACTIVE", repository.findByEmail("professor@gmail.com").orElseThrow().status().name());
+        assertNotNull(repository.findByEmail("professor@gmail.com").orElseThrow().emailVerifiedAt());
+
+        mockMvc.perform(postWithCsrf("/api/v1/auth/staff-invitation/complete")
+                        .contentType(MediaType.APPLICATION_JSON).content(completeRequest))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_OR_EXPIRED_INVITATION"));
+        assertEquals(200, login("professor@gmail.com", PASSWORD).getResponse().getStatus());
+        assertTrue(invitation.getResponse().getHeader("Location").contains("/api/v1/admin/users/"));
+    }
+
+    @Test
+    void settingsPersistAndMaintenanceAndRegistrationPoliciesAreEnforced() throws Exception {
+        IdentityUser admin = registerAndVerify("root@gmail.com", PASSWORD, "Root Admin");
+        repository.replaceUserRoles(admin.id(), Set.of("SUPER_ADMIN"));
+        String adminToken = accessToken("root@gmail.com", PASSWORD);
+        registerAndVerify("student@gmail.com", PASSWORD, "Student User");
+        String studentToken = accessToken("student@gmail.com", PASSWORD);
+
+        mockMvc.perform(get("/api/v1/admin/system-settings")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.studentRegistrationEnabled").value(true))
+                .andExpect(jsonPath("$.maintenanceMode").value(false));
+
+        mockMvc.perform(putWithCsrf("/api/v1/admin/system-settings")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"studentRegistrationEnabled":false,"maintenanceMode":false,
+                                 "maintenanceMessage":"Planned maintenance."}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.studentRegistrationEnabled").value(false));
+        mockMvc.perform(postWithCsrf("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"closed@gmail.com","password":"%s","displayName":"Closed Registration"}
+                                """.formatted(PASSWORD)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("REGISTRATION_DISABLED"));
+
+        mockMvc.perform(putWithCsrf("/api/v1/admin/system-settings")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"studentRegistrationEnabled":true,"maintenanceMode":true,
+                                 "maintenanceMessage":"Planned maintenance."}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.maintenanceMode").value(true));
+        mockMvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("MAINTENANCE_MODE"));
+        mockMvc.perform(get("/api/v1/admin/system-settings")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.maintenanceMode").value(true));
+        mockMvc.perform(get("/api/v1/system/settings"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.maintenanceMessage").value("Planned maintenance."));
+    }
+
+    @Test
+    void failedInvitationEmailRollsBackThePendingAccount() throws Exception {
+        IdentityUser admin = registerAndVerify("root@gmail.com", PASSWORD, "Root Admin");
+        repository.replaceUserRoles(admin.id(), Set.of("SUPER_ADMIN"));
+        String adminToken = accessToken("root@gmail.com", PASSWORD);
+        doThrow(new MailSendException("SMTP unavailable")).when(emailSender)
+                .sendStaffInvitation(anyString(), anyString(), anyString(), anyString(), anyString(), anyInt());
+
+        mockMvc.perform(postWithCsrf("/api/v1/admin/users/invitations")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"failed@gmail.com","displayName":"Failed Invitation","role":"ADMIN"}
+                                """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("INVITATION_EMAIL_UNAVAILABLE"));
+        assertTrue(repository.findByEmail("failed@gmail.com").isEmpty());
+    }
+
     private IdentityUser registerAndVerify(String email, String password, String name) throws Exception {
         register(email, password, name);
         String code = lastVerificationCode.get();
@@ -311,6 +440,12 @@ class IdentityLifecycleIntegrationTest {
                 .andReturn();
     }
 
+    private String accessToken(String email, String password) throws Exception {
+        MvcResult result = login(email, password);
+        assertEquals(200, result.getResponse().getStatus());
+        return read(result.getResponse().getContentAsString(), "$.accessToken");
+    }
+
     private String requestReset(String email) throws Exception {
         mockMvc.perform(postWithCsrf("/api/v1/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"%s\"}".formatted(email)))
@@ -322,6 +457,11 @@ class IdentityLifecycleIntegrationTest {
     private MockHttpServletRequestBuilder postWithCsrf(String path) throws Exception {
         String token = csrfToken();
         return post(path).cookie(csrfCookie()).header("X-XSRF-TOKEN", token);
+    }
+
+    private MockHttpServletRequestBuilder putWithCsrf(String path) throws Exception {
+        String token = csrfToken();
+        return put(path).cookie(csrfCookie()).header("X-XSRF-TOKEN", token);
     }
 
     private Cookie csrfCookie() {

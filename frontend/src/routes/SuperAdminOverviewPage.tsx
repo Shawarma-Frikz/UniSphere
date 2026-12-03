@@ -10,6 +10,7 @@ import {
   Settings2,
   ShieldAlert,
   ShieldCheck,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -205,6 +206,7 @@ export function SuperAdminOverviewPage() {
   const permissions = new Set(user?.permissions ?? []);
 
   const canReadUsers = isSuperAdmin && permissions.has('USER_READ');
+  const canCreateStaff = isSuperAdmin && permissions.has('USER_CREATE');
   const canAssignRolePerms =
     isSuperAdmin && permissions.has('ROLE_PERMISSION_ASSIGN');
   const canReadSecurityEvents =
@@ -415,13 +417,13 @@ export function SuperAdminOverviewPage() {
       subtitle="Identity governance, role permissions, security events, audit trail, and live system observability."
       navItems={navItems}
       headerActions={
-        <>
-          <Link
-            to={ROUTES.admin}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/8 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/16"
-          >
-            <span>Admin Overview</span>
-          </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {canCreateStaff ? (
+            <ActionLink to={ROUTES.adminUsers} variant="primary">
+              <UserPlus aria-hidden="true" className="h-4 w-4" />
+              <span>Invite instructors &amp; admins</span>
+            </ActionLink>
+          ) : null}
           <button
             type="button"
             onClick={refreshAll}
@@ -430,7 +432,7 @@ export function SuperAdminOverviewPage() {
             <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Refresh</span>
           </button>
-        </>
+        </div>
       }
     >
       <div className="space-y-6">

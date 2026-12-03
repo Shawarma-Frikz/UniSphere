@@ -33,5 +33,9 @@ public class DatabaseIdentityDirectory implements IdentityDirectory {
         return java.util.Optional.of(new IdentityDirectory.UserContact(first.id(),first.email(),first.displayName(),contacts.stream().map(IdentityDirectory.UserContact::roles).flatMap(java.util.Set::stream).collect(java.util.stream.Collectors.toSet())));
     }
     @Override public java.util.List<IdentityDirectory.UserContact> activeVerifiedUsersWithAnyRole(java.util.Set<String> roles){return repository.activeContacts(roles);}
+    @Override public java.util.List<IdentityDirectory.UserContact> activeVerifiedUsersWithAnyRoleAndPermission(
+            java.util.Set<String> roles, String permissionCode) {
+        return repository.activeContactsWithRolePermission(roles, permissionCode);
+    }
     @Override public boolean isActiveVerifiedAdmin(UUID userId){return repository.isActiveVerifiedAdmin(userId);}
 }

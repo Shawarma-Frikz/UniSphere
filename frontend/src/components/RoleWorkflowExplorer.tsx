@@ -136,7 +136,7 @@ const ROLE_SPECS: readonly RoleWorkflowSpec[] = [
       {
         step: '01',
         title: 'User Lifecycle',
-        detail: 'Activate, lock or disable accounts',
+        detail: 'Invite staff and manage account access',
       },
       {
         step: '02',
@@ -157,7 +157,7 @@ const ROLE_SPECS: readonly RoleWorkflowSpec[] = [
     guarantees: [
       'Immediate authority reload invalidates revoked tokens',
       'Last active super-admin cannot be accidentally removed',
-      'Audit logs exclude passwords, OTPs, tokens & message bodies',
+      'Invitees set their own password through a one-time email code',
     ],
   },
 ] as const;

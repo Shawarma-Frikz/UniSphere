@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
     logout: '/auth/logout',
     passwordResetRequest: '/auth/password-reset/request',
     passwordResetConfirm: '/auth/password-reset/confirm',
+    staffInvitationComplete: '/auth/staff-invitation/complete',
   },
   users: {
     me: '/users/me',
@@ -61,6 +62,9 @@ export const API_ENDPOINTS = {
   },
   admin: {
     users: '/admin/users',
+    staffInvitations: '/admin/users/invitations',
+    resendStaffInvitation: (userId: string) =>
+      `/admin/users/${userId}/invitation/resend`,
     userStatus: (userId: string) => `/admin/users/${userId}/status`,
     userRoles: (userId: string) => `/admin/users/${userId}/roles`,
     roles: '/admin/roles',
@@ -79,6 +83,23 @@ export const API_ENDPOINTS = {
     complaintAssignment: (id: string) => `/admin/complaints/${id}/assignment`,
     complaintStatus: (id: string) => `/admin/complaints/${id}/status`,
     complaintComments: (id: string) => `/admin/complaints/${id}/comments`,
+    gradeUnlock: (offeringId: string, enrollmentId: string) =>
+      `/admin/offerings/${offeringId}/enrollments/${enrollmentId}/grade-unlock`,
+    systemSettings: '/admin/system-settings',
+  },
+  system: {
+    settings: '/system/settings',
+  },
+  grading: {
+    studentMe: '/grades/me',
+    professorOffering: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/grades`,
+    professorAssessments: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/assessments`,
+    professorGrades: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/grades`,
+    professorPublish: (offeringId: string) =>
+      `/professor/offerings/${offeringId}/grades/publish`,
   },
   actuator: {
     metrics: '/actuator/metrics',

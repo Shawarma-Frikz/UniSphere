@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
+  CheckCircle2,
   FileSearch,
   KeyRound,
   LayoutDashboard,
@@ -17,9 +19,18 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { normalizeApiError } from '../lib/apiClient';
 import { fetchFoundationStatus, publicQueryKeys } from '../lib/publicApi';
 import {
+  fetchAdminSystemSettings,
+  systemSettingsQueryKeys,
+  updateAdminSystemSettings,
+} from '../lib/systemSettingsApi';
+import {
   fetchActuatorMetricNames,
   superAdminQueryKeys,
 } from '../lib/superAdminApi';
+import type {
+  SystemSettingsResponse,
+  UpdateSystemSettingsRequest,
+} from '../types/api';
 
 const SUPER_ADMIN_NAV: WorkspaceNavItem[] = [
   { label: 'Overview', href: ROUTES.superAdmin, icon: LayoutDashboard },
@@ -43,9 +54,15 @@ const SUPER_ADMIN_NAV: WorkspaceNavItem[] = [
 
 export function SuperAdminSystemPage() {
   const { user, isAuthenticated, isRestoring } = useAuth();
+  const queryClient = useQueryClient();
   const isSuperAdmin = Boolean(
     isAuthenticated && user?.roles.includes('SUPER_ADMIN'),
   );
+  const canManageSettings = Boolean(
+    isSuperAdmin && user?.permissions.includes('SYSTEM_CONFIGURATION_MANAGE'),
+  );
+  const [settingsDraft, setSettingsDraft] =
+    useState<UpdateSystemSettingsRequest | null>(null);
 
   const foundationQuery = useQuery({
     queryKey: publicQueryKeys.foundation,
@@ -57,6 +74,40 @@ export function SuperAdminSystemPage() {
     queryKey: superAdminQueryKeys.actuatorMetrics,
     queryFn: ({ signal }) => fetchActuatorMetricNames(signal),
     enabled: isSuperAdmin,
+  });
+
+  const settingsQuery = useQuery({
+    queryKey: systemSettingsQueryKeys.admin,
+    queryFn: ({ signal }) => fetchAdminSystemSettings(signal),
+    enabled: canManageSettings,
+  });
+
+  useEffect(() => {
+    if (settingsQuery.data) {
+      setSettingsDraft({
+        studentRegistrationEnabled:
+          settingsQuery.data.studentRegistrationEnabled,
+        maintenanceMode: settingsQuery.data.maintenanceMode,
+        maintenanceMessage: settingsQuery.data.maintenanceMessage,
+      });
+    }
+  }, [settingsQuery.data]);
+
+  const saveSettingsMutation = useMutation({
+    mutationFn: updateAdminSystemSettings,
+    onSuccess: async (settings: SystemSettingsResponse) => {
+      const updatedDraft: UpdateSystemSettingsRequest = {
+        studentRegistrationEnabled: settings.studentRegistrationEnabled,
+        maintenanceMode: settings.maintenanceMode,
+        maintenanceMessage: settings.maintenanceMessage,
+      };
+      setSettingsDraft(updatedDraft);
+      queryClient.setQueryData(systemSettingsQueryKeys.admin, settings);
+      queryClient.setQueryData(systemSettingsQueryKeys.public, settings);
+      await queryClient.invalidateQueries({
+        queryKey: systemSettingsQueryKeys.public,
+      });
+    },
   });
 
   if (isRestoring) {
@@ -93,34 +144,167 @@ export function SuperAdminSystemPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
-                SAFE RUNTIME INSPECTION
+                RUNTIME POLICY &amp; HEALTH
               </p>
               <h1 className="font-display mt-1 text-2xl font-medium text-white">
                 System configuration &amp; runtime health
               </h1>
               <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                Grouped runtime status and actuator metric names without
-                exposing credentials, tokens, signing keys, or secret values.
+                Manage public registration and maintenance behavior. Changes
+                are audited and take effect across the application.
               </p>
             </div>
-            <StatusBadge tone="brass" label="Config write API missing" />
+            <StatusBadge
+              tone={canManageSettings ? 'teal' : 'brass'}
+              label={
+                canManageSettings
+                  ? 'SYSTEM_CONFIGURATION_MANAGE'
+                  : 'Permission required'
+              }
+            />
           </div>
 
-          <div
-            role="status"
-            className="mt-4 rounded-xl border border-[#e3b56c]/35 bg-[#2a2112]/70 p-4 text-xs text-[#fae2b4]"
-          >
-            <p className="font-medium text-white">
-              Global system-configuration write API not implemented
+          {!canManageSettings ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-[#e3b56c]/35 bg-[#2a2112]/70 p-4 text-xs text-[#fae2b4]"
+            >
+              Your account needs the{' '}
+              <code>SYSTEM_CONFIGURATION_MANAGE</code> permission to change
+              system-wide settings.
+            </div>
+          ) : settingsQuery.isLoading ? (
+            <p className="mt-4 text-xs text-[var(--text-secondary)]">
+              Loading persisted settings…
             </p>
-            <p className="mt-1 leading-relaxed">
-              The backend currently exposes read-only foundation status (
-              <code>GET /</code>) and metric names (
-              <code>GET /actuator/metrics</code>), but no writable system
-              configuration or feature-flag endpoints. No fake global toggles or
-              unconfirmed saves are displayed.
-            </p>
-          </div>
+          ) : settingsQuery.isError ? (
+            <div role="alert" className="mt-4 text-xs text-[#ffd7ce]">
+              <p>{normalizeApiError(settingsQuery.error).message}</p>
+              <button
+                type="button"
+                onClick={() => settingsQuery.refetch()}
+                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/20 px-2.5 py-1 text-white"
+              >
+                <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                Retry
+              </button>
+            </div>
+          ) : settingsDraft ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                saveSettingsMutation.reset();
+                saveSettingsMutation.mutate(settingsDraft);
+              }}
+              className="mt-5 space-y-4 border-t border-white/10 pt-5"
+            >
+              <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <input
+                  type="checkbox"
+                  checked={settingsDraft.studentRegistrationEnabled}
+                  onChange={(event) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      studentRegistrationEnabled: event.target.checked,
+                    })
+                  }
+                  className="mt-0.5 h-4 w-4 accent-[#58b9aa]"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-white">
+                    Allow student registration
+                  </span>
+                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                    When disabled, new student accounts cannot be registered.
+                    Existing users can still sign in.
+                  </span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <input
+                  type="checkbox"
+                  checked={settingsDraft.maintenanceMode}
+                  onChange={(event) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      maintenanceMode: event.target.checked,
+                    })
+                  }
+                  className="mt-0.5 h-4 w-4 accent-[#58b9aa]"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-white">
+                    Enable maintenance mode
+                  </span>
+                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                    Restricts normal application access while preserving
+                    Super-Admin controls, sign-in, and account recovery.
+                  </span>
+                </span>
+              </label>
+
+              <label className="block space-y-1.5 text-xs text-[var(--text-secondary)]">
+                <span>Maintenance notice shown to users</span>
+                <textarea
+                  required
+                  maxLength={500}
+                  rows={3}
+                  value={settingsDraft.maintenanceMessage}
+                  onChange={(event) =>
+                    setSettingsDraft({
+                      ...settingsDraft,
+                      maintenanceMessage: event.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white"
+                />
+                <span className="block text-right">
+                  {settingsDraft.maintenanceMessage.length}/500
+                </span>
+              </label>
+
+              {saveSettingsMutation.isError ? (
+                <p role="alert" className="text-xs text-[#ffd7ce]">
+                  {normalizeApiError(saveSettingsMutation.error).message}
+                </p>
+              ) : null}
+              {saveSettingsMutation.isSuccess ? (
+                <p
+                  role="status"
+                  className="flex items-center gap-2 text-xs text-[#d4f7ef]"
+                >
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  System settings saved and applied.
+                </p>
+              ) : null}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {settingsQuery.data ? (
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Last updated{' '}
+                    {new Date(settingsQuery.data.updatedAt).toLocaleString()}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="submit"
+                  disabled={
+                    saveSettingsMutation.isPending ||
+                    !settingsDraft.maintenanceMessage.trim()
+                  }
+                  className="rounded-lg bg-[#176b68] px-4 py-2 text-sm font-semibold text-white hover:bg-[#125956] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {saveSettingsMutation.isPending
+                    ? 'Saving…'
+                    : 'Save system settings'}
+                </button>
+              </div>
+            </form>
+          ) : null}
         </section>
 
         <div className="grid gap-6 md:grid-cols-2">

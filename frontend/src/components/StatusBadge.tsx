@@ -9,17 +9,17 @@ export interface StatusBadgeProps {
 }
 
 const TONE_CLASSES: Record<StatusTone, string> = {
-  teal: 'border-[#84c5d2]/35 bg-[#123842]/75 text-[#b6e8f2]',
-  clay: 'border-[#f0836d]/40 bg-[#401a16]/75 text-[#ffd2c8]',
-  brass: 'border-[#e6ac57]/40 bg-[#3a2a12]/75 text-[#f7d89f]',
-  neutral: 'border-white/20 bg-white/10 text-white/85',
+  teal: 'border-[#176b68]/30 bg-[#dce9e2] text-[#174f4d]',
+  clay: 'border-[#b85b40]/30 bg-[#f1dfd5] text-[#803d2a]',
+  brass: 'border-[#bd984f]/40 bg-[#f5edda] text-[#6b501a]',
+  neutral: 'border-[#d8d3c7] bg-[#fffdf7] text-[#4b5c60]',
 };
 
 const DOT_CLASSES: Record<StatusTone, string> = {
-  teal: 'bg-[#84c5d2]',
-  clay: 'bg-[#f0836d]',
-  brass: 'bg-[#e6ac57]',
-  neutral: 'bg-white/65',
+  teal: 'bg-[#176b68]',
+  clay: 'bg-[#b85b40]',
+  brass: 'bg-[#8b6a24]',
+  neutral: 'bg-[#687579]',
 };
 
 export function StatusBadge({ tone = 'neutral', label, icon }: StatusBadgeProps) {

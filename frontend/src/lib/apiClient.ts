@@ -5,7 +5,10 @@ import type { ApiProblemDetail, CsrfResponse, ProblemFieldError } from '../types
 
 const DEFAULT_API_BASE_URL = 'http://localhost:8080/api/v1';
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const PUBLIC_AUTH_PATHS = new Set<string>(Object.values(API_ENDPOINTS.auth));
+const PUBLIC_NO_AUTH_PATHS = new Set<string>([
+  ...Object.values(API_ENDPOINTS.auth),
+  API_ENDPOINTS.system.settings,
+]);
 
 export function resolveApiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL;
@@ -75,7 +78,7 @@ apiClient.interceptors.request.use(async (config) => {
   const method = (config.method ?? 'GET').toUpperCase();
   const url = config.url ?? '';
 
-  if (!PUBLIC_AUTH_PATHS.has(url)) {
+  if (!PUBLIC_NO_AUTH_PATHS.has(url)) {
     const token = accessTokenGetter();
     if (token && !config.headers.Authorization) {
       config.headers.set('Authorization', `Bearer ${token}`);
@@ -101,7 +104,7 @@ apiClient.interceptors.response.use(
       originalConfig &&
       status === 401 &&
       !originalConfig._retriedAfterRefresh &&
-      !PUBLIC_AUTH_PATHS.has(url) &&
+      !PUBLIC_NO_AUTH_PATHS.has(url) &&
       refreshSessionHandler
     ) {
       originalConfig._retriedAfterRefresh = true;

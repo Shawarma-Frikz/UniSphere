@@ -240,9 +240,13 @@ Recommended endpoints include:
 |---|---|---|
 | POST | `/api/v1/auth/register` | Register |
 | POST | `/api/v1/auth/verify-email` | Verify email OTP |
+| POST | `/api/v1/auth/staff-invitation/complete` | Accept a staff invitation and set a password |
+| POST | `/api/v1/admin/users/invitations` | Super Admin creates and emails an ADMIN/PROFESSOR invitation (`USER_CREATE`) |
 | POST | `/api/v1/auth/login` | Login |
 | POST | `/api/v1/auth/refresh` | Refresh session |
 | POST | `/api/v1/auth/logout` | Revoke session |
+| GET / PUT | `/api/v1/admin/system-settings` | Super Admin reads and updates runtime settings (`SYSTEM_CONFIGURATION_MANAGE`) |
+| GET | `/api/v1/system/settings` | Public registration and maintenance status |
 | GET | `/api/v1/users/me` | Current profile |
 | GET | `/api/v1/catalogue/courses` | Search course catalogue |
 | GET | `/api/v1/enrollments/eligible-offerings` | Current student's eligible offerings |
@@ -459,9 +463,9 @@ mvn spring-boot:run
 
 The backend includes versioned Flyway migrations and exposes health at `/actuator/health` (including readiness/liveness probe paths). The `/api/v1` root is a public status endpoint; protected `/api/**` endpoints require a valid HS256 bearer JWT. Swagger UI is available at `/swagger-ui.html` and the OpenAPI document at `/v3/api-docs`.
 
-Identity endpoints are implemented under `/api/v1/auth`: registration and email verification, resend verification, login, refresh rotation, logout, and password-reset request/confirmation. Accounts may use ordinary personal email addresses, including Gmail. New registrations receive only the `STUDENT` role; administrators grant additional roles. Refresh tokens are returned only as HttpOnly cookies, while login/refresh responses contain a short-lived access token. Cookie-authenticated state-changing requests require the CSRF token returned by `GET /api/v1/auth/csrf` in the `X-XSRF-TOKEN` header.
+Identity endpoints are implemented under `/api/v1/auth`: registration and email verification, resend verification, login, refresh rotation, logout, password-reset request/confirmation, and staff invitation acceptance. Accounts may use ordinary personal email addresses, including Gmail. New registrations receive only the `STUDENT` role; administrators grant additional roles. Refresh tokens are returned only as HttpOnly cookies, while login/refresh responses contain a short-lived access token. Cookie-authenticated state-changing requests require the CSRF token returned by `GET /api/v1/auth/csrf` in the `X-XSRF-TOKEN` header.
 
-For local email testing, start the Compose services including Mailpit and open `http://localhost:8025` to read the verification/reset code. Mailpit captures messages locally and does not deliver them to the Gmail inbox. Configure a real SMTP provider through environment variables only when real email delivery is needed.
+For local email testing, start the Compose services including Mailpit and open `http://localhost:8025` to read verification, password-reset, and staff-invitation codes. Mailpit captures messages locally and does not deliver them to the recipient's inbox. Configure a real SMTP provider through environment variables only when real email delivery is needed.
 
 Current identity API routes:
 
@@ -476,8 +480,15 @@ Current identity API routes:
 | POST | `/api/v1/auth/logout` | Revoke the refresh-token family |
 | POST | `/api/v1/auth/password-reset/request` | Request a reset code without account enumeration |
 | POST | `/api/v1/auth/password-reset/confirm` | Change password and revoke active refresh sessions |
+| POST | `/api/v1/auth/staff-invitation/complete` | Verify a one-time staff invitation code and set the invited user's password |
 | GET / PUT | `/api/v1/users/me` | Read/update the authenticated user's own profile |
 | GET / PUT | `/api/v1/admin/**` | Permission-protected user, role, status and security-event administration |
+| POST | `/api/v1/admin/users/invitations` | Super Admin invites an `ADMIN` or `PROFESSOR`; the recipient sets their own password |
+| POST | `/api/v1/admin/users/{userId}/invitation/resend` | Resend an invitation for a pending staff account |
+| GET / PUT | `/api/v1/admin/system-settings` | Super Admin reads and updates student-registration and maintenance settings |
+| GET | `/api/v1/system/settings` | Public runtime settings used to show registration and maintenance availability |
+
+Staff invitation codes are one-time, expiring, attempt-limited, and stored only as hashes. New student registration can be disabled independently; maintenance mode blocks normal application requests while preserving Super Admin controls, authentication/recovery endpoints, health checks, and public system status.
 
 The admin user list is paginated with `page` (default `0`) and `size` (default `20`, maximum `100`); its response contains `content`, `page`, `size`, `totalElements`, and `totalPages`.
 
@@ -539,7 +550,7 @@ APP_CORS_ALLOWED_ORIGINS=http://localhost:5173
 
 `JWT_SECRET` is required and the backend rejects values shorter than 32 bytes. Keep the generated value private and out of Git. Validation, authorization, and unexpected server errors use RFC 9457 Problem Details with a safe error code, timestamp, and request ID. Responses include the `X-Request-ID` header; callers may supply a 1–64 character safe request ID, otherwise the server generates one. CORS accepts the explicit comma-separated origins in `APP_CORS_ALLOWED_ORIGINS`.
 
-The checked-in Compose file provides PostgreSQL 17, Redis 7 and Mailpit with persistent database/cache volumes and container health checks. The frontend root route remains a styled placeholder; identity is currently demonstrable through the API/Swagger and local Mailpit, while frontend auth screens are part of the later frontend phase.
+The checked-in Compose file provides PostgreSQL 17, Redis 7 and Mailpit with persistent database/cache volumes and container health checks. The frontend now includes public, authentication and role-specific screens for the documented student, professor, admin and super-admin workflows. This does not mean every roadmap acceptance criterion is complete: use Phase 08 and the screen/API implementations to track remaining integration gaps, and do not present unsupported backend operations as working UI.
 
 For direct backend startup, set the SMTP values above (or copy the matching values into your shell) so registration messages reach local Mailpit. Open `http://localhost:8025` to read verification and reset codes. These messages are captured locally and are not delivered to your Gmail inbox. To create the first administrator, set both `APP_BOOTSTRAP_SUPER_ADMIN_EMAIL` and `APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD` before the first backend start; no default administrator credentials are committed.
 
@@ -563,12 +574,12 @@ Before marking a frontend task complete:
 
 ```bash
 cd frontend
+npm run test
 npm run typecheck
-npm run lint
 npm run build
 ```
 
-Only run scripts that are actually defined in `package.json`; add them if missing. Report the exact commands and results. Add tests for business rules, security, validation, error responses and critical workflows.
+Keep these commands aligned with the scripts defined in `frontend/package.json`. Report the exact commands and results. Add tests for business rules, security, validation, error responses and critical workflows.
 
 A task is not done merely because it compiles. It must satisfy its acceptance criteria and have relevant tests.
 

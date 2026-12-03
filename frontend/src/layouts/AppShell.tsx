@@ -1,19 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
 import { Bell, Home, LogOut, Menu, Settings, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext';
 import { ROUTES } from '../app/routes';
 import { BrandMark } from '../components/BrandMark';
+import { getWorkspaceNavigation } from './workspaceNavigation';
+import type { WorkspaceNavItem } from './workspaceNavigation';
 
-export interface WorkspaceNavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  active?: boolean;
-  badge?: string | number;
-}
+export type { WorkspaceNavItem } from './workspaceNavigation';
 
 export interface AppShellProps {
   roleLabel: string;
@@ -35,8 +30,78 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { user, logout } = useAuth();
+  const { pathname, hash } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const roleNavigation = getWorkspaceNavigation(pathname, user?.roles ?? []);
+  const visibleNavItems = roleNavigation ?? navItems;
+  const footerItems = [
+    { label: 'Notification centre', href: ROUTES.notifications, icon: Bell },
+    { label: 'Settings', href: ROUTES.settings, icon: Settings },
+    { label: 'Public campus home', href: ROUTES.home, icon: Home },
+  ].filter((item) => !visibleNavItems.some((navItem) => navItem.href === item.href));
+  const mobileDrawerOpen = mobileOpen && !isDesktop;
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const updateViewport = () => {
+      setIsDesktop(mediaQuery.matches);
+      if (mediaQuery.matches) setMobileOpen(false);
+    };
+
+    updateViewport();
+    mediaQuery.addEventListener('change', updateViewport);
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+
+    const focusable = Array.from(
+      sidebar.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeMenuButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (!window.matchMedia('(min-width: 1024px)').matches) {
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+  }, [mobileDrawerOpen]);
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -49,12 +114,12 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:flex">
+    <div className="workspace-shell min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:flex">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      {mobileOpen ? (
+      {mobileDrawerOpen ? (
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
@@ -63,18 +128,24 @@ export function AppShell({
       ) : null}
 
       <aside
+        ref={sidebarRef}
         id="workspace-sidebar"
         aria-label="Workspace navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col justify-between border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        aria-hidden={!isDesktop && !mobileOpen}
+        aria-modal={mobileDrawerOpen || undefined}
+        role={mobileDrawerOpen ? 'dialog' : undefined}
+        inert={!isDesktop && !mobileOpen}
+        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col overflow-hidden border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 pb-4">
             <Link to={ROUTES.home} className="rounded-xl">
               <BrandMark subtitle={roleLabel} />
             </Link>
             <button
+              ref={closeMenuButtonRef}
               type="button"
               aria-label="Close navigation menu"
               onClick={() => setMobileOpen(false)}
@@ -84,12 +155,20 @@ export function AppShell({
             </button>
           </div>
 
-          <nav aria-label="Role sections" className="mt-5 space-y-1">
-            {navItems.map((item) => {
+          <nav
+            aria-label="Role sections"
+            className="mt-5 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1"
+          >
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isHash = item.href.startsWith('#');
+              const isActive = isHash
+                ? hash === item.href
+                : item.href.split('#')[0] === pathname &&
+                  (!item.href.includes('#') || item.href.endsWith(hash));
+              const isCurrent = isActive || (!roleNavigation && item.active);
               const baseClass = `flex min-h-10 items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                item.active
+                isCurrent
                   ? 'border border-white/20 bg-white/12 text-white'
                   : 'border border-transparent text-white/70 hover:bg-white/6 hover:text-white'
               }`;
@@ -100,7 +179,7 @@ export function AppShell({
                     <Icon
                       aria-hidden="true"
                       className={`h-4 w-4 ${
-                        item.active ? 'text-[var(--accent-amber)]' : 'text-white/55'
+                        isCurrent ? 'text-[var(--accent-amber)]' : 'text-white/55'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -119,6 +198,7 @@ export function AppShell({
                     key={item.href + item.label}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
+                    aria-current={isCurrent ? 'page' : undefined}
                     className={baseClass}
                   >
                     {content}
@@ -131,6 +211,7 @@ export function AppShell({
                   key={item.href + item.label}
                   to={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={isCurrent ? 'page' : undefined}
                   className={baseClass}
                 >
                   {content}
@@ -140,38 +221,34 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-white/10 pt-4">
+        <div className="shrink-0 space-y-3 border-t border-white/10 pt-4">
           <div className="space-y-1">
-            <Link
-              to={ROUTES.notifications}
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/8 hover:text-white"
-            >
-              <Bell aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Notification centre</span>
-            </Link>
-            <Link
-              to={ROUTES.settings}
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/8 hover:text-white"
-            >
-              <Settings aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Settings</span>
-            </Link>
-            <Link
-              to={ROUTES.home}
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-white/70 transition-colors hover:bg-white/8 hover:text-white"
-            >
-              <Home aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Public campus home</span>
-            </Link>
+            {footerItems.map(({ label, href, icon: Icon }) => {
+              const isCurrent = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  to={href}
+                  onClick={() => setMobileOpen(false)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isCurrent
+                      ? 'bg-white/12 text-white'
+                      : 'text-white/75 hover:bg-white/8 hover:text-white'
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
           </div>
 
           {user ? (
             <Link
               to={ROUTES.profile}
               onClick={() => setMobileOpen(false)}
+              aria-current={pathname === ROUTES.profile ? 'page' : undefined}
               className="glass-card-inset block rounded-xl p-3 transition-colors hover:border-white/30"
             >
               <div className="flex items-center gap-2.5">
@@ -217,11 +294,15 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#081217]/88 px-4 py-4 backdrop-blur-md sm:px-8">
+      <div
+        inert={!isDesktop && mobileOpen}
+        className="flex min-w-0 flex-1 flex-col"
+      >
+        <header className="workspace-header sticky top-0 z-30 border-b border-[#d8d3c7] bg-[#f3f0e7]/95 px-4 py-4 backdrop-blur-md sm:px-8">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <button
+                ref={mobileMenuButtonRef}
                 type="button"
                 aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
@@ -235,7 +316,7 @@ export function AppShell({
                 <p className="font-technical text-[10px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
                   {eyebrow}
                 </p>
-                <h1 className="font-display mt-0.5 text-2xl font-light tracking-[-0.025em] text-white sm:text-3xl">
+                <h1 className="font-display mt-0.5 text-2xl font-light tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">
                   {title}
                 </h1>
                 {subtitle ? (
@@ -256,7 +337,7 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          className="workspace-main mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-8 sm:py-8"
         >
           {children}
         </main>

@@ -18,6 +18,8 @@ import type {
   SemesterRequest,
   SessionRequest,
   SessionResponse,
+  StaffInvitationRequest,
+  StaffInvitationResponse,
   WindowRequest,
   WindowResponse,
 } from '../types/api';
@@ -150,6 +152,24 @@ export function fetchAdminUsers(page = 0, size = 5, signal?: AbortSignal) {
     size,
     signal,
   );
+}
+
+export async function createStaffInvitation(
+  payload: StaffInvitationRequest,
+): Promise<StaffInvitationResponse> {
+  try {
+    const response = await apiClient.post<StaffInvitationResponse>(
+      API_ENDPOINTS.admin.staffInvitations,
+      payload,
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function resendStaffInvitation(userId: string): Promise<void> {
+  return postJson(API_ENDPOINTS.admin.resendStaffInvitation(userId), {});
 }
 
 async function postJson<T>(url: string, body: T): Promise<void> {

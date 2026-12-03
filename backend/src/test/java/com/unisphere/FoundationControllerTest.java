@@ -7,7 +7,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -21,6 +24,8 @@ import com.unisphere.common.api.ApiExceptionHandler;
 import com.unisphere.common.api.FoundationController;
 import com.unisphere.security.SecurityConfiguration;
 import com.unisphere.identity.api.IdentityAuthorizationProvider;
+import com.unisphere.system.application.SystemSettingsService;
+import com.unisphere.system.infrastructure.SystemSettingsRepository.RuntimeSettings;
 
 @WebMvcTest({FoundationController.class, SecurityTestController.class})
 @Import({SecurityConfiguration.class, ApiExceptionHandler.class})
@@ -33,6 +38,15 @@ class FoundationControllerTest {
 
     @MockitoBean
     private IdentityAuthorizationProvider identityAuthorizationProvider;
+
+    @MockitoBean
+    private SystemSettingsService systemSettingsService;
+
+    @BeforeEach
+    void disableMaintenanceForFoundationTests() {
+        when(systemSettingsService.getRuntimeSettings()).thenReturn(
+                new RuntimeSettings(true, false, "Planned maintenance.", Instant.now()));
+    }
 
     @Test
     void rootReportsFoundationReady() throws Exception {

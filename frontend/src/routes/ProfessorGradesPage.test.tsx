@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../app/AuthContext';
@@ -25,8 +26,10 @@ vi.mock('../lib/professorApi', async () => {
   return {
     ...actual,
     fetchPublicOfferingsBatch: vi.fn(),
-    fetchProfessorTimetable: vi.fn(),
-    fetchSessionRoster: vi.fn(),
+    fetchOfferingGradebook: vi.fn(),
+    saveOfferingAssessments: vi.fn(),
+    saveOfferingDraftGrades: vi.fn(),
+    publishOfferingGrades: vi.fn(),
   };
 });
 
@@ -66,7 +69,8 @@ describe('ProfessorGradesPage', () => {
     });
   });
 
-  it('loads the permitted assigned roster and reports the missing grade-entry API without simulating a save', async () => {
+  it('loads assigned offering gradebook, saves draft grades, and publishes finalized grades', async () => {
+    const user = userEvent.setup();
     vi.mocked(professorApi.fetchPublicOfferingsBatch).mockResolvedValue({
       content: [
         {
@@ -88,40 +92,119 @@ describe('ProfessorGradesPage', () => {
       totalPages: 1,
     });
 
-    vi.mocked(professorApi.fetchProfessorTimetable).mockResolvedValue({
-      content: [
+    const initialGradebook = {
+      offeringId: 'off-1',
+      courseCode: 'CS301',
+      courseTitle: 'Distributed Systems',
+      sectionCode: 'A',
+      semesterName: 'Fall 2026',
+      totalWeightPercent: 100,
+      assessments: [
         {
-          id: 'sess-1',
+          id: 'a-1',
           offeringId: 'off-1',
-          resourceId: 'res-1',
-          professorId: 'prof-1',
-          courseCode: 'CS301',
-          courseTitle: 'Distributed Systems',
-          sectionCode: 'A',
-          title: 'Lecture 1',
-          startsAt: '2026-12-04T09:00:00Z',
-          endsAt: '2026-12-04T10:30:00Z',
-          resourceCode: 'RM-201',
-          resourceName: 'Main Auditorium',
-          resourceLocation: null,
+          title: 'Final Exam',
+          weightPercent: 100,
+          position: 0,
         },
       ],
-      page: 0,
-      size: 100,
-      totalElements: 1,
-      totalPages: 1,
-    });
+      students: [
+        {
+          enrollmentId: 'enr-1',
+          studentUserId: 'stu-1',
+          studentDisplayName: 'Ada Student',
+          enrollmentStatus: 'ENROLLED',
+          gradeStatus: 'UNGRADED',
+          finalScore: null,
+          passed: null,
+          note: null,
+          publishedAt: null,
+          updatedAt: null,
+          scores: [
+            {
+              assessmentId: 'a-1',
+              title: 'Final Exam',
+              weightPercent: 100,
+              score: null,
+            },
+          ],
+        },
+      ],
+    };
 
-    vi.mocked(professorApi.fetchSessionRoster).mockResolvedValue([
-      { id: 'stu-1', displayName: 'Alice Turing' },
-    ]);
+    vi.mocked(professorApi.fetchOfferingGradebook).mockResolvedValue(
+      initialGradebook,
+    );
+    vi.mocked(professorApi.saveOfferingDraftGrades).mockResolvedValue({
+      ...initialGradebook,
+      students: [
+        {
+          ...initialGradebook.students[0],
+          gradeStatus: 'DRAFT',
+          finalScore: 15.5,
+          passed: true,
+          scores: [
+            {
+              assessmentId: 'a-1',
+              title: 'Final Exam',
+              weightPercent: 100,
+              score: 15.5,
+            },
+          ],
+        },
+      ],
+    });
+    vi.mocked(professorApi.publishOfferingGrades).mockResolvedValue({
+      ...initialGradebook,
+      students: [
+        {
+          ...initialGradebook.students[0],
+          gradeStatus: 'PUBLISHED',
+          finalScore: 15.5,
+          passed: true,
+          publishedAt: '2026-12-03T09:00:00Z',
+          scores: [
+            {
+              assessmentId: 'a-1',
+              title: 'Final Exam',
+              weightPercent: 100,
+              score: 15.5,
+            },
+          ],
+        },
+      ],
+    });
 
     renderGradesPage();
 
+    const scoreInput = await screen.findByLabelText(/ada student final exam/i);
+    await user.type(scoreInput, '15.5');
+    await user.click(screen.getByRole('button', { name: /save drafts/i }));
+
+    await waitFor(() => {
+      expect(professorApi.saveOfferingDraftGrades).toHaveBeenCalledWith(
+        'off-1',
+        {
+          grades: [
+            {
+              enrollmentId: 'enr-1',
+              scores: [{ assessmentId: 'a-1', score: 15.5 }],
+              note: null,
+            },
+          ],
+        },
+      );
+    });
     expect(
-      await screen.findByText(/Grade-entry API & grading rules not implemented/i),
+      await screen.findByText(/draft grades saved/i),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Alice Turing')).toBeInTheDocument();
-    expect(screen.getByText('Submission disabled (API missing)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /publish grades/i }));
+    await waitFor(() => {
+      expect(professorApi.publishOfferingGrades).toHaveBeenCalledWith('off-1');
+    });
+    expect(
+      await screen.findByText(/grades published to students and locked/i),
+    ).toBeInTheDocument();
   });
 });

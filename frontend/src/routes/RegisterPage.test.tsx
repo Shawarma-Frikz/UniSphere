@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '../lib/apiClient';
 import * as authApi from '../lib/authApi';
+import * as systemSettingsApi from '../lib/systemSettingsApi';
 import { RegisterPage } from './RegisterPage';
 
 vi.mock('../lib/authApi', async () => {
@@ -14,6 +15,16 @@ vi.mock('../lib/authApi', async () => {
   return {
     ...actual,
     registerAccount: vi.fn(),
+  };
+});
+
+vi.mock('../lib/systemSettingsApi', async () => {
+  const actual = await vi.importActual<
+    typeof import('../lib/systemSettingsApi')
+  >('../lib/systemSettingsApi');
+  return {
+    ...actual,
+    fetchPublicSystemSettings: vi.fn(),
   };
 });
 
@@ -37,6 +48,12 @@ function renderRegisterPage() {
 describe('RegisterPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(systemSettingsApi.fetchPublicSystemSettings).mockResolvedValue({
+      studentRegistrationEnabled: true,
+      maintenanceMode: false,
+      maintenanceMessage: 'Planned maintenance.',
+      updatedAt: '2026-12-01T08:00:00Z',
+    });
   });
 
   it('renders fields, password guidance, verification code notice, and sign-in link', () => {
@@ -206,5 +223,29 @@ describe('RegisterPage', () => {
     expect(
       screen.queryByText(/check your email for a verification code/i),
     ).not.toBeInTheDocument();
+  });
+
+  it('explains when student registration is disabled and prevents submission', async () => {
+    vi.mocked(systemSettingsApi.fetchPublicSystemSettings).mockResolvedValue({
+      studentRegistrationEnabled: false,
+      maintenanceMode: false,
+      maintenanceMessage: 'Planned maintenance.',
+      updatedAt: '2026-12-01T08:00:00Z',
+    });
+
+    renderRegisterPage();
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Student registration is closed',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Sign in to UniSphere' }),
+    ).toHaveAttribute('href', '/login');
+    expect(
+      screen.queryByRole('button', { name: /create student account/i }),
+    ).not.toBeInTheDocument();
+    expect(authApi.registerAccount).not.toHaveBeenCalled();
   });
 });

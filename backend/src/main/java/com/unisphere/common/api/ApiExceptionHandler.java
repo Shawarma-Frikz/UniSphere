@@ -26,6 +26,7 @@ import com.unisphere.enrollment.application.EnrollmentException;
 import com.unisphere.scheduling.application.SchedulingException;
 import com.unisphere.communication.application.CommunicationException;
 import com.unisphere.complaints.application.ComplaintException;
+import com.unisphere.grading.application.GradingException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -73,6 +74,13 @@ public class ApiExceptionHandler {
     ResponseEntity<ProblemDetail> complaint(ComplaintException exception, HttpServletRequest request) {
         ProblemDetail problem=problem(exception.status(),exception.status().getReasonPhrase(),exception.code(),request);
         problem.setDetail(exception.safeDetail());return ResponseEntity.status(exception.status()).body(problem);
+    }
+
+    @ExceptionHandler(GradingException.class)
+    ResponseEntity<ProblemDetail> grading(GradingException exception, HttpServletRequest request) {
+        ProblemDetail problem = problem(exception.status(), exception.status().getReasonPhrase(), exception.code(), request);
+        problem.setDetail(exception.safeDetail());
+        return ResponseEntity.status(exception.status()).body(problem);
     }
 
     @ExceptionHandler(RateLimitExceededException.class)

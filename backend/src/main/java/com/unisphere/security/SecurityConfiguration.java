@@ -30,11 +30,15 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -42,6 +46,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.unisphere.common.api.RequestIdFilter;
 import com.unisphere.identity.api.IdentityAuthorizationProvider;
 import com.unisphere.identity.api.IdentityAuthorizationProvider.AuthorizationSnapshot;
+import com.unisphere.system.application.SystemSettingsService;
+import com.unisphere.system.infrastructure.SystemSettingsRepository.RuntimeSettings;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
@@ -52,6 +58,7 @@ public class SecurityConfiguration {
     SecurityFilterChain apiSecurityFilterChain(HttpSecurity http,
             @Qualifier("corsConfigurationSource") CorsConfigurationSource cors,
             JwtDecoder jwtDecoder, ObjectMapper objectMapper, IdentityAuthorizationProvider authorizationProvider,
+            SystemSettingsService systemSettingsService,
             @Value("${identity.cookies.secure:false}") boolean secureCookies) throws Exception {
         RequestIdFilter requestIdFilter = new RequestIdFilter();
         CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
@@ -67,7 +74,8 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/v1", "/api/v1/auth/register", "/api/v1/auth/verify-email",
                         "/api/v1/auth/verification/resend", "/api/v1/auth/login",
                         "/api/v1/auth/password-reset/request", "/api/v1/auth/password-reset/confirm",
-                        "/api/v1/auth/csrf", "/api/v1/auth/refresh", "/api/v1/auth/logout",
+                        "/api/v1/auth/staff-invitation/complete", "/api/v1/auth/csrf",
+                        "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/system/settings",
                         "/actuator/health", "/actuator/health/**",
                         "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                 .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("SUPER_ADMIN")
@@ -86,7 +94,9 @@ public class SecurityConfiguration {
             .exceptionHandling(errors -> errors.accessDeniedHandler((request, response, exception) ->
                     writeProblem(objectMapper, request, response, HttpStatus.FORBIDDEN, "Forbidden",
                             "ACCESS_DENIED", "You do not have permission to perform this action.")))
-            .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new MaintenanceModeFilter(systemSettingsService, objectMapper),
+                    BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 
@@ -153,5 +163,46 @@ public class SecurityConfiguration {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         mapper.writeValue(response.getOutputStream(), problem);
+    }
+
+    private static final class MaintenanceModeFilter extends OncePerRequestFilter {
+        private final SystemSettingsService systemSettingsService;
+        private final ObjectMapper objectMapper;
+
+        private MaintenanceModeFilter(SystemSettingsService systemSettingsService, ObjectMapper objectMapper) {
+            this.systemSettingsService = systemSettingsService;
+            this.objectMapper = objectMapper;
+        }
+
+        @Override
+        protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest request,
+                jakarta.servlet.http.HttpServletResponse response,
+                jakarta.servlet.FilterChain filterChain) throws java.io.IOException, jakarta.servlet.ServletException {
+            RuntimeSettings settings = systemSettingsService.getRuntimeSettings();
+            if (!settings.maintenanceMode() || isAlwaysAvailable(request) || isSuperAdmin()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            writeProblem(objectMapper, request, response, HttpStatus.SERVICE_UNAVAILABLE,
+                    "Service unavailable", "MAINTENANCE_MODE", settings.maintenanceMessage());
+        }
+
+        private static boolean isAlwaysAvailable(jakarta.servlet.http.HttpServletRequest request) {
+            String path = request.getRequestURI().substring(request.getContextPath().length());
+            return "OPTIONS".equalsIgnoreCase(request.getMethod())
+                    || path.equals("/api/v1")
+                    || path.equals("/api/v1/system/settings")
+                    || path.startsWith("/api/v1/auth/")
+                    || ("GET".equalsIgnoreCase(request.getMethod()) && path.startsWith("/api/v1/catalogue/"))
+                    || path.equals("/actuator/health")
+                    || path.startsWith("/actuator/health/");
+        }
+
+        private static boolean isSuperAdmin() {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            return authentication != null && authentication.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .anyMatch("ROLE_SUPER_ADMIN"::equals);
+        }
     }
 }

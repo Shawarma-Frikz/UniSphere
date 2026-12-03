@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Loader2, MailCheck, ShieldAlert } from 'lucid
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
+import { useQuery } from '@tanstack/react-query';
 import { ROUTES } from '../app/routes';
 import { ActionLink } from '../components/ActionLink';
 import { PasswordField } from '../components/PasswordField';
@@ -12,6 +13,10 @@ import { StatusBadge } from '../components/StatusBadge';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { ApiClientError, normalizeApiError } from '../lib/apiClient';
 import { registerAccount } from '../lib/authApi';
+import {
+  fetchPublicSystemSettings,
+  systemSettingsQueryKeys,
+} from '../lib/systemSettingsApi';
 
 const textEncoder = new TextEncoder();
 
@@ -54,6 +59,12 @@ function toSafeRegisterError(error: ApiClientError): string {
   if (error.status === 429) {
     return 'Too many registration attempts were made. Wait a moment before trying again.';
   }
+  if (error.code === 'REGISTRATION_DISABLED') {
+    return 'New student registration is currently disabled by the university.';
+  }
+  if (error.code === 'MAINTENANCE_MODE') {
+    return error.message;
+  }
   if (error.status === 503) {
     return 'Registration is temporarily unavailable while security checks recover. Try again shortly.';
   }
@@ -65,6 +76,16 @@ function toSafeRegisterError(error: ApiClientError): string {
 
 export function RegisterPage() {
   const [submittedEmail, setSubmittedEmail] = useState<string>('');
+  const settingsQuery = useQuery({
+    queryKey: systemSettingsQueryKeys.public,
+    queryFn: ({ signal }) => fetchPublicSystemSettings(signal),
+    staleTime: 15_000,
+  });
+  const registrationClosed = Boolean(
+    settingsQuery.data &&
+      (settingsQuery.data.maintenanceMode ||
+        !settingsQuery.data.studentRegistrationEnabled),
+  );
 
   const {
     register,
@@ -140,7 +161,34 @@ export function RegisterPage() {
         </div>
       }
     >
-      {registerMutation.isSuccess && registerMutation.data ? (
+      {settingsQuery.isError ? (
+        <p role="status" className="mb-4 text-xs text-[#fae2b4]">
+          Registration availability could not be checked. The server will
+          confirm whether registration is open when you submit.
+        </p>
+      ) : null}
+
+      {registrationClosed ? (
+        <section
+          role="status"
+          className="glass-panel space-y-3 rounded-2xl p-5"
+        >
+          <StatusBadge tone="brass" label="Registration unavailable" />
+          <h2 className="font-display text-2xl font-medium text-white">
+            {settingsQuery.data?.maintenanceMode
+              ? 'UniSphere is under maintenance'
+              : 'Student registration is closed'}
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {settingsQuery.data?.maintenanceMode
+              ? settingsQuery.data.maintenanceMessage
+              : 'New student accounts are not being accepted right now. You can still sign in to an existing account.'}
+          </p>
+          <ActionLink to={ROUTES.login} variant="secondary">
+            Sign in to UniSphere
+          </ActionLink>
+        </section>
+      ) : registerMutation.isSuccess && registerMutation.data ? (
         <div role="status" aria-live="polite" className="space-y-5">
           <div className="flex items-center justify-between gap-2">
             <StatusBadge

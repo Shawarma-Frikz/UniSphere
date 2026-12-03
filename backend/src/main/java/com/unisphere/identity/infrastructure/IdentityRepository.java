@@ -15,6 +15,7 @@ import com.unisphere.identity.domain.OtpChallenge;
 import com.unisphere.identity.domain.OtpPurpose;
 import com.unisphere.identity.domain.RefreshSession;
 import com.unisphere.identity.domain.SecurityEvent;
+import com.unisphere.identity.domain.StaffInvitationChallenge;
 
 @Repository
 public class IdentityRepository {
@@ -56,6 +57,24 @@ public class IdentityRepository {
         String marks = String.join(",", java.util.Collections.nCopies(roles.size(), "?"));
         return jdbc.query("SELECT DISTINCT u.id,u.email,u.display_name FROM identity_users u JOIN identity_user_roles r ON r.user_id=u.id WHERE u.status='ACTIVE' AND u.email_verified_at IS NOT NULL AND r.role_name IN ("+marks+") ORDER BY u.id",
                 (rs,n)->new com.unisphere.identity.api.IdentityDirectory.UserContact(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),Set.of()),roles.toArray());
+    }
+
+    public List<com.unisphere.identity.api.IdentityDirectory.UserContact> activeContactsWithRolePermission(
+            Set<String> roles, String permissionCode) {
+        if (roles.isEmpty()) return List.of();
+        String roleMarks = String.join(",", java.util.Collections.nCopies(roles.size(), "?"));
+        List<Object> parameters = new java.util.ArrayList<>(roles);
+        parameters.add(permissionCode);
+        return jdbc.query("""
+                SELECT DISTINCT u.id, u.email, u.display_name
+                FROM identity_users u
+                JOIN identity_user_roles r ON r.user_id=u.id
+                JOIN identity_role_permissions rp ON rp.role_name=r.role_name
+                WHERE u.status='ACTIVE' AND u.email_verified_at IS NOT NULL
+                    AND r.role_name IN (""" + roleMarks + ") AND rp.permission_code=? ORDER BY u.id",
+                (rs,n)->new com.unisphere.identity.api.IdentityDirectory.UserContact(
+                        rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),Set.of()),
+                parameters.toArray());
     }
 
     public boolean isActiveVerifiedAdmin(UUID id) {
@@ -138,6 +157,16 @@ public class IdentityRepository {
                 Timestamp.from(verifiedAt), Timestamp.from(verifiedAt), userId);
     }
 
+    public int completeStaffInvitation(UUID userId, String passwordHash, Instant completedAt) {
+        return jdbc.update("""
+                UPDATE identity_users
+                SET password_hash = ?, password_changed_at = ?, status = 'ACTIVE',
+                    email_verified_at = ?, updated_at = ?, version = version + 1
+                WHERE id = ? AND status = 'PENDING_VERIFICATION' AND email_verified_at IS NULL
+                """, passwordHash, Timestamp.from(completedAt), Timestamp.from(completedAt),
+                Timestamp.from(completedAt), userId);
+    }
+
     public int updatePassword(UUID userId, String passwordHash, Instant now) {
         return jdbc.update("UPDATE identity_users SET password_hash = ?, password_changed_at = ?, updated_at = ?, version = version + 1 WHERE id = ?",
                 passwordHash, Timestamp.from(now), Timestamp.from(now), userId);
@@ -196,6 +225,48 @@ public class IdentityRepository {
     public void consumeOtp(UUID challengeId, Instant at) {
         jdbc.update("UPDATE identity_otp_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL",
                 Timestamp.from(at), challengeId);
+    }
+
+    public void createStaffInvitation(UUID id, UUID userId, String codeHash, Instant createdAt, Instant expiresAt) {
+        jdbc.update("""
+                INSERT INTO identity_staff_invitation_challenges
+                    (id, user_id, code_hash, created_at, expires_at)
+                VALUES (?, ?, ?, ?, ?)
+                """, id, userId, codeHash, Timestamp.from(createdAt), Timestamp.from(expiresAt));
+    }
+
+    public void invalidateStaffInvitations(UUID userId, Instant at) {
+        jdbc.update("""
+                UPDATE identity_staff_invitation_challenges SET consumed_at = ?
+                WHERE user_id = ? AND consumed_at IS NULL
+                """, Timestamp.from(at), userId);
+    }
+
+    public Optional<StaffInvitationChallenge> latestStaffInvitationForUpdate(UUID userId) {
+        return jdbc.query("""
+                SELECT * FROM identity_staff_invitation_challenges
+                WHERE user_id = ? ORDER BY created_at DESC LIMIT 1 FOR UPDATE
+                """, (rs, rowNum) -> {
+            Timestamp consumed = rs.getTimestamp("consumed_at");
+            return new StaffInvitationChallenge(rs.getObject("id", UUID.class),
+                    rs.getObject("user_id", UUID.class), rs.getString("code_hash"),
+                    rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("expires_at").toInstant(),
+                    rs.getInt("attempts"), consumed == null ? null : consumed.toInstant());
+        }, userId).stream().findFirst();
+    }
+
+    public void incrementStaffInvitationAttempts(UUID challengeId) {
+        jdbc.update("""
+                UPDATE identity_staff_invitation_challenges SET attempts = attempts + 1
+                WHERE id = ? AND consumed_at IS NULL
+                """, challengeId);
+    }
+
+    public void consumeStaffInvitation(UUID challengeId, Instant at) {
+        jdbc.update("""
+                UPDATE identity_staff_invitation_challenges SET consumed_at = ?
+                WHERE id = ? AND consumed_at IS NULL
+                """, Timestamp.from(at), challengeId);
     }
 
     public void insertRefreshSession(RefreshSession session, String userAgent, String clientIp) {

@@ -36,6 +36,19 @@ public final class IdentityDtos {
             @NotBlank @Pattern(regexp = "[0-9]{6}") String code,
             @NotBlank @Size(min = 12, max = 72) String newPassword) {}
 
+    public record CompleteStaffInvitationRequest(
+            @NotBlank @Email @Size(max = 320) String email,
+            @NotBlank @Pattern(regexp = "[0-9]{6}") String code,
+            @NotBlank @Size(min = 12, max = 72) String newPassword) {}
+
+    public record StaffInvitationRequest(
+            @NotBlank @Email @Size(max = 320) String email,
+            @NotBlank @Size(min = 2, max = 160) String displayName,
+            @NotBlank @Size(max = 48) String role) {}
+
+    public record StaffInvitationResponse(
+            UUID userId, String email, String displayName, String role, AccountStatus status) {}
+
     public record UpdateProfileRequest(
             @NotBlank @Size(min = 2, max = 160) String displayName,
             @Size(max = 1000) String bio,

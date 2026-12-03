@@ -10,8 +10,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +24,10 @@ import com.unisphere.identity.domain.OtpChallenge;
 import com.unisphere.identity.domain.OtpPurpose;
 import com.unisphere.identity.domain.RefreshSession;
 import com.unisphere.identity.domain.SecurityEvent;
+import com.unisphere.identity.domain.StaffInvitationChallenge;
 import com.unisphere.identity.infrastructure.IdentityRepository;
+import com.unisphere.system.application.SystemSettingsService;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class IdentityService {
@@ -29,41 +35,48 @@ public class IdentityService {
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final long RATE_WINDOW_SECONDS = 900;
+    private static final Logger LOGGER = LoggerFactory.getLogger(IdentityService.class);
 
     private final IdentityRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService tokenService;
     private final IdentityEmailSender emailSender;
     private final IdentityRateLimiter rateLimiter;
+    private final SystemSettingsService systemSettingsService;
     private final Clock clock;
     private final int otpExpiryMinutes;
     private final int otpResendSeconds;
     private final int otpMaxAttempts;
     private final long refreshTokenDays;
+    private final String frontendUrl;
     private final String dummyPasswordHash;
 
     public IdentityService(IdentityRepository repository, PasswordEncoder passwordEncoder,
             JwtTokenService tokenService, IdentityEmailSender emailSender, IdentityRateLimiter rateLimiter,
-            Clock clock,
+            SystemSettingsService systemSettingsService, Clock clock,
             @Value("${identity.otp.expiry-minutes:5}") int otpExpiryMinutes,
             @Value("${identity.otp.resend-seconds:60}") int otpResendSeconds,
             @Value("${identity.otp.max-attempts:5}") int otpMaxAttempts,
-            @Value("${security.jwt.refresh-token-days:30}") long refreshTokenDays) {
+            @Value("${security.jwt.refresh-token-days:30}") long refreshTokenDays,
+            @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
         this.rateLimiter = rateLimiter;
+        this.systemSettingsService = systemSettingsService;
         this.clock = clock;
         this.otpExpiryMinutes = otpExpiryMinutes;
         this.otpResendSeconds = otpResendSeconds;
         this.otpMaxAttempts = otpMaxAttempts;
         this.refreshTokenDays = refreshTokenDays;
+        this.frontendUrl = frontendUrl.replaceAll("/+$", "");
         this.dummyPasswordHash = passwordEncoder.encode("login-placeholder-" + UUID.randomUUID());
     }
 
     @Transactional
     public void register(String emailInput, String password, String displayName, String clientIp) {
+        requireStudentRegistrationAvailable();
         String email = normalizeEmail(emailInput);
         checkEmail(email);
         validatePassword(password);
@@ -77,6 +90,74 @@ public class IdentityService {
         repository.assignRole(userId, "STUDENT");
         repository.recordSecurityEvent(null, userId, "REGISTRATION_STARTED", null, now);
         issueOtp(userId, email, OtpPurpose.EMAIL_VERIFICATION);
+    }
+
+    @Transactional
+    public IdentityUser inviteStaff(UUID actorId, String emailInput, String displayNameInput,
+            String roleInput, String clientIp) {
+        String email = normalizeEmail(emailInput);
+        checkEmail(email);
+        String displayName = displayNameInput == null ? "" : displayNameInput.trim();
+        if (displayName.length() < 2 || displayName.length() > 160) {
+            throw badRequest("INVALID_DISPLAY_NAME", "Display name must contain 2 to 160 characters.");
+        }
+        String role = roleInput == null ? "" : roleInput.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of("ADMIN", "PROFESSOR").contains(role)) {
+            throw badRequest("INVALID_STAFF_ROLE", "Staff invitations may only create ADMIN or PROFESSOR accounts.");
+        }
+        rateLimiter.check("staff-invitation-send", email, clientIp, 3, 10, RATE_WINDOW_SECONDS);
+        if (repository.findByEmail(email).isPresent()) {
+            throw conflict("EMAIL_ALREADY_REGISTERED", "An account already exists for this email address.");
+        }
+
+        Instant now = clock.instant();
+        UUID userId = UUID.randomUUID();
+        String unusablePassword = "invitation-placeholder-" + UUID.randomUUID();
+        try {
+            repository.insertUser(userId, email, displayName, passwordEncoder.encode(unusablePassword),
+                    AccountStatus.PENDING_VERIFICATION, null, now);
+        } catch (DuplicateKeyException exception) {
+            throw conflict("EMAIL_ALREADY_REGISTERED", "An account already exists for this email address.");
+        }
+        repository.assignRole(userId, role);
+        IdentityUser invitedUser = repository.findById(userId).orElseThrow(IdentityService::notFound);
+        issueStaffInvitation(invitedUser);
+        repository.recordSecurityEvent(actorId, userId, "STAFF_INVITATION_SENT", "role=" + role, now);
+        return invitedUser;
+    }
+
+    @Transactional
+    public void resendStaffInvitation(UUID actorId, UUID targetId, String clientIp) {
+        IdentityUser target = repository.findById(targetId).orElseThrow(IdentityService::notFound);
+        if (target.status() != AccountStatus.PENDING_VERIFICATION || target.emailVerifiedAt() != null
+                || !isStaffAccount(target)) {
+            throw notFound();
+        }
+        rateLimiter.check("staff-invitation-send", target.email(), clientIp, 3, 10, RATE_WINDOW_SECONDS);
+        issueStaffInvitation(target);
+        repository.recordSecurityEvent(actorId, targetId, "STAFF_INVITATION_RESENT",
+                "roles=" + String.join(",", target.roles().stream().sorted().toList()), clock.instant());
+    }
+
+    @Transactional(noRollbackFor = IdentityException.class)
+    public void completeStaffInvitation(String emailInput, String code, String newPassword, String clientIp) {
+        String email = normalizeEmail(emailInput);
+        checkEmail(email);
+        validatePassword(newPassword);
+        rateLimiter.check("staff-invitation-complete", email, clientIp, 10, 300, RATE_WINDOW_SECONDS);
+        IdentityUser user = repository.findByEmail(email).orElse(null);
+        StaffInvitationChallenge challenge = user == null ? null
+                : repository.latestStaffInvitationForUpdate(user.id()).orElse(null);
+        validateStaffInvitation(user, challenge, code);
+
+        Instant now = clock.instant();
+        String passwordHash = passwordEncoder.encode(newPassword);
+        if (repository.completeStaffInvitation(user.id(), passwordHash, now) != 1) {
+            throw badRequest("INVALID_OR_EXPIRED_INVITATION", INVALID_OTP);
+        }
+        repository.consumeStaffInvitation(challenge.id(), now);
+        repository.recordSecurityEvent(null, user.id(), "STAFF_INVITATION_ACCEPTED",
+                "roles=" + String.join(",", user.roles().stream().sorted().toList()), now);
     }
 
     @Transactional
@@ -275,8 +356,11 @@ public class IdentityService {
         if (normalized.stream().anyMatch(code -> !repository.permissionExists(code))) {
             throw badRequest("INVALID_PERMISSION", "The requested permission set contains an unknown permission.");
         }
-        if (role.equals("SUPER_ADMIN") && (!normalized.contains("USER_ROLE_ASSIGN") || !normalized.contains("ROLE_PERMISSION_ASSIGN"))) {
-            throw conflict("SUPER_ADMIN_RECOVERY_PERMISSION_REQUIRED", "Super administrators must retain user-role and role-permission management permissions.");
+        Set<String> requiredSuperAdminPermissions = Set.of(
+                "USER_ROLE_ASSIGN", "ROLE_PERMISSION_ASSIGN", "USER_CREATE", "SYSTEM_CONFIGURATION_MANAGE");
+        if (role.equals("SUPER_ADMIN") && !normalized.containsAll(requiredSuperAdminPermissions)) {
+            throw conflict("SUPER_ADMIN_RECOVERY_PERMISSION_REQUIRED",
+                    "Super administrators must retain user, role, and system-configuration management permissions.");
         }
         repository.replaceRolePermissions(role, normalized);
         repository.recordSecurityEvent(actorId, null, "ROLE_PERMISSIONS_CHANGED", "role=" + role, clock.instant());
@@ -305,6 +389,65 @@ public class IdentityService {
         } catch (MailException exception) {
             repository.recordSecurityEvent(null, userId, "EMAIL_DELIVERY_FAILED", "purpose=" + purpose.name(), now);
         }
+    }
+
+    private void issueStaffInvitation(IdentityUser user) {
+        Instant now = clock.instant();
+        String code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
+        repository.invalidateStaffInvitations(user.id(), now);
+        repository.createStaffInvitation(UUID.randomUUID(), user.id(),
+                tokenService.hashOtp(user.id(), OtpPurpose.STAFF_INVITATION, code),
+                now, now.plus(Duration.ofMinutes(otpExpiryMinutes)));
+        String invitationUrl = UriComponentsBuilder.fromUriString(frontendUrl)
+                .path("/accept-invitation")
+                .queryParam("email", user.email())
+                .build()
+                .encode()
+                .toUriString();
+        String role = user.roles().stream().filter(roleName -> Set.of("ADMIN", "PROFESSOR").contains(roleName))
+                .sorted().findFirst().orElseThrow(IdentityService::notFound);
+        try {
+            emailSender.sendStaffInvitation(user.email(), user.displayName(), role, code,
+                    invitationUrl, otpExpiryMinutes);
+        } catch (MailException exception) {
+            LOGGER.warn("Staff invitation email delivery failed for account {}", user.id(), exception);
+            throw new IdentityException(HttpStatus.SERVICE_UNAVAILABLE, "INVITATION_EMAIL_UNAVAILABLE",
+                    "The invitation email could not be delivered. The account was not created; try again shortly.");
+        }
+    }
+
+    private void validateStaffInvitation(IdentityUser user, StaffInvitationChallenge challenge, String code) {
+        Instant now = clock.instant();
+        if (user == null || user.status() != AccountStatus.PENDING_VERIFICATION
+                || user.emailVerifiedAt() != null || !isStaffAccount(user)
+                || challenge == null || !user.id().equals(challenge.userId())
+                || challenge.consumedAt() != null || challenge.attempts() >= otpMaxAttempts
+                || !challenge.expiresAt().isAfter(now)) {
+            throw badRequest("INVALID_OR_EXPIRED_INVITATION", INVALID_OTP);
+        }
+        if (!tokenService.matchesOtp(user.id(), OtpPurpose.STAFF_INVITATION, code, challenge.codeHash())) {
+            repository.incrementStaffInvitationAttempts(challenge.id());
+            if (challenge.attempts() + 1 >= otpMaxAttempts) {
+                repository.consumeStaffInvitation(challenge.id(), now);
+            }
+            throw badRequest("INVALID_OR_EXPIRED_INVITATION", INVALID_OTP);
+        }
+    }
+
+    private void requireStudentRegistrationAvailable() {
+        var settings = systemSettingsService.getRuntimeSettings();
+        if (settings.maintenanceMode()) {
+            throw new IdentityException(HttpStatus.SERVICE_UNAVAILABLE, "MAINTENANCE_MODE",
+                    settings.maintenanceMessage());
+        }
+        if (!settings.studentRegistrationEnabled()) {
+            throw new IdentityException(HttpStatus.SERVICE_UNAVAILABLE, "REGISTRATION_DISABLED",
+                    "New student registration is currently disabled by the university.");
+        }
+    }
+
+    private static boolean isStaffAccount(IdentityUser user) {
+        return user.roles().stream().anyMatch(role -> Set.of("ADMIN", "PROFESSOR").contains(role));
     }
 
     private boolean cooldownElapsed(UUID userId, OtpPurpose purpose) {

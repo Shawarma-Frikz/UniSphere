@@ -2,6 +2,7 @@ import { apiClient, clearCachedCsrfToken, normalizeApiError } from './apiClient'
 import { API_ENDPOINTS } from './endpoints';
 import type {
   CurrentUserResponse,
+  CompleteStaffInvitationRequest,
   EmailRequest,
   LoginRequest,
   PasswordResetRequest,
@@ -67,6 +68,17 @@ export async function confirmPasswordReset(
 ): Promise<void> {
   try {
     await apiClient.post(API_ENDPOINTS.auth.passwordResetConfirm, payload);
+    clearCachedCsrfToken();
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function completeStaffInvitation(
+  payload: CompleteStaffInvitationRequest,
+): Promise<void> {
+  try {
+    await apiClient.post(API_ENDPOINTS.auth.staffInvitationComplete, payload);
     clearCachedCsrfToken();
   } catch (error) {
     throw normalizeApiError(error);

@@ -5,6 +5,7 @@ import {
   apiClient,
   clearCachedCsrfToken,
   normalizeApiError,
+  registerAuthInterceptors,
 } from './apiClient';
 
 describe('normalizeApiError', () => {
@@ -121,5 +122,48 @@ describe('apiClient 403 CSRF retry', () => {
     const res = await apiClient.post('/enrollments', { offeringId: 'off-1' });
     expect(res.status).toBe(201);
     expect(postCalls).toBe(2);
+  });
+});
+
+describe('apiClient public system status', () => {
+  const originalAdapter = apiClient.defaults.adapter;
+
+  afterEach(() => {
+    apiClient.defaults.adapter = originalAdapter;
+    registerAuthInterceptors({
+      getAccessToken: () => null,
+      refreshAccessToken: async () => null,
+    });
+    vi.restoreAllMocks();
+  });
+
+  it('does not send stale bearer tokens or try session refresh for public status', async () => {
+    const refreshAccessToken = vi.fn(async () => null);
+    registerAuthInterceptors({
+      getAccessToken: () => 'stale-access-token',
+      refreshAccessToken,
+    });
+    apiClient.defaults.adapter = async (config) => {
+      expect(config.url).toBe('/system/settings');
+      expect(config.headers.get('Authorization')).toBeUndefined();
+      throw new AxiosError(
+        'Unauthorized',
+        'ERR_BAD_REQUEST',
+        config,
+        undefined,
+        {
+          status: 401,
+          statusText: 'Unauthorized',
+          headers: new AxiosHeaders(),
+          config,
+          data: { detail: 'Unauthorized' },
+        },
+      );
+    };
+
+    await expect(apiClient.get('/system/settings')).rejects.toThrow(
+      'Unauthorized',
+    );
+    expect(refreshAccessToken).not.toHaveBeenCalled();
   });
 });

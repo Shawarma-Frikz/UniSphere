@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.unisphere.identity.application.IdentityService;
 import com.unisphere.identity.application.IdentityService.TokenPair;
 import com.unisphere.identity.api.IdentityDtos.CsrfResponse;
+import com.unisphere.identity.api.IdentityDtos.CompleteStaffInvitationRequest;
 import com.unisphere.identity.api.IdentityDtos.EmailRequest;
 import com.unisphere.identity.api.IdentityDtos.LoginRequest;
 import com.unisphere.identity.api.IdentityDtos.PasswordResetRequest;
@@ -113,6 +114,15 @@ public class AuthController {
             HttpServletRequest httpRequest, HttpServletResponse response) {
         identityService.resetPassword(request.email(), request.code(), request.newPassword(), httpRequest.getRemoteAddr());
         clearRefreshCookie(response);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/staff-invitation/complete")
+    @Operation(summary = "Accept a staff invitation and set the account password")
+    public ResponseEntity<Void> completeStaffInvitation(
+            @Valid @RequestBody CompleteStaffInvitationRequest request, HttpServletRequest httpRequest) {
+        identityService.completeStaffInvitation(request.email(), request.code(),
+                request.newPassword(), httpRequest.getRemoteAddr());
         return ResponseEntity.noContent().build();
     }
 

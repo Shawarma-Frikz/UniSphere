@@ -1,9 +1,12 @@
 package com.unisphere.identity.infrastructure;
 
+import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
+import com.unisphere.common.email.EmailTemplateRenderer;
+import com.unisphere.common.email.EmailTemplateRenderer.RenderedEmail;
 import com.unisphere.identity.application.IdentityEmailSender;
 
 @Component
@@ -18,22 +21,35 @@ public class SmtpIdentityEmailSender implements IdentityEmailSender {
 
     @Override
     public void sendVerificationCode(String email, String code) {
-        send(email, "UniSphere email verification", "Your verification code is " + code
-                + ". It expires in 5 minutes. If you did not request this, ignore this message.");
+        send(email, "UniSphere email verification",
+                EmailTemplateRenderer.verificationCode(code, 5));
     }
 
     @Override
     public void sendPasswordResetCode(String email, String code) {
-        send(email, "UniSphere password reset", "Your password reset code is " + code
-                + ". It expires in 5 minutes. If you did not request this, ignore this message.");
+        send(email, "UniSphere password reset",
+                EmailTemplateRenderer.passwordResetCode(code, 5));
     }
 
-    private void send(String email, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(email);
-        message.setSubject(subject);
-        message.setText(body);
-        mailSender.send(message);
+    @Override
+    public void sendStaffInvitation(String email, String displayName, String role, String code,
+            String invitationUrl, int expiryMinutes) {
+        send(email, "Your UniSphere staff account invitation",
+                EmailTemplateRenderer.staffInvitation(
+                        displayName, role, code, invitationUrl, expiryMinutes));
+    }
+
+    private void send(String email, String subject, RenderedEmail content) {
+        try {
+            var message = mailSender.createMimeMessage();
+            var helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(from);
+            helper.setTo(email);
+            helper.setSubject(subject);
+            helper.setText(content.plainText(), content.html());
+            mailSender.send(message);
+        } catch (jakarta.mail.MessagingException exception) {
+            throw new IllegalStateException("Could not compose UniSphere identity email.", exception);
+        }
     }
 }

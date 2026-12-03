@@ -11,6 +11,7 @@ import {
   KeyRound,
   LayoutDashboard,
   MessageSquareWarning,
+  MailPlus,
   RefreshCw,
   Users,
 } from 'lucide-react';
@@ -25,7 +26,9 @@ import type { WorkspaceNavItem } from '../layouts/AppShell';
 import { AuthLayout } from '../layouts/AuthLayout';
 import {
   adminQueryKeys,
+  createStaffInvitation,
   fetchAdminUsers,
+  resendStaffInvitation,
   updateAdminUserStatus,
 } from '../lib/adminApi';
 import { normalizeApiError } from '../lib/apiClient';
@@ -89,12 +92,23 @@ export function AdminUsersPage() {
       user?.roles.includes('SUPER_ADMIN'),
   );
   const isSuperAdmin = Boolean(user?.roles.includes('SUPER_ADMIN'));
+  const canCreateStaff = Boolean(
+    isSuperAdmin && user?.permissions.includes('USER_CREATE'),
+  );
 
   const [page, setPage] = useState(0);
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [invitationFeedback, setInvitationFeedback] = useState<string | null>(
+    null,
+  );
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffDisplayName, setStaffDisplayName] = useState('');
+  const [staffRole, setStaffRole] = useState<'ADMIN' | 'PROFESSOR'>(
+    'PROFESSOR',
+  );
 
   const usersQuery = useQuery({
     queryKey: adminQueryKeys.users(page, PAGE_SIZE),
@@ -113,6 +127,37 @@ export function AdminUsersPage() {
     onSuccess: (_data, variables) => {
       setFeedback(`Account status updated to ${variables.status}.`);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+    },
+  });
+
+  const invitationMutation = useMutation({
+    mutationFn: createStaffInvitation,
+    onSuccess: async (invitation) => {
+      setInvitationFeedback(
+        `${invitation.role} invitation sent to ${invitation.email}.`,
+      );
+      setStaffEmail('');
+      setStaffDisplayName('');
+      setSearchText('');
+      setStatusFilter('');
+      setRoleFilter(invitation.role);
+      setPage(0);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+    },
+  });
+
+  const resendInvitationMutation = useMutation({
+    mutationFn: resendStaffInvitation,
+    onSuccess: async (_data, userId) => {
+      const invitedAccount = usersQuery.data?.content.find(
+        (account) => account.id === userId,
+      );
+      setInvitationFeedback(
+        invitedAccount
+          ? `Invitation email resent to ${invitedAccount.email}.`
+          : 'Invitation email resent.',
+      );
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
   });
 
@@ -207,6 +252,90 @@ export function AdminUsersPage() {
             </div>
           </div>
 
+          {canCreateStaff ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                setInvitationFeedback(null);
+                invitationMutation.reset();
+                invitationMutation.mutate({
+                  email: staffEmail.trim(),
+                  displayName: staffDisplayName.trim(),
+                  role: staffRole,
+                });
+              }}
+              className="mt-5 border-t border-white/10 pt-5"
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-lg font-medium text-white">
+                    Invite an administrator or professor
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    They’ll receive a one-time setup code and choose their own
+                    password. Credentials are never shown to you.
+                  </p>
+                </div>
+                <StatusBadge tone="teal" label="USER_CREATE" />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_180px_auto]">
+                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                  <span>Full name</span>
+                  <input
+                    type="text"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={160}
+                    value={staffDisplayName}
+                    onChange={(event) => setStaffDisplayName(event.target.value)}
+                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
+                  />
+                </label>
+                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                  <span>Work email</span>
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={320}
+                    value={staffEmail}
+                    onChange={(event) => setStaffEmail(event.target.value)}
+                    className="min-h-10 w-full rounded-md border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
+                  />
+                </label>
+                <label className="space-y-1 text-xs text-[var(--text-secondary)]">
+                  <span>Staff role</span>
+                  <select
+                    value={staffRole}
+                    onChange={(event) =>
+                      setStaffRole(
+                        event.target.value === 'ADMIN' ? 'ADMIN' : 'PROFESSOR',
+                      )
+                    }
+                    className="min-h-10 w-full rounded-md border border-white/15 bg-[#0e1c23] px-3 text-sm text-white"
+                  >
+                    <option value="PROFESSOR">Professor</option>
+                    <option value="ADMIN">Administrator</option>
+                  </select>
+                </label>
+                <button
+                  type="submit"
+                  disabled={invitationMutation.isPending}
+                  className="mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#176b68] px-4 py-2 text-sm font-semibold text-white hover:bg-[#125956] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <MailPlus aria-hidden="true" className="h-4 w-4" />
+                  {invitationMutation.isPending ? 'Sending…' : 'Send invitation'}
+                </button>
+              </div>
+              {invitationMutation.isError ? (
+                <p role="alert" className="mt-3 text-xs text-[#803d2a]">
+                  {normalizeApiError(invitationMutation.error).message}
+                </p>
+              ) : null}
+            </form>
+          ) : null}
+
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <input
               type="search"
@@ -250,6 +379,25 @@ export function AdminUsersPage() {
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{feedback}</span>
+          </div>
+        ) : null}
+
+        {invitationFeedback ? (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-2xl border border-[#72c6b4]/40 bg-[#0f2b27]/75 p-4 text-sm text-[#d4f7ef]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{invitationFeedback}</span>
+          </div>
+        ) : null}
+
+        {resendInvitationMutation.isError ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-[#f0836d]/40 bg-[#361613]/75 p-4 text-xs text-[#ffd7ce]"
+          >
+            {normalizeApiError(resendInvitationMutation.error).message}
           </div>
         ) : null}
 
@@ -305,9 +453,34 @@ export function AdminUsersPage() {
                         tone={statusTone(account.status)}
                         label={account.status}
                       />
+                      {account.status === 'PENDING_VERIFICATION' &&
+                      account.roles.some((role) =>
+                        ['ADMIN', 'PROFESSOR'].includes(role),
+                      ) ? (
+                        <>
+                          <span className="text-[var(--text-secondary)]">
+                            Awaiting invitation acceptance
+                          </span>
+                          {canCreateStaff ? (
+                            <button
+                              type="button"
+                              disabled={resendInvitationMutation.isPending}
+                              onClick={() => {
+                                setInvitationFeedback(null);
+                                resendInvitationMutation.reset();
+                                resendInvitationMutation.mutate(account.id);
+                              }}
+                              className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs text-white disabled:opacity-50"
+                            >
+                              Resend invitation
+                            </button>
+                          ) : null}
+                        </>
+                      ) : null}
                       {canUpdateStatus && !isSelf ? (
                         <>
-                          {account.status !== 'ACTIVE' ? (
+                          {(account.status === 'LOCKED' ||
+                            account.status === 'DISABLED') ? (
                             <button
                               type="button"
                               disabled={statusMutation.isPending}

@@ -11,6 +11,101 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
+export interface AssessmentResponse {
+  id: string;
+  offeringId: string;
+  title: string;
+  weightPercent: number;
+  position: number;
+}
+
+export interface StudentAssessmentScoreResponse {
+  assessmentId: string;
+  title: string;
+  weightPercent: number;
+  score: number | null;
+}
+
+export interface ProfessorStudentGradeRow {
+  enrollmentId: string;
+  studentUserId: string;
+  studentDisplayName: string;
+  enrollmentStatus: 'ENROLLED' | 'COMPLETED' | string;
+  gradeStatus: 'UNGRADED' | 'DRAFT' | 'PUBLISHED' | string;
+  finalScore: number | null;
+  passed: boolean | null;
+  note: string | null;
+  publishedAt: string | null;
+  updatedAt: string | null;
+  scores: StudentAssessmentScoreResponse[];
+}
+
+export interface OfferingGradebookResponse {
+  offeringId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionCode: string;
+  semesterName: string;
+  totalWeightPercent: number;
+  assessments: AssessmentResponse[];
+  students: ProfessorStudentGradeRow[];
+}
+
+export interface SaveAssessmentsPayload {
+  assessments: Array<{
+    id?: string | null;
+    title: string;
+    weightPercent: number;
+  }>;
+}
+
+export interface SaveGradesPayload {
+  grades: Array<{
+    enrollmentId: string;
+    scores: Array<{
+      assessmentId: string;
+      score: number;
+    }>;
+    note?: string | null;
+  }>;
+}
+
+export interface StudentCourseGradeResponse {
+  enrollmentId: string;
+  offeringId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionCode: string;
+  semesterId: string;
+  semesterName: string;
+  credits: number;
+  enrollmentStatus: string;
+  gradeStatus: 'PUBLISHED' | 'PENDING' | string;
+  finalScore: number | null;
+  passed: boolean | null;
+  note: string | null;
+  publishedAt: string | null;
+  assessments: StudentAssessmentScoreResponse[];
+}
+
+export interface TranscriptTermSummary {
+  semesterId: string;
+  semesterName: string;
+  totalCredits: number;
+  gradedCredits: number;
+  earnedCredits: number;
+  termAverage: number | null;
+  courses: StudentCourseGradeResponse[];
+}
+
+export interface StudentTranscriptResponse {
+  totalEnrolledCredits: number;
+  totalGradedCredits: number;
+  totalEarnedCredits: number;
+  cumulativeAverage: number | null;
+  terms: TranscriptTermSummary[];
+}
+
 export interface Faculty {
   id: string;
   code: string;
@@ -138,6 +233,39 @@ export interface CurrentUserResponse {
   gender?: string | null;
   phoneNumber?: string | null;
   avatarDataUrl?: string | null;
+}
+
+export interface StaffInvitationRequest {
+  email: string;
+  displayName: string;
+  role: 'ADMIN' | 'PROFESSOR';
+}
+
+export interface StaffInvitationResponse {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: 'ADMIN' | 'PROFESSOR';
+  status: AccountStatus;
+}
+
+export interface CompleteStaffInvitationRequest {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
+export interface SystemSettingsResponse {
+  studentRegistrationEnabled: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  updatedAt: string;
+}
+
+export interface UpdateSystemSettingsRequest {
+  studentRegistrationEnabled: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
 }
 
 export interface UpdateProfileRequest {
