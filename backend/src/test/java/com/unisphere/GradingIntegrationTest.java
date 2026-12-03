@@ -110,8 +110,8 @@ class GradingIntegrationTest {
                 .andReturn();
 
         JsonNode gb = objectMapper.readTree(assessResult.getResponse().getContentAsString());
-        String midtermId = gb.get("assessments").get(0).get("id").asText();
-        String finalId = gb.get("assessments").get(1).get("id").asText();
+        String midtermId = gb.get("assessments").get(0).get("id").asString();
+        String finalId = gb.get("assessments").get(1).get("id").asString();
 
         // Assigned professor saves draft scores (14.00 * 0.4 + 16.00 * 0.6 = 15.20)
         mvc.perform(put("/api/v1/professor/offerings/" + offeringA + "/grades")

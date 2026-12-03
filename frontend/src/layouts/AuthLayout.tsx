@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import campusHeroUrl from '../assets/campus-hero.jpg';
@@ -20,6 +20,21 @@ export function AuthLayout({
   asideFooter,
   children,
 }: AuthLayoutProps) {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+    motionPreference.addEventListener('change', updatePreference);
+    return () => motionPreference.removeEventListener('change', updatePreference);
+  }, []);
+
   return (
     <div className="min-h-screen px-3 py-3 text-[var(--text-primary)] sm:px-5 sm:py-5 lg:px-7 lg:py-6">
       <a href="#main-content" className="skip-link">
@@ -28,11 +43,18 @@ export function AuthLayout({
 
       <main id="main-content" className="mx-auto max-w-[1360px]">
         <div className="hero-frame animate-frame-settle flex min-h-[calc(100vh-2rem)] flex-col justify-between rounded-[24px] lg:min-h-[calc(100vh-3rem)] lg:rounded-[30px]">
-          <img
-            src={campusHeroUrl}
-            alt="Minimalist modern university library pavilion glowing softly in twilight mist"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-          />
+          <video
+            aria-hidden="true"
+            autoPlay={!prefersReducedMotion}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={campusHeroUrl}
+            className="auth-background-video"
+          >
+            <source src="/videos/welcome-to-cambridge.mp4" type="video/mp4" />
+          </video>
           <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
 
           <header className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-9 sm:pt-7">

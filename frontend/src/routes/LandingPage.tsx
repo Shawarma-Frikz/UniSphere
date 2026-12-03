@@ -114,15 +114,15 @@ export function LandingPage() {
       : `${offeringsQuery.data.totalElements} published offerings`;
 
   return (
-    <div className="workspace-shell min-h-screen bg-[var(--bg-canvas)] px-3 py-3 text-[var(--text-primary)] sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+    <div className="workspace-shell min-h-screen bg-(--bg-canvas) px-3 py-3 text-(--text-primary) sm:px-5 sm:py-5 lg:px-7 lg:py-6">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <main id="main-content" className="mx-auto max-w-[1360px] space-y-6">
+      <main id="main-content" className="mx-auto max-w-340 space-y-6">
         <section
           aria-labelledby="hero-heading"
-          className="landing-hero animate-frame-settle flex min-h-[640px] flex-col rounded-[24px] lg:min-h-[700px] lg:rounded-[30px]"
+          className="landing-hero animate-frame-settle flex min-h-160 flex-col rounded-3xl lg:min-h-175 lg:rounded-[30px]"
         >
           <video
             aria-hidden="true"
@@ -208,7 +208,7 @@ export function LandingPage() {
           <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-9 px-5 py-10 sm:px-9 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div className="space-y-6 lg:col-span-6">
               <div className="animate-hero-rise">
-                <p className="font-technical text-[11px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+                <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
                   University operations / One connected campus
                 </p>
                 <h1
@@ -221,7 +221,7 @@ export function LandingPage() {
                 </h1>
               </div>
 
-              <p className="max-w-[490px] text-[15px] leading-relaxed text-white/85 sm:text-[16px]">
+              <p className="max-w-122.5 text-[15px] leading-relaxed text-white/85 sm:text-[16px]">
                 UniSphere connects students, professors, and university administrators
                 across course enrollment, conflict-free timetables, attendance, campus
                 resources, and official communication.
@@ -279,18 +279,18 @@ export function LandingPage() {
               <div className="flex w-full justify-center px-4 sm:px-8 lg:px-0">
                 <aside
                   aria-label="Campus portal quick overview"
-                  className="glass-panel animate-hero-rise w-full max-w-[480px] rounded-2xl p-5 sm:p-6"
+                  className="glass-panel animate-hero-rise w-full max-w-120 rounded-2xl p-5 sm:p-6"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                      <p className="font-technical text-[10px] tracking-[0.12em] text-(--accent-mist) uppercase">
                         Single-University Platform
                       </p>
                       <h2 className="font-display mt-1 text-xl font-medium tracking-[-0.02em] text-white">
                         Academic &amp; Campus Portal
                       </h2>
                     </div>
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[var(--accent-amber)]">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-(--accent-amber)">
                       {quickRole === 'STUDENT' ? (
                         <BookOpen aria-hidden="true" className="h-4 w-4" />
                       ) : quickRole === 'PROFESSOR' ? (
@@ -336,7 +336,7 @@ export function LandingPage() {
                           className={`min-h-8 rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
                             active
                               ? 'bg-[#176b68] text-[#fffdf7]'
-                              : 'text-[var(--text-secondary)] hover:bg-[#e8e4d9]'
+                              : 'text-(--text-secondary) hover:bg-[#e8e4d9]'
                           }`}
                         >
                           {QUICK_ROLES[roleId].label}
@@ -345,15 +345,15 @@ export function LandingPage() {
                     })}
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-3 text-xs leading-relaxed text-(--text-secondary)">
                     {selectedQuickRole.summary}
                   </p>
 
                   <div className="mt-4 flex items-center justify-between border-t border-white/12 pt-3.5 text-xs">
-                    <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                    <span className="font-technical text-[11px] text-(--text-secondary)">
                       {offeringSummary}
                     </span>
-                    <span className="font-technical text-[11px] text-[var(--accent-amber)] uppercase">
+                    <span className="font-technical text-[11px] text-(--accent-amber) uppercase">
                       /api/v1
                     </span>
                   </div>
@@ -379,10 +379,10 @@ export function LandingPage() {
 
           <PublicCataloguePreview />
 
-          <footer className="glass-panel flex flex-col justify-between gap-6 rounded-[24px] px-6 py-8 sm:flex-row sm:items-center sm:px-10">
+          <footer className="glass-panel flex flex-col justify-between gap-6 rounded-3xl px-6 py-8 sm:flex-row sm:items-center sm:px-10">
             <div>
               <BrandMark subtitle="Academic & Campus Operations" />
-              <p className="font-display mt-3 max-w-[460px] text-lg font-light text-white/85">
+              <p className="font-display mt-3 max-w-115 text-lg font-light text-white/85">
                 A campus is a collection of people. A good system helps them move together.
               </p>
             </div>

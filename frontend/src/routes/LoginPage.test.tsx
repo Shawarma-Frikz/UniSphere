@@ -70,6 +70,22 @@ describe('LoginPage', () => {
     }
   });
 
+  it('uses the Cambridge video as an autoplaying, muted authentication backdrop', () => {
+    const { container } = renderLoginPage();
+    const backgroundVideo = container.querySelector('.auth-background-video');
+
+    expect(backgroundVideo).toHaveProperty('autoplay', true);
+    expect(backgroundVideo).toHaveProperty('muted', true);
+    expect(backgroundVideo).toHaveProperty('loop', true);
+    expect(backgroundVideo).toHaveProperty('playsInline', true);
+    expect(backgroundVideo).toHaveAttribute('aria-hidden', 'true');
+    expect(backgroundVideo?.querySelector('source')).toHaveAttribute(
+      'src',
+      '/videos/welcome-to-cambridge.mp4',
+    );
+    expect(backgroundVideo).toHaveAttribute('poster');
+  });
+
   it('toggles password visibility via show/hide control', async () => {
     const user = userEvent.setup();
     renderLoginPage();
