@@ -373,6 +373,13 @@ public class IdentityService {
     public java.util.List<String> permissions() { return repository.allPermissions(); }
 
     @Transactional(readOnly = true)
+    public java.util.List<String> rolePermissions(String roleName) {
+        String role = roleName.trim().toUpperCase(Locale.ROOT);
+        if (!repository.roleExists(role)) throw notFound();
+        return repository.rolePermissions(role);
+    }
+
+    @Transactional(readOnly = true)
     public java.util.List<SecurityEvent> securityEvents(int limit) {
         return repository.latestSecurityEvents(Math.max(1, Math.min(limit, 100)));
     }

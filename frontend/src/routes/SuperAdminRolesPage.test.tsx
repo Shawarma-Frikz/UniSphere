@@ -38,6 +38,7 @@ vi.mock('../lib/superAdminApi', async () => {
     ...actual,
     fetchAdminRoles: vi.fn(),
     fetchAdminPermissions: vi.fn(),
+    fetchRolePermissions: vi.fn(),
     replaceRolePermissions: vi.fn(),
     replaceUserRoles: vi.fn(),
   };
@@ -84,11 +85,18 @@ describe('SuperAdminRolesPage', () => {
       'ADMIN',
       'PROFESSOR',
       'STUDENT',
+      'SUPER_ADMIN',
     ]);
     vi.mocked(superAdminApi.fetchAdminPermissions).mockResolvedValue([
       'CATALOGUE_WRITE',
       'USER_READ',
     ]);
+    vi.mocked(superAdminApi.fetchRolePermissions).mockImplementation(
+      async (roleName) =>
+        roleName === 'ADMIN' || roleName === 'SUPER_ADMIN'
+          ? ['CATALOGUE_WRITE', 'USER_READ']
+          : [],
+    );
     vi.mocked(adminApi.fetchAdminUsers).mockResolvedValue({
       content: [
         {
@@ -116,8 +124,14 @@ describe('SuperAdminRolesPage', () => {
     renderRolesPage();
 
     expect(await screen.findByText('CATALOGUE_WRITE')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'CATALOGUE_WRITE' }),
+      ).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'USER_READ' })).toBeChecked();
+    });
 
-    await user.click(screen.getByRole('checkbox', { name: 'CATALOGUE_WRITE' }));
+    await user.click(screen.getByRole('checkbox', { name: 'USER_READ' }));
     await user.click(
       screen.getByRole('button', { name: /Review & apply role permissions/i }),
     );
@@ -151,6 +165,41 @@ describe('SuperAdminRolesPage', () => {
         'PROFESSOR',
         'ADMIN',
       ]);
+    });
+  });
+
+  it('loads the selected role’s current permission defaults', async () => {
+    const user = userEvent.setup();
+    renderRolesPage();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'CATALOGUE_WRITE' }),
+      ).toBeChecked();
+    });
+
+    await user.selectOptions(
+      screen.getByLabelText('Select target role'),
+      'PROFESSOR',
+    );
+    await waitFor(() => {
+      expect(superAdminApi.fetchRolePermissions).toHaveBeenCalledWith(
+        'PROFESSOR',
+        expect.any(AbortSignal),
+      );
+      expect(
+        screen.getByRole('checkbox', { name: 'CATALOGUE_WRITE' }),
+      ).not.toBeChecked();
+    });
+
+    await user.selectOptions(
+      screen.getByLabelText('Select target role'),
+      'SUPER_ADMIN',
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'USER_READ' }),
+      ).toBeChecked();
     });
   });
 });

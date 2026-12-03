@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppShell } from './AppShell';
 
@@ -9,7 +9,25 @@ vi.mock('../app/AuthContext', () => ({
       displayName: 'Test administrator',
       email: 'admin@example.test',
       roles: ['SUPER_ADMIN'],
-      permissions: [],
+      permissions: [
+        'USER_READ',
+        'ACCOUNT_STATUS_UPDATE',
+        'CATALOGUE_WRITE',
+        'CATALOGUE_ARCHIVE',
+        'ENROLLMENT_WINDOW_MANAGE',
+        'RESOURCE_MANAGE',
+        'SCHEDULE_MANAGE',
+        'RESERVATION_REVIEW',
+        'COMPLAINT_PROCESS',
+        'ANNOUNCEMENT_MANAGE',
+        'GRADE_MANAGE',
+        'USER_ROLE_ASSIGN',
+        'ROLE_PERMISSION_ASSIGN',
+        'SECURITY_EVENT_READ',
+        'AUDIT_EVENT_READ',
+        'USER_CREATE',
+        'SYSTEM_CONFIGURATION_MANAGE',
+      ],
       avatarDataUrl: null,
     },
     logout: vi.fn(),
@@ -84,5 +102,46 @@ describe('AppShell navigation', () => {
       1,
     );
     expect(screen.getAllByRole('link', { name: 'Settings' })).toHaveLength(1);
+  });
+
+  it('collapses and expands the desktop sidebar without hiding navigation labels', () => {
+    render(
+      <MemoryRouter initialEntries={['/super-admin/roles']}>
+        <AppShell
+          roleLabel="SUPER_ADMIN"
+          eyebrow="Access control"
+          title="Roles"
+          navItems={[]}
+        >
+          <p>Role controls</p>
+        </AppShell>
+      </MemoryRouter>,
+    );
+
+    const navigation = screen.getByRole('navigation', { name: 'Role sections' });
+    const sidebar = screen.getByRole('complementary', {
+      name: 'Workspace navigation',
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Collapse navigation sidebar' }),
+    );
+
+    expect(sidebar).toHaveClass('lg:w-20');
+    expect(
+      within(navigation).getByRole('link', { name: 'User directory' }),
+    ).toHaveAttribute('title', 'User directory');
+    expect(
+      screen.getByRole('button', { name: 'Expand navigation sidebar' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Expand navigation sidebar' }),
+    );
+
+    expect(sidebar).toHaveClass('lg:w-68');
+    expect(
+      screen.getByRole('button', { name: 'Collapse navigation sidebar' }),
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 });

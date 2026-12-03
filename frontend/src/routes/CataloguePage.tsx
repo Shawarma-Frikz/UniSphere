@@ -225,13 +225,13 @@ export function CataloguePage() {
         <section className="glass-panel rounded-2xl p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-technical text-[10px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+              <p className="font-technical text-[10px] tracking-[0.14em] text-(--accent-mist) uppercase">
                 ACADEMIC CATALOGUE · PUBLIC DIRECTORY
               </p>
               <h1 className="font-display mt-1.5 text-3xl font-medium tracking-[-0.02em] text-white">
                 Courses and semester offerings
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-(--text-secondary)">
                 Browse live university courses by department or inspect active semester
                 sections, credits, prerequisites, and seat capacity.
               </p>
@@ -250,7 +250,7 @@ export function CataloguePage() {
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'courses'
                     ? 'bg-[#176b68] text-[#fffdf7]'
-                    : 'text-[var(--text-secondary)] hover:bg-[#e8e4d9] hover:text-[var(--text-primary)]'
+                    : 'text-(--text-secondary) hover:bg-[#e8e4d9] hover:text-(--text-primary)'
                 }`}
               >
                 Courses
@@ -263,7 +263,7 @@ export function CataloguePage() {
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'offerings'
                     ? 'bg-[#176b68] text-[#fffdf7]'
-                    : 'text-[var(--text-secondary)] hover:bg-[#e8e4d9] hover:text-[var(--text-primary)]'
+                    : 'text-(--text-secondary) hover:bg-[#e8e4d9] hover:text-(--text-primary)'
                 }`}
               >
                 Offerings
@@ -273,7 +273,7 @@ export function CataloguePage() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-12">
             <label className="sm:col-span-6">
-              <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+              <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                 {tab === 'courses'
                   ? 'Search courses (code or title)'
                   : 'Search offerings (course or section)'}
@@ -292,14 +292,14 @@ export function CataloguePage() {
                       ? 'e.g. CS101 or Algorithms'
                       : 'e.g. Fall, CS101, Section A'
                   }
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2.5 pr-3 pl-9 text-sm text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-white/4 py-2.5 pr-3 pl-9 text-sm text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
                 />
               </div>
             </label>
 
             {tab === 'courses' ? (
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Department
                 </span>
                 <select
@@ -321,7 +321,7 @@ export function CataloguePage() {
               </label>
             ) : (
               <label className="sm:col-span-4">
-                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <span className="font-technical mb-1.5 block text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                   Semester
                 </span>
                 <select
@@ -347,7 +347,7 @@ export function CataloguePage() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-medium text-white/85 transition hover:border-white/25 hover:bg-white/10"
+                className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-medium text-white/85 transition hover:border-white/25 hover:bg-white/10"
               >
                 Reset filters
               </button>
@@ -363,9 +363,9 @@ export function CataloguePage() {
             <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 {tab === 'courses' ? (
-                  <BookOpen className="h-4 w-4 text-[var(--accent-mist)]" aria-hidden="true" />
+                  <BookOpen className="h-4 w-4 text-(--accent-mist)" aria-hidden="true" />
                 ) : (
-                  <CalendarClock className="h-4 w-4 text-[var(--accent-mist)]" aria-hidden="true" />
+                  <CalendarClock className="h-4 w-4 text-(--accent-mist)" aria-hidden="true" />
                 )}
                 <h2 className="font-display text-lg font-medium text-white">
                   {tab === 'courses' ? 'Courses' : 'Course offerings'}
@@ -402,13 +402,13 @@ export function CataloguePage() {
                           aria-pressed={isSelected}
                           className={`w-full rounded-xl border p-4 text-left transition ${
                             isSelected
-                              ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
-                              : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                              ? 'border-(--accent-mist)/60 bg-white/9'
+                              : 'border-white/10 bg-white/3 hover:border-white/25 hover:bg-white/6'
                           }`}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                              <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                              <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                                 {course.code} · {course.departmentName}
                               </p>
                               <h3 className="mt-1 text-sm font-semibold text-white">
@@ -426,7 +426,7 @@ export function CataloguePage() {
                             </div>
                           </div>
                           {course.description ? (
-                            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-(--text-secondary)">
                               {course.description}
                             </p>
                           ) : null}
@@ -436,7 +436,7 @@ export function CataloguePage() {
                   })}
                 </ul>
               ) : (
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-6 text-center">
+                <div className="rounded-xl border border-white/10 bg-white/2 p-6 text-center">
                   <p className="text-sm font-medium text-white">
                     No courses match your current search or department filter.
                   </p>
@@ -461,19 +461,19 @@ export function CataloguePage() {
                         aria-pressed={isSelected}
                         className={`w-full rounded-xl border p-4 text-left transition ${
                           isSelected
-                            ? 'border-[var(--accent-mist)]/60 bg-white/[0.09]'
-                            : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                            ? 'border-(--accent-mist)/60 bg-white/9'
+                            : 'border-white/10 bg-white/3 hover:border-white/25 hover:bg-white/6'
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <p className="font-technical text-[11px] tracking-[0.1em] text-[var(--accent-mist)] uppercase">
+                            <p className="font-technical text-[11px] tracking-widest text-(--accent-mist) uppercase">
                               {offering.courseCode} · Section {offering.sectionCode}
                             </p>
                             <h3 className="mt-1 text-sm font-semibold text-white">
                               {offering.courseTitle}
                             </h3>
-                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                            <p className="mt-1 text-xs text-(--text-secondary)">
                               Semester: {offering.semesterName}
                             </p>
                           </div>
@@ -488,7 +488,7 @@ export function CataloguePage() {
                 })}
               </ul>
             ) : (
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-6 text-center">
+              <div className="rounded-xl border border-white/10 bg-white/2 p-6 text-center">
                 <p className="text-sm font-medium text-white">
                   No offerings match your current search or semester filter.
                 </p>
@@ -504,7 +504,7 @@ export function CataloguePage() {
 
             {totalPages > 1 ? (
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="font-technical text-[11px] text-[var(--text-secondary)]">
+                <span className="font-technical text-[11px] text-(--text-secondary)">
                   Page {page + 1} of {totalPages}
                 </span>
                 <div className="flex items-center gap-2">
@@ -512,7 +512,7 @@ export function CataloguePage() {
                     type="button"
                     disabled={page === 0}
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs text-white disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Previous
@@ -521,7 +521,7 @@ export function CataloguePage() {
                     type="button"
                     disabled={page + 1 >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs text-white disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -536,14 +536,14 @@ export function CataloguePage() {
             className="glass-panel rounded-2xl p-5 lg:col-span-5"
           >
             <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
-              <Layers className="h-4 w-4 text-[var(--accent-mist)]" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-(--accent-mist)" aria-hidden="true" />
               <h2 className="font-display text-lg font-medium text-white">
                 Course details
               </h2>
             </div>
 
             {!selectedCourseId ? (
-              <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="rounded-xl border border-dashed border-white/15 bg-white/2 p-6 text-sm leading-relaxed text-(--text-secondary)">
                 Select any course or offering from the catalogue list to inspect its
                 department, credits, prerequisites, and active sections.
               </p>
@@ -561,7 +561,7 @@ export function CataloguePage() {
             ) : activeCourseDetailQuery.data ? (
               <div className="space-y-4">
                 <div>
-                  <p className="font-technical text-[11px] tracking-[0.12em] text-[var(--accent-mist)] uppercase">
+                  <p className="font-technical text-[11px] tracking-[0.12em] text-(--accent-mist) uppercase">
                     {activeCourseDetailQuery.data.code} ·{' '}
                     {activeCourseDetailQuery.data.departmentName}
                   </p>
@@ -581,13 +581,13 @@ export function CataloguePage() {
                   </div>
                 </div>
 
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                <p className="text-sm leading-relaxed text-(--text-secondary)">
                   {activeCourseDetailQuery.data.description ??
                     'No catalogue description provided for this course.'}
                 </p>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <div className="rounded-xl border border-white/10 bg-white/3 p-3.5">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Prerequisites
                   </p>
                   {activeCourseDetailQuery.data.prerequisiteIds.length === 0 ? (
@@ -607,7 +607,7 @@ export function CataloguePage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedCourseId(qResult.data.id)}
-                                className="text-left text-[var(--accent-mist)] underline-offset-2 hover:underline"
+                                className="text-left text-(--accent-mist) underline-offset-2 hover:underline"
                               >
                                 {qResult.data.code} — {qResult.data.title}
                               </button>
@@ -623,12 +623,12 @@ export function CataloguePage() {
                   )}
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
-                  <p className="font-technical text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
+                <div className="rounded-xl border border-white/10 bg-white/3 p-3.5">
+                  <p className="font-technical text-[10px] tracking-[0.12em] text-(--text-secondary) uppercase">
                     Offerings &amp; Sections
                   </p>
                   {courseOfferingsQuery.isLoading ? (
-                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       Loading offerings…
                     </p>
                   ) : courseOfferingsQuery.isError ? (
@@ -647,7 +647,7 @@ export function CataloguePage() {
                             <p className="font-medium text-white">
                               Section {off.sectionCode} · {off.semesterName}
                             </p>
-                            <p className="text-[11px] text-[var(--text-secondary)]">
+                            <p className="text-[11px] text-(--text-secondary)">
                               Capacity: {off.capacity} seats
                             </p>
                           </div>
@@ -663,7 +663,7 @@ export function CataloguePage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-2 text-xs text-(--text-secondary)">
                       No offerings scheduled for the selected filter.
                     </p>
                   )}

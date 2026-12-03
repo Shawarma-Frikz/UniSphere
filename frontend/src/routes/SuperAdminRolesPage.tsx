@@ -20,6 +20,7 @@ import { normalizeApiError } from '../lib/apiClient';
 import {
   fetchAdminPermissions,
   fetchAdminRoles,
+  fetchRolePermissions,
   replaceRolePermissions,
   replaceUserRoles,
   superAdminQueryKeys,
@@ -87,6 +88,12 @@ export function SuperAdminRolesPage() {
     enabled: isSuperAdmin && canAssignRolePerms,
   });
 
+  const rolePermissionsQuery = useQuery({
+    queryKey: superAdminQueryKeys.rolePermissions(selectedRole),
+    queryFn: ({ signal }) => fetchRolePermissions(selectedRole, signal),
+    enabled: isSuperAdmin && canAssignRolePerms && Boolean(selectedRole),
+  });
+
   const usersQuery = useQuery({
     queryKey: adminQueryKeys.users(0, 100),
     queryFn: ({ signal }) => fetchAdminUsers(0, 100, signal),
@@ -102,6 +109,12 @@ export function SuperAdminRolesPage() {
       setSelectedRole(roles[0]);
     }
   }, [roles, selectedRole]);
+
+  useEffect(() => {
+    if (rolePermissionsQuery.data) {
+      setSelectedPerms(rolePermissionsQuery.data);
+    }
+  }, [rolePermissionsQuery.data]);
 
   useEffect(() => {
     const target = users.find((u) => u.id === selectedUserId);
@@ -251,20 +264,32 @@ export function SuperAdminRolesPage() {
             </p>
           </div>
 
-          {rolesQuery.isLoading || permissionsQuery.isLoading ? (
+          {rolesQuery.isLoading ||
+          permissionsQuery.isLoading ||
+          (!selectedRole && roles.length > 0) ||
+          (Boolean(selectedRole) && rolePermissionsQuery.isLoading) ? (
             <p className="mt-4 text-xs text-[var(--text-secondary)]">
-              Loading roles and permissions…
+              Loading roles and their current permissions…
             </p>
-          ) : rolesQuery.isError || permissionsQuery.isError ? (
+          ) : rolesQuery.isError ||
+            permissionsQuery.isError ||
+            rolePermissionsQuery.isError ? (
             <div role="alert" className="mt-4 text-xs text-[#ffd7ce]">
               <p>
-                {normalizeApiError(rolesQuery.error ?? permissionsQuery.error).message}
+                {
+                  normalizeApiError(
+                    rolesQuery.error ??
+                      permissionsQuery.error ??
+                      rolePermissionsQuery.error,
+                  ).message
+                }
               </p>
               <button
                 type="button"
                 onClick={() => {
                   void rolesQuery.refetch();
                   void permissionsQuery.refetch();
+                  if (selectedRole) void rolePermissionsQuery.refetch();
                 }}
                 className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/20 px-2.5 py-1 text-white"
               >
@@ -283,7 +308,9 @@ export function SuperAdminRolesPage() {
                   value={selectedRole}
                   onChange={(e) => {
                     setSelectedRole(e.target.value);
+                    setSelectedPerms([]);
                     setConfirmRoleSave(false);
+                    setValidationError(null);
                   }}
                   className="w-full rounded-xl border border-white/15 bg-[#0e1c23] px-3 py-2 text-xs text-white"
                 >
@@ -299,6 +326,11 @@ export function SuperAdminRolesPage() {
                 <legend className="font-technical mb-2 text-[10px] tracking-[0.12em] text-[var(--text-secondary)] uppercase">
                   Server-registered permissions ({permissions.length})
                 </legend>
+                <p className="mb-2 text-xs text-[var(--text-secondary)]">
+                  Showing the permissions currently assigned to {selectedRole}.
+                  Student and professor access to their own learning and teaching
+                  workflows is granted by their role.
+                </p>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {permissions.map((perm) => {
                     const checked = selectedPerms.includes(perm);

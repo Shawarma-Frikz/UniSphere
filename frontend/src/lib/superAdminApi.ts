@@ -9,6 +9,8 @@ import type {
 export const superAdminQueryKeys = {
   roles: ['super-admin', 'roles'] as const,
   permissions: ['super-admin', 'permissions'] as const,
+  rolePermissions: (roleName: string) =>
+    ['super-admin', 'role-permissions', roleName] as const,
   securityEvents: (limit: number) =>
     ['super-admin', 'security-events', limit] as const,
   auditEvents: (limit: number, entityType = '', entityId = '') =>
@@ -37,6 +39,21 @@ export async function fetchAdminPermissions(
   try {
     const response = await apiClient.get<string[]>(
       API_ENDPOINTS.admin.permissions,
+      { signal },
+    );
+    return response.data;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function fetchRolePermissions(
+  roleName: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  try {
+    const response = await apiClient.get<string[]>(
+      API_ENDPOINTS.admin.rolePermissions(roleName),
       { signal },
     );
     return response.data;

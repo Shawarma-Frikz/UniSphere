@@ -106,6 +106,12 @@ public class IdentityRepository {
                 "INSERT INTO identity_role_permissions (role_name, permission_code) VALUES (?, ?)", role, permission));
     }
 
+    public List<String> rolePermissions(String role) {
+        return jdbc.queryForList(
+                "SELECT permission_code FROM identity_role_permissions WHERE role_name = ? ORDER BY permission_code",
+                String.class, role);
+    }
+
     public Set<String> roleNames(UUID userId) {
         return Set.copyOf(jdbc.queryForList("SELECT role_name FROM identity_user_roles WHERE user_id = ? ORDER BY role_name",
                 String.class, userId));

@@ -99,6 +99,13 @@ public class AdminIdentityController {
     @Operation(summary = "List available permissions")
     public List<String> permissions() { return identityService.permissions(); }
 
+    @GetMapping("/roles/{roleName}/permissions")
+    @PreAuthorize("hasAuthority('ROLE_PERMISSION_ASSIGN')")
+    @Operation(summary = "List permissions currently assigned to a role")
+    public List<String> rolePermissions(@PathVariable String roleName) {
+        return identityService.rolePermissions(roleName);
+    }
+
     @PutMapping("/roles/{roleName}/permissions")
     @PreAuthorize("hasAuthority('ROLE_PERMISSION_ASSIGN')")
     @Operation(summary = "Replace permissions assigned to a role")

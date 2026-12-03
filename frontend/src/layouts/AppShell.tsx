@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, Home, LogOut, Menu, Settings, X } from 'lucide-react';
+import {
+  Bell,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  LogOut,
+  Menu,
+  Settings,
+  X,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext';
 import { ROUTES } from '../app/routes';
@@ -33,11 +42,16 @@ export function AppShell({
   const { pathname, hash } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const roleNavigation = getWorkspaceNavigation(pathname, user?.roles ?? []);
+  const roleNavigation = getWorkspaceNavigation(
+    pathname,
+    user?.roles ?? [],
+    user?.permissions ?? [],
+  );
   const visibleNavItems = roleNavigation ?? navItems;
   const footerItems = [
     { label: 'Notification centre', href: ROUTES.notifications, icon: Bell },
@@ -52,7 +66,11 @@ export function AppShell({
     const mediaQuery = window.matchMedia('(min-width: 1024px)');
     const updateViewport = () => {
       setIsDesktop(mediaQuery.matches);
-      if (mediaQuery.matches) setMobileOpen(false);
+      if (mediaQuery.matches) {
+        setMobileOpen(false);
+      } else {
+        setSidebarCollapsed(false);
+      }
     };
 
     updateViewport();
@@ -114,7 +132,7 @@ export function AppShell({
   }
 
   return (
-    <div className="workspace-shell min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:flex">
+    <div className="workspace-shell min-h-screen bg-(--bg-canvas) text-(--text-primary) lg:flex">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -135,15 +153,51 @@ export function AppShell({
         aria-modal={mobileDrawerOpen || undefined}
         role={mobileDrawerOpen ? 'dialog' : undefined}
         inert={!isDesktop && !mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col overflow-hidden border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col overflow-hidden border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          sidebarCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-68 lg:px-5'
+        } ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 pb-4">
-            <Link to={ROUTES.home} className="rounded-xl">
-              <BrandMark subtitle={roleLabel} />
+          <div
+            className={`flex shrink-0 gap-2 border-b border-white/10 pb-4 ${
+              sidebarCollapsed
+                ? 'flex-col items-center'
+                : 'items-center justify-between'
+            }`}
+          >
+            <Link
+              to={ROUTES.home}
+              className="rounded-xl"
+              aria-label={sidebarCollapsed ? `UniSphere ${roleLabel} workspace` : undefined}
+              title={sidebarCollapsed ? `${roleLabel} workspace` : undefined}
+            >
+              <BrandMark subtitle={roleLabel} compact={sidebarCollapsed} />
             </Link>
+            <button
+              type="button"
+              aria-label={
+                sidebarCollapsed
+                  ? 'Expand navigation sidebar'
+                  : 'Collapse navigation sidebar'
+              }
+              aria-expanded={!sidebarCollapsed}
+              aria-controls="workspace-sidebar"
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+              title={
+                sidebarCollapsed
+                  ? 'Expand navigation sidebar'
+                  : 'Collapse navigation sidebar'
+              }
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/75 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+              )}
+            </button>
             <button
               ref={closeMenuButtonRef}
               type="button"
@@ -167,7 +221,11 @@ export function AppShell({
                 : item.href.split('#')[0] === pathname &&
                   (!item.href.includes('#') || item.href.endsWith(hash));
               const isCurrent = isActive || (!roleNavigation && item.active);
-              const baseClass = `flex min-h-10 items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              const baseClass = `flex min-h-10 items-center rounded-xl py-2 text-sm font-medium transition-colors ${
+                sidebarCollapsed
+                  ? 'justify-center px-2'
+                  : 'justify-between gap-2 px-3'
+              } ${
                 isCurrent
                   ? 'border border-white/20 bg-white/12 text-white'
                   : 'border border-transparent text-white/70 hover:bg-white/6 hover:text-white'
@@ -175,16 +233,22 @@ export function AppShell({
 
               const content = (
                 <>
-                  <span className="inline-flex items-center gap-2.5">
+                  <span
+                    className={`inline-flex items-center ${
+                      sidebarCollapsed ? 'justify-center' : 'gap-2.5'
+                    }`}
+                  >
                     <Icon
                       aria-hidden="true"
                       className={`h-4 w-4 ${
-                        isCurrent ? 'text-[var(--accent-amber)]' : 'text-white/55'
+                        isCurrent ? 'text-(--accent-amber)' : 'text-white/55'
                       }`}
                     />
-                    <span>{item.label}</span>
+                    <span className={sidebarCollapsed ? 'sr-only' : undefined}>
+                      {item.label}
+                    </span>
                   </span>
-                  {item.badge !== undefined ? (
+                  {!sidebarCollapsed && item.badge !== undefined ? (
                     <span className="font-technical rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] text-white/90">
                       {item.badge}
                     </span>
@@ -200,6 +264,7 @@ export function AppShell({
                     onClick={() => setMobileOpen(false)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={baseClass}
+                    title={sidebarCollapsed ? item.label : undefined}
                   >
                     {content}
                   </a>
@@ -213,6 +278,7 @@ export function AppShell({
                   onClick={() => setMobileOpen(false)}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={baseClass}
+                  title={sidebarCollapsed ? item.label : undefined}
                 >
                   {content}
                 </Link>
@@ -231,14 +297,21 @@ export function AppShell({
                   to={href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex min-h-9 items-center rounded-xl py-1.5 text-xs font-medium transition-colors ${
+                    sidebarCollapsed
+                      ? 'justify-center px-2'
+                      : 'gap-2 px-3'
+                  } ${
                     isCurrent
                       ? 'bg-white/12 text-white'
                       : 'text-white/75 hover:bg-white/8 hover:text-white'
                   }`}
+                  title={sidebarCollapsed ? label : undefined}
                 >
                   <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>{label}</span>
+                  <span className={sidebarCollapsed ? 'sr-only' : undefined}>
+                    {label}
+                  </span>
                 </Link>
               );
             })}
@@ -249,36 +322,62 @@ export function AppShell({
               to={ROUTES.profile}
               onClick={() => setMobileOpen(false)}
               aria-current={pathname === ROUTES.profile ? 'page' : undefined}
-              className="glass-card-inset block rounded-xl p-3 transition-colors hover:border-white/30"
+              aria-label={
+                sidebarCollapsed
+                  ? `Manage profile for ${user.displayName}`
+                  : undefined
+              }
+              title={
+                sidebarCollapsed ? `Manage profile: ${user.displayName}` : undefined
+              }
+              className={`glass-card-inset block rounded-xl transition-colors hover:border-white/30 ${
+                sidebarCollapsed ? 'p-2' : 'p-3'
+              }`}
             >
-              <div className="flex items-center gap-2.5">
-                {user.avatarDataUrl ? (
+              {sidebarCollapsed ? (
+                user.avatarDataUrl ? (
                   <img
                     src={user.avatarDataUrl}
                     alt=""
                     className="h-9 w-9 shrink-0 rounded-xl border border-white/20 object-cover"
                   />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white">
-                    {user.displayName}
-                  </p>
-                  <p className="truncate text-xs text-white/60">{user.email}</p>
-                </div>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {user.roles.map((role) => (
-                  <span
-                    key={role}
-                    className="font-technical rounded-full border border-white/15 bg-white/8 px-2 py-0.5 text-[10px] text-[var(--accent-mist)]"
-                  >
-                    {role}
+                ) : (
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 font-semibold text-white">
+                    {user.displayName.trim().slice(0, 1).toUpperCase() || 'U'}
                   </span>
-                ))}
-              </div>
-              <span className="font-technical mt-2 block text-[10px] tracking-[0.08em] text-[var(--accent-amber)] uppercase">
-                Manage profile →
-              </span>
+                )
+              ) : (
+                <>
+                  <div className="flex items-center gap-2.5">
+                    {user.avatarDataUrl ? (
+                      <img
+                        src={user.avatarDataUrl}
+                        alt=""
+                        className="h-9 w-9 shrink-0 rounded-xl border border-white/20 object-cover"
+                      />
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-white">
+                        {user.displayName}
+                      </p>
+                      <p className="truncate text-xs text-white/60">{user.email}</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {user.roles.map((role) => (
+                      <span
+                        key={role}
+                        className="font-technical rounded-full border border-white/15 bg-white/8 px-2 py-0.5 text-[10px] text-(--accent-mist)"
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="font-technical mt-2 block text-[10px] tracking-[0.08em] text-(--accent-amber) uppercase">
+                    Manage profile →
+                  </span>
+                </>
+              )}
             </Link>
           ) : null}
 
@@ -286,10 +385,14 @@ export function AppShell({
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
+            aria-label={signingOut ? 'Signing out' : 'Sign out'}
+            title={sidebarCollapsed ? 'Sign out' : undefined}
             className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/8 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/16 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-            <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+            <span className={sidebarCollapsed ? 'sr-only' : undefined}>
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </span>
           </button>
         </div>
       </aside>
@@ -299,7 +402,7 @@ export function AppShell({
         className="flex min-w-0 flex-1 flex-col"
       >
         <header className="workspace-header sticky top-0 z-30 border-b border-[#d8d3c7] bg-[#f3f0e7]/95 px-4 py-4 backdrop-blur-md sm:px-8">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4">
+          <div className="mx-auto flex max-w-300 flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <button
                 ref={mobileMenuButtonRef}
@@ -313,14 +416,14 @@ export function AppShell({
                 <Menu aria-hidden="true" className="h-4 w-4" />
               </button>
               <div>
-                <p className="font-technical text-[10px] tracking-[0.14em] text-[var(--accent-mist)] uppercase">
+                <p className="font-technical text-[10px] tracking-[0.14em] text-(--accent-mist) uppercase">
                   {eyebrow}
                 </p>
-                <h1 className="font-display mt-0.5 text-2xl font-light tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">
+                <h1 className="font-display mt-0.5 text-2xl font-light tracking-tight text-(--text-primary) sm:text-3xl">
                   {title}
                 </h1>
                 {subtitle ? (
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs text-(--text-secondary)">
                     {subtitle}
                   </p>
                 ) : null}
@@ -337,7 +440,7 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="workspace-main mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          className="workspace-main mx-auto w-full max-w-300 flex-1 px-4 py-6 sm:px-8 sm:py-8"
         >
           {children}
         </main>
