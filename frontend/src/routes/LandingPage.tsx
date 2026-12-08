@@ -140,11 +140,13 @@ export function LandingPage() {
           <div aria-hidden="true" className="landing-video-scrim" />
 
           <header className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-9 sm:pt-7">
-            <BrandMark subtitle="University Operations" />
+            <div className="landing-brand">
+              <BrandMark subtitle="University Operations" />
+            </div>
 
             <nav
               aria-label="Primary navigation and account access"
-              className="flex flex-wrap items-center gap-1.5 sm:gap-3"
+              className="landing-nav flex flex-wrap items-center gap-1.5 sm:gap-3"
             >
               <ThemeToggle />
               <a
@@ -208,7 +210,7 @@ export function LandingPage() {
           </header>
 
           <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-9 px-5 py-10 sm:px-9 sm:py-12 lg:grid-cols-12 lg:gap-10">
-            <div className="space-y-6 lg:col-span-6">
+            <div className="landing-copy space-y-6 lg:col-span-6">
               <div className="animate-hero-rise">
                 <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
                   University operations / One connected campus

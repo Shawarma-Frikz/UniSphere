@@ -60,7 +60,9 @@ export function AuthLayout({
 
           <header className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-9 sm:pt-7">
             <Link to={ROUTES.home} className="rounded-xl">
-              <BrandMark subtitle="Identity & Access" />
+              <div className="auth-brand">
+                <BrandMark subtitle="Identity & Access" />
+              </div>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -76,7 +78,7 @@ export function AuthLayout({
           </header>
 
           <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-10 px-5 py-10 sm:px-9 lg:grid-cols-12 lg:gap-12">
-            <div className="animate-hero-rise lg:col-span-6">
+            <div className="auth-copy animate-hero-rise lg:col-span-6">
               <p className="font-technical text-[11px] tracking-[0.14em] text-(--accent-mist) uppercase">
                 {eyebrow}
               </p>
@@ -99,7 +101,7 @@ export function AuthLayout({
             </div>
           </div>
 
-          <footer className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 px-5 py-4 text-xs text-white/55 sm:px-9">
+          <footer className="auth-footer relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 px-5 py-4 text-xs text-white/55 sm:px-9">
             <span className="font-technical tracking-[0.06em] uppercase">
               UniSphere · Role-Aware Authentication
             </span>

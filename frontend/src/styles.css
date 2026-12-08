@@ -324,13 +324,14 @@ button:disabled {
 }
 
 :root[data-theme="light"] .hero-frame .auth-background-video {
-  opacity: 0.12;
+  opacity: 1;
+  filter: none;
 }
 
 :root[data-theme="light"] .hero-frame .hero-scrim {
   background:
-    linear-gradient(100deg, rgba(243, 240, 231, 0.96) 0%, rgba(243, 240, 231, 0.78) 55%, rgba(243, 240, 231, 0.92) 100%),
-    linear-gradient(180deg, rgba(243, 240, 231, 0.72), rgba(243, 240, 231, 0.96));
+    linear-gradient(100deg, rgba(7, 15, 20, 0.76) 0%, rgba(10, 22, 29, 0.34) 46%, rgba(7, 15, 20, 0.62) 100%),
+    linear-gradient(180deg, rgba(7, 15, 20, 0.44) 0%, transparent 28%, rgba(7, 15, 20, 0.72) 100%);
 }
 
 :root[data-theme="light"] .hero-frame [class*="text-white"] {
@@ -349,10 +350,31 @@ button:disabled {
   background-color: rgba(255, 253, 247, 0.74) !important;
 }
 
+:root[data-theme="light"] .hero-frame input::placeholder {
+  color: rgba(75, 92, 96, 0.7) !important;
+}
+
 :root[data-theme="light"] .hero-frame .theme-toggle {
   border-color: var(--border-glass-strong) !important;
   background: rgba(255, 253, 247, 0.72) !important;
   color: var(--text-primary) !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-brand [class*="text-white"] {
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-copy [class*="text-white"] {
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-copy [class*="text-white/"] {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-footer {
+  color: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 :root[data-theme="light"] .hero-frame :is(a, button)[class*="bg-[#176b68]"][class*="text-white"] {
@@ -361,18 +383,19 @@ button:disabled {
 
 :root[data-theme="light"] .landing-hero {
   border-color: var(--border-glass-strong);
-  background: #f3f0e7;
-  box-shadow: 0 24px 56px rgba(23, 39, 44, 0.18);
+  background: #081217;
+  box-shadow: 0 32px 90px rgba(2, 6, 10, 0.46);
 }
 
 :root[data-theme="light"] .landing-hero-video {
-  opacity: 0.12;
+  opacity: 1;
+  filter: none;
 }
 
 :root[data-theme="light"] .landing-video-scrim {
   background:
-    linear-gradient(90deg, rgba(243, 240, 231, 0.97) 0%, rgba(243, 240, 231, 0.83) 48%, rgba(243, 240, 231, 0.92) 100%),
-    linear-gradient(180deg, rgba(243, 240, 231, 0.78) 0%, transparent 35%, rgba(243, 240, 231, 0.94) 100%);
+    linear-gradient(90deg, rgba(7, 15, 20, 0.78) 0%, rgba(7, 15, 20, 0.52) 48%, rgba(7, 15, 20, 0.42) 100%),
+    linear-gradient(180deg, rgba(7, 15, 20, 0.38) 0%, transparent 35%, rgba(7, 15, 20, 0.58) 100%);
 }
 
 :root[data-theme="light"] .landing-hero [class*="text-white"] {
@@ -395,6 +418,22 @@ button:disabled {
   border-color: var(--border-glass-strong) !important;
   background: rgba(255, 253, 247, 0.8) !important;
   color: var(--text-primary) !important;
+}
+
+:root[data-theme="light"] .landing-hero .landing-brand [class*="text-white"] {
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .landing-hero .landing-nav [class*="text-white"] {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+:root[data-theme="light"] .landing-hero .landing-copy [class*="text-white"] {
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .landing-hero .landing-copy [class*="text-white/"] {
+  color: rgba(255, 255, 255, 0.84) !important;
 }
 
 :root[data-theme="light"] .landing-hero .glass-panel,
@@ -501,6 +540,109 @@ button:disabled {
 
 .animate-panel-reveal {
   animation: panel-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Light-theme controls: make outline and translucent actions read as buttons everywhere. */
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="border-white"]:not([class~="bg-white"]):not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]):not(.timetable-event) {
+  min-height: 2.5rem;
+  border-color: #b8c9c5;
+  background-color: transparent !important;
+  color: #20353a;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(23, 39, 44, 0.08);
+}
+
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="border-white"]:not([class~="bg-white"]):not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]):not(.timetable-event):not(:disabled):hover {
+  border-color: #176b68;
+  background-color: rgba(23, 107, 104, 0.08) !important;
+  color: #104f4d;
+  box-shadow: 0 3px 9px rgba(23, 107, 104, 0.16);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="border-white"]:not([class~="bg-white"]):not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]):not(.timetable-event):focus-visible {
+  outline: 3px solid rgba(23, 107, 104, 0.35);
+  outline-offset: 2px;
+}
+
+:root[data-theme="light"] :is(button, [role="button"]):not([class*="bg-"]),
+:root[data-theme="light"] a[class*="inline-flex"]:not([class*="bg-"]),
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="bg-transparent"] {
+  min-height: 2.5rem;
+  border-color: #b8c9c5;
+  background-color: transparent !important;
+  color: #20353a;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(23, 39, 44, 0.08);
+}
+
+:root[data-theme="light"] :is(button, [role="button"]):not([class*="bg-"]):not(:disabled):hover,
+:root[data-theme="light"] a[class*="inline-flex"]:not([class*="bg-"]):hover,
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="bg-transparent"]:not(:disabled):hover {
+  border-color: #176b68;
+  background-color: rgba(23, 107, 104, 0.08) !important;
+  color: #104f4d;
+  box-shadow: 0 3px 9px rgba(23, 107, 104, 0.16);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="text-[#ffd7ce]"] {
+  border-color: #d89a8b;
+  background-color: transparent !important;
+  color: #7b3022;
+}
+
+:root[data-theme="light"] :is(button, [role="button"], a[class*="inline-flex"])[class*="border-white"][class*="text-[#ffd7ce]"] {
+  border-color: #d89a8b;
+  background-color: transparent !important;
+  color: #7b3022;
+}
+
+:root[data-theme="light"] :is(button, [role="button"])[class*="bg-[#f0836d]"] {
+  border-color: #a84330;
+  background-color: #b94d38;
+  color: #fffdf7;
+}
+
+:root[data-theme="light"] :is(button, [role="button"])[class*="bg-[#f0836d]"]:not(:disabled):hover {
+  border-color: #963b2b;
+  background-color: #963b2b;
+  color: #fffdf7;
+}
+
+:root[data-theme="light"] .landing-hero .landing-nav :is(a, button):not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]) {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="light"] .landing-hero .landing-nav :is(a, button):not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]):hover {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .hero-frame header > div :is(a, button) {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="light"] .hero-frame header > div :is(a, button):hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-copy a:not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]) {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+:root[data-theme="light"] .hero-frame .auth-copy a:not([class*="bg-[#176b68]"]):not([class*="bg-[#f0836d]"]):hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
