@@ -1,11 +1,176 @@
-12:.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:38px;padding-bottom:90px}.side{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;padding:18px 0}.side h2{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}.side a{display:block;text-decoration:none;padding:7px 10px;border-left:2px solid transparent;color:#4e5c61;font-size:13px}.side a:hover{color:var(--teal);border-color:var(--teal);background:#e9eee8}.content section{scroll-margin-top:24px;margin-bottom:34px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:30px 34px}.content h2{font:500 32px/1.1 Georgia,serif;letter-spacing:-.025em;margin:0 0 8px}.content h3{font:650 17px/1.3 system-ui;margin:25px 0 8px}.lead{color:var(--muted);margin:0 0 20px}.tag{display:inline-block;font:700 10px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;background:var(--teal2);color:var(--teal);margin:0 6px 8px 0}.tag.rust{background:#f5e4dc;color:#97432f}.tag.gold{background:#f5edda;color:#86621e}ul,ol{padding-left:22px}li{margin:5px 0}.checklist{list-style:none;padding:0}.checklist li{padding:7px 0;border-bottom:1px dashed #e6e1d7}.checklist input{accent-color:var(--teal);margin-right:9px}.checklist label{cursor:pointer}.checklist input:checked+span{text-decoration:line-through;color:#87918e}.code{font:12px/1.65 var(--mono);white-space:pre-wrap;background:#1c2b30;color:#e6eee8;padding:18px;overflow:auto;border-radius:3px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px;border-bottom:2px solid var(--line)}td{padding:11px 10px;border-bottom:1px solid #e9e5dc;vertical-align:top}.phase{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #e9e5dc}.phase-no{font:500 24px Georgia,serif;color:var(--rust)}.callout{padding:15px 18px;background:#edf3ed;border-left:3px solid var(--teal);margin:18px 0}.warning{background:#fbefe8;border-color:var(--rust)}.footer{border-top:1px solid var(--line);padding:25px 0 45px;color:var(--muted);font:11px var(--mono);display:flex;justify-content:space-between}
-208:<div class="phase"><div class="phase-no">00</div><div><h3>Repository & infrastructure</h3><p>Generate Spring Boot and React apps; establish Git ignore, environment template, Docker Compose, PostgreSQL, Redis, Flyway and health checks.</p><span class="tag">Exit: both apps start</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Repository scaffold and README exist</span></label></li><li><label><input type="checkbox" checked><span>PostgreSQL and Redis healthy in Compose</span></label></li><li><label><input type="checkbox" checked><span>Backend connects to PostgreSQL and Flyway migrates</span></label></li><li><label><input type="checkbox" checked><span>Frontend starts and reaches a placeholder route</span></label></li></ul></div></div>
-209:<div class="phase"><div class="phase-no">01</div><div><h3>API foundation & security skeleton</h3><p>API versioning, DTO conventions, validation, Problem Details, request IDs, CORS, Spring Security configuration, OpenAPI and actuator.</p><span class="tag">Exit: consistent API contract</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Health endpoint and Swagger work</span></label></li><li><label><input type="checkbox" checked><span>Validation and global error format tested</span></label></li><li><label><input type="checkbox" checked><span>401 and 403 filter-chain handlers tested</span></label></li></ul></div></div>
-210:<div class="phase"><div class="phase-no">02</div><div><h3>Identity & access</h3><p>User/role/permission schema, registration, OTP, email adapter, login, JWT, refresh rotation, logout, password reset and account status.</p><span class="tag">Exit: secure auth lifecycle</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Registration and email verification work</span></label></li><li><label><input type="checkbox" checked><span>Login and access-token authorization work</span></label></li><li><label><input type="checkbox" checked><span>Refresh rotation and logout revocation work</span></label></li><li><label><input type="checkbox" checked><span>Role and ownership tests pass</span></label></li></ul></div></div>
-211:<div class="phase"><div class="phase-no">03</div><div><h3>Organization & academic catalogue</h3><p>Faculties, departments, academic year, semester, courses, offerings, professor assignments and admin CRUD.</p><span class="tag">Exit: catalogue usable</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Migration and relationships complete</span></label></li><li><label><input type="checkbox" checked><span>CRUD, filtering and pagination work</span></label></li><li><label><input type="checkbox" checked><span>Admin-only writes and public/authorized reads tested</span></label></li></ul></div></div>
-212:<div class="phase"><div class="phase-no">04</div><div><h3>Enrollment workflow</h3><p>Registration windows, prerequisites, capacity, duplicate prevention, credit limits, transactional enrollment and notifications.</p><span class="tag">Exit: complete student workflow</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Student can view eligible offerings</span></label></li><li><label><input type="checkbox" checked><span>Valid enrollment succeeds</span></label></li><li><label><input type="checkbox" checked><span>Invalid prerequisites/capacity/duplicate are rejected</span></label></li><li><label><input type="checkbox" checked><span>Concurrent capacity behavior is tested</span></label></li></ul></div></div>
-213:<div class="phase"><div class="phase-no">05</div><div><h3>Timetable, attendance & resources</h3><p>Rooms, sessions, timetable conflicts, attendance and reservation approval workflows.</p><span class="tag">Exit: conflict-safe scheduling</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Schedule conflicts are detected</span></label></li><li><label><input type="checkbox" checked><span>Professor assignment restrictions enforced</span></label></li><li><label><input type="checkbox" checked><span>Reservation approve/reject lifecycle works</span></label></li></ul></div></div>
-214:<div class="phase"><div class="phase-no">06</div><div><h3>Complaints, communication & audit</h3><p>Ticket workflow, comments, notifications, announcements, email events and audit trail.</p><span class="tag">Exit: traceable interactions</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Student submits and tracks a complaint</span></label></li><li><label><input type="checkbox" checked><span>Staff processes complaint with status history</span></label></li><li><label><input type="checkbox" checked><span>Notifications respect ownership and access rules</span></label></li><li><label><input type="checkbox" checked><span>Audit events capture sensitive actions safely</span></label></li></ul></div></div>
-215:<div class="phase"><div class="phase-no">07</div><div><h3>Cache, rate limits & observability</h3><p>Redis cache names/TTLs/invalidation, rate limiting, structured logs, metrics and graceful dependency failure behavior.</p><span class="tag">Exit: measured performance features</span><ul class="checklist"><li><label><input type="checkbox" checked><span>Cache hit/miss/invalidation verified</span></label></li><li><label><input type="checkbox" checked><span>Rate-limited endpoints return 429</span></label></li><li><label><input type="checkbox" checked><span>Redis sliding-window and concurrent limiter integration tests pass</span></label></li><li><label><input type="checkbox" checked><span>Request IDs and safe logs visible</span></label></li></ul></div></div>
-216:<div class="phase"><div class="phase-no">08</div><div><h3>Frontend vertical slices</h3><p>Build shared shell and auth, then student, professor and admin journeys connected to real APIs.</p><span class="tag">Exit: role-based workflows demonstrable</span><ul class="checklist"><li><label><input type="checkbox"><span>Auth, form feedback and session refresh work</span></label></li><li><label><input type="checkbox"><span>Student course discovery/enrollment works</span></label></li><li><label><input type="checkbox"><span>Professor course/attendance workflow works</span></label></li><li><label><input type="checkbox"><span>Admin catalogue and complaint workflow works</span></label></li><li><label><input type="checkbox"><span>Loading, empty, error, 403 and 404 states exist</span></label></li></ul></div></div>
-217:<div class="phase"><div class="phase-no">09</div><div><h3>Hardening, docs & presentation</h3><p>Run all checks, fix critical defects, document limitations, prepare seed data and rehearse a coherent demonstration.</p><span class="tag">Exit: reproducible demo</span><ul class="checklist"><li><label><input type="checkbox"><span>Clean install and build verified</span></label></li><li><label><input type="checkbox"><span>Critical integration tests pass</span></label></li><li><label><input type="checkbox"><span>ERD, architecture and API docs are current</span></label></li><li><label><input type="checkbox"><span>Demo accounts and workflow script prepared</span></label></li></ul></div></div>
+# UniSphere
+
+<p align="center">
+  <img src="frontend/src/assets/unisphere-logo.jpg" alt="UniSphere logo" width="112" />
+</p>
+
+<h3 align="center">One connected campus.</h3>
+
+<p align="center">
+  A role-aware university operations platform for students, professors, administrators, and super administrators.
+</p>
+
+<p align="center">
+  <strong>React · TypeScript · Spring Boot · PostgreSQL · Redis · Docker Compose</strong>
+</p>
+
+UniSphere brings academic information and everyday campus workflows into one application. Students can discover courses, enroll, follow their schedules, check attendance and grades, reserve resources, and contact campus staff. Professors manage their assigned teaching work, while administrators maintain the academic catalogue and campus operations.
+
+> **Project status:** Active development. The implementation checklist and delivery milestones live in [`roadmap.html`](roadmap.html); the product and visual direction are described in [`graphic-charter.html`](graphic-charter.html).
+
+## Contents
+
+- [What you can do](#what-you-can-do)
+- [Technology](#technology)
+- [Architecture](#architecture)
+- [Run locally](#run-locally)
+- [Useful links](#useful-links)
+- [Checks](#checks)
+- [Security and local data](#security-and-local-data)
+
+## What you can do
+
+### Students
+
+- Create an account with a personal email address, including Gmail, and verify it with a one-time code.
+- Browse the academic catalogue, check offering eligibility, and enroll during an open registration window.
+- Review personal enrollments, timetable, attendance, grades, and campus notifications.
+- Submit and follow complaints, see course communications, and request campus resource reservations.
+
+### Professors
+
+- Accept a staff invitation and set up an account.
+- Work with assigned courses and rosters, record attendance and grades, and share course announcements or materials within their teaching scope.
+
+### Administrators
+
+- Manage faculties, departments, academic years, semesters, courses, and course offerings.
+- Configure enrollment windows, schedules, rooms, and campus resources.
+- Process reservations and complaints and manage campus workflows according to assigned permissions.
+
+### Super administrators
+
+- Invite professors and administrators, manage role and permission assignments, and oversee account status and system settings.
+- Review security and audit activity within the platform.
+
+Students self-register; staff accounts are invitation-based. Access is enforced by the backend using roles, permissions, ownership, and assignment rules.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios |
+| Backend | Java 24, Spring Boot 4, Spring MVC, Spring Security, Spring Data JPA |
+| Data and services | PostgreSQL, Flyway, Redis, SMTP-compatible email provider |
+| Local development | Docker Compose, Maven, npm |
+
+The application is a **modular monolith**: one Spring Boot backend organized around business domains, with a separately built React client. See [`docs/architecture/repository-layout.md`](docs/architecture/repository-layout.md) for repository conventions.
+
+## Architecture
+
+```text
+frontend/       React and TypeScript web application
+backend/        Spring Boot API, domain modules, migrations, and tests
+infrastructure/ Docker Compose and local environment template
+docs/           Architecture and project guidance
+roadmap.html    Product and delivery milestones
+graphic-charter.html  Visual identity and interface direction
+```
+
+The backend is organized into modules including identity, catalogue, enrollment, scheduling, grading, complaints, communication, audit, and system management. Controllers call application services; modules use their public APIs rather than reaching into one another's persistence internals.
+
+## Run locally
+
+### Requirements
+
+- Docker Desktop with Docker Compose
+- Java 24
+- Maven
+- Node.js and npm
+
+### 1. Configure local environment
+
+From the repository root, copy the safe template:
+
+```powershell
+Copy-Item infrastructure/.env.example infrastructure/.env
+```
+
+Open `infrastructure/.env` and set `JWT_SECRET` to a private random value with at least 32 random bytes. In PowerShell, generate a 32-byte value with:
+
+```powershell
+[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Copy the result into `JWT_SECRET`. You can also set `APP_BOOTSTRAP_SUPER_ADMIN_EMAIL` and `APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD` if you want a bootstrap super-admin account. Keep this file private; it is ignored by Git.
+
+### 2. Start PostgreSQL, Redis, and Mailpit
+
+From the repository root:
+
+```powershell
+docker compose --env-file infrastructure/.env -f infrastructure/docker-compose.yml up -d --wait
+```
+
+### 3. Start the backend
+
+In a new terminal:
+
+```powershell
+Set-Location backend
+mvn -s .maven-settings.xml spring-boot:run
+```
+
+Flyway applies database migrations when the backend starts. The API listens on port `8080` by default.
+
+### 4. Start the frontend
+
+In another terminal:
+
+```powershell
+Set-Location frontend
+npm install
+$env:VITE_API_BASE_URL = "http://localhost:8080/api/v1"
+npm run dev
+```
+
+Open the local address printed by Vite (normally `http://localhost:5173`).
+
+### 5. View local email
+
+During local development, Mailpit captures verification codes and invitation or password-reset messages. Open [http://localhost:8025](http://localhost:8025) to view them; messages are not sent to real recipients by this local setup.
+
+## Useful links
+
+| Service | Local address |
+| --- | --- |
+| UniSphere frontend | [http://localhost:5173](http://localhost:5173) |
+| Backend health | [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health) |
+| API documentation (Swagger UI) | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) |
+| OpenAPI specification | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) |
+| Mailpit inbox | [http://localhost:8025](http://localhost:8025) |
+
+## Checks
+
+Run frontend checks from `frontend/`:
+
+```powershell
+npm test
+npm run typecheck
+npm run build
+```
+
+Run backend tests from `backend/`:
+
+```powershell
+mvn -s .maven-settings.xml test
+```
+
+Some integration checks require Docker services. Start the Compose stack first when a test reports that PostgreSQL, Redis, or another container dependency is unavailable.
+
+## Security and local data
+
+- Do not commit `infrastructure/.env`, credentials, JWT secrets, or real user data.
+- The example environment values are for local development only; replace passwords and secrets before using any shared environment.
+- The local email service is Mailpit. Configure a real SMTP provider only in a private environment file when you intentionally want external email delivery.
+- UniSphere is under active development and is not presented as a production-hardened or compliance-certified service.

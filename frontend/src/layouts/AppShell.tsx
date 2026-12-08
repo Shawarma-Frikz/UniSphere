@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext';
 import { ROUTES } from '../app/routes';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { getWorkspaceNavigation } from './workspaceNavigation';
 import type { WorkspaceNavItem } from './workspaceNavigation';
 
@@ -153,7 +154,7 @@ export function AppShell({
         aria-modal={mobileDrawerOpen || undefined}
         role={mobileDrawerOpen ? 'dialog' : undefined}
         inert={!isDesktop && !mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col overflow-hidden border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`workspace-sidebar fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col overflow-hidden border-r border-white/12 bg-[#0a1419]/96 p-5 backdrop-blur-xl transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-68 lg:px-5'
         } ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
@@ -401,7 +402,7 @@ export function AppShell({
         inert={!isDesktop && mobileOpen}
         className="flex min-w-0 flex-1 flex-col"
       >
-        <header className="workspace-header sticky top-0 z-30 border-b border-[#d8d3c7] bg-[#f3f0e7]/95 px-4 py-4 backdrop-blur-md sm:px-8">
+        <header className="workspace-header sticky top-0 z-30 border-b border-white/10 bg-[#081217]/95 px-4 py-4 backdrop-blur-md sm:px-8">
           <div className="mx-auto flex max-w-300 flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <button
@@ -430,11 +431,10 @@ export function AppShell({
               </div>
             </div>
 
-            {headerActions ? (
-              <div className="flex flex-wrap items-center gap-2.5">
-                {headerActions}
-              </div>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {headerActions}
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 

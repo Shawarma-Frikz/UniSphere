@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import campusHeroUrl from '../assets/campus-hero.jpg';
 import { ROUTES } from '../app/routes';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export interface AuthLayoutProps {
   eyebrow: string;
@@ -62,13 +63,16 @@ export function AuthLayout({
               <BrandMark subtitle="Identity & Access" />
             </Link>
 
-            <Link
-              to={ROUTES.home}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/22 bg-white/8 px-3.5 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:bg-white/16 hover:text-white"
-            >
-              <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Back to UniSphere</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <ThemeToggle />
+              <Link
+                to={ROUTES.home}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/22 bg-white/8 px-3.5 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-colors hover:bg-white/16 hover:text-white"
+              >
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Back to UniSphere</span>
+              </Link>
+            </div>
           </header>
 
           <div className="relative z-20 grid flex-1 grid-cols-1 items-center gap-10 px-5 py-10 sm:px-9 lg:grid-cols-12 lg:gap-12">

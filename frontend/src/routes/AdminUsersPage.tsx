@@ -336,7 +336,24 @@ export function AdminUsersPage() {
             </form>
           ) : null}
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        </section>
+
+        <section
+          aria-labelledby="user-directory-filters"
+          className="glass-panel rounded-2xl p-5 sm:p-6"
+        >
+          <div className="mb-4">
+            <h2
+              id="user-directory-filters"
+              className="font-display text-lg font-medium text-white"
+            >
+              Filter user directory
+            </h2>
+            <p className="mt-1 text-xs text-(--text-secondary)">
+              Filters apply to the currently loaded page of accounts.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
             <input
               type="search"
               aria-label="Search loaded users"

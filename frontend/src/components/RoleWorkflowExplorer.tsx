@@ -199,7 +199,7 @@ export function RoleWorkflowExplorer() {
         <div
           role="tablist"
           aria-label="Select campus role perspective"
-          className="glass-card-inset inline-flex flex-wrap gap-1.5 rounded-2xl p-1.5"
+          className="glass-card-inset grid grid-cols-2 gap-1.5 rounded-2xl p-1.5 md:grid-cols-3"
         >
           {ROLE_SPECS.map((role, index) => {
             const active = index === selectedIndex;
@@ -214,11 +214,11 @@ export function RoleWorkflowExplorer() {
                 tabIndex={active ? 0 : -1}
                 onClick={() => setSelectedIndex(index)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className={`min-h-10 rounded-xl px-4 py-2 font-technical text-[11px] font-medium tracking-[0.06em] uppercase transition-all duration-150 ${
+                className={`min-h-10 justify-self-center rounded-xl px-4 py-2 font-technical text-[11px] font-medium tracking-[0.06em] uppercase transition-all duration-150 ${
                   active
                     ? 'bg-white font-semibold text-[#081217]'
                     : 'text-white/70 hover:bg-white/8 hover:text-white'
-                }`}
+                } ${index === ROLE_SPECS.length - 1 ? 'col-span-2 md:col-span-3' : ''}`}
               >
                 {role.label}
               </button>

@@ -13,6 +13,7 @@ import campusIllustrationUrl from '../assets/campus-illustration.svg';
 import { useAuth } from '../app/AuthContext';
 import { ActionLink } from '../components/ActionLink';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { PublicCataloguePreview } from '../components/PublicCataloguePreview';
 import { RoleWorkflowExplorer } from '../components/RoleWorkflowExplorer';
 import { StatusBadge } from '../components/StatusBadge';
@@ -145,6 +146,7 @@ export function LandingPage() {
               aria-label="Primary navigation and account access"
               className="flex flex-wrap items-center gap-1.5 sm:gap-3"
             >
+              <ThemeToggle />
               <a
                 href="#workflows"
                 className="hidden rounded-xl px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
@@ -336,7 +338,7 @@ export function LandingPage() {
                           className={`min-h-8 rounded-lg px-2 py-1 text-xs font-medium transition-colors ${
                             active
                               ? 'bg-[#176b68] text-[#fffdf7]'
-                              : 'text-(--text-secondary) hover:bg-[#e8e4d9]'
+                              : 'text-(--text-secondary) hover:bg-white/10'
                           }`}
                         >
                           {QUICK_ROLES[roleId].label}

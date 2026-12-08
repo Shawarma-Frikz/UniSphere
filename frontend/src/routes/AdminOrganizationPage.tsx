@@ -382,7 +382,7 @@ export function AdminOrganizationPage() {
                 <button
                   type="submit"
                   disabled={saveFacultyMutation.isPending}
-                  className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#0b141a] disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#176b68] bg-[#176b68] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:border-[#125956] hover:bg-[#125956] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b68] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saveFacultyMutation.isPending
                     ? 'Saving…'
@@ -649,7 +649,7 @@ export function AdminOrganizationPage() {
                 <button
                   type="submit"
                   disabled={saveDeptMutation.isPending}
-                  className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#0b141a] disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#176b68] bg-[#176b68] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:border-[#125956] hover:bg-[#125956] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b68] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saveDeptMutation.isPending
                     ? 'Saving…'

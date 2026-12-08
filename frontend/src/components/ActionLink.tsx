@@ -9,7 +9,7 @@ const VARIANT_CLASSES: Record<ActionVariant, string> = {
   secondary:
     'border border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/18 hover:border-white/45',
   light:
-    'border border-[#d8d3c7] bg-[#fffdf7] text-[#17272c] shadow-sm hover:bg-[#f3f0e7]',
+    'border border-white/20 bg-white/8 text-white shadow-sm hover:bg-white/14',
   ghost:
     'border border-transparent bg-transparent text-white/80 hover:text-white hover:bg-white/10',
 };

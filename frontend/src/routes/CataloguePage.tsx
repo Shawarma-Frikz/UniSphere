@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext';
 import { resolveDashboardRoute, ROUTES } from '../app/routes';
 import { ActionLink } from '../components/ActionLink';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { BrandMark } from '../components/BrandMark';
 import { StatusBadge } from '../components/StatusBadge';
 import { normalizeApiError } from '../lib/apiClient';
@@ -188,6 +189,7 @@ export function CataloguePage() {
             aria-label="Catalogue navigation"
             className="flex flex-wrap items-center gap-2.5"
           >
+            <ThemeToggle />
             <ActionLink to={ROUTES.home} variant="ghost">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Landing
@@ -240,7 +242,7 @@ export function CataloguePage() {
             <div
               role="tablist"
               aria-label="Catalogue view"
-              className="inline-flex rounded-xl border border-white/15 bg-[#f3f0e7] p-1"
+              className="inline-flex rounded-xl border border-white/15 bg-white/5 p-1"
             >
               <button
                 type="button"
@@ -250,7 +252,7 @@ export function CataloguePage() {
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'courses'
                     ? 'bg-[#176b68] text-[#fffdf7]'
-                    : 'text-(--text-secondary) hover:bg-[#e8e4d9] hover:text-(--text-primary)'
+                    : 'text-(--text-secondary) hover:bg-white/10 hover:text-(--text-primary)'
                 }`}
               >
                 Courses
@@ -263,7 +265,7 @@ export function CataloguePage() {
                 className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   tab === 'offerings'
                     ? 'bg-[#176b68] text-[#fffdf7]'
-                    : 'text-(--text-secondary) hover:bg-[#e8e4d9] hover:text-(--text-primary)'
+                    : 'text-(--text-secondary) hover:bg-white/10 hover:text-(--text-primary)'
                 }`}
               >
                 Offerings

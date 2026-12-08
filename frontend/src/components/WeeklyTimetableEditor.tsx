@@ -103,7 +103,7 @@ export function WeeklyTimetableEditor() {
   const [breakDraft, setBreakDraft] = useState<ScheduleBreakRequest | null>(
     null,
   );
-  const [editorError, setEditorError] = useState<string | null>(null);
+  const [editorError, setEditorError] = useState<unknown | null>(null);
 
   const semestersQuery = useQuery({
     queryKey: publicQueryKeys.semesters(0, 100),
@@ -183,7 +183,7 @@ export function WeeklyTimetableEditor() {
       setEditorError(null);
       refreshSchedule();
     },
-    onError: (error) => setEditorError(normalizeApiError(error).message),
+    onError: (error) => setEditorError(error),
   });
   const cancelClassMutation = useMutation({
     mutationFn: cancelScheduleSeries,
@@ -192,7 +192,7 @@ export function WeeklyTimetableEditor() {
       setEditingSeriesId(null);
       refreshSchedule();
     },
-    onError: (error) => setEditorError(normalizeApiError(error).message),
+    onError: (error) => setEditorError(error),
   });
   const saveBreakMutation = useMutation({
     mutationFn: ({
@@ -208,7 +208,7 @@ export function WeeklyTimetableEditor() {
       setEditorError(null);
       refreshSchedule();
     },
-    onError: (error) => setEditorError(normalizeApiError(error).message),
+    onError: (error) => setEditorError(error),
   });
   const deleteBreakMutation = useMutation({
     mutationFn: deleteScheduleBreak,
@@ -217,7 +217,7 @@ export function WeeklyTimetableEditor() {
       setEditingBreakId(null);
       refreshSchedule();
     },
-    onError: (error) => setEditorError(normalizeApiError(error).message),
+    onError: (error) => setEditorError(error),
   });
 
   function newClassDraft(dayOfWeek = 1, startsAt = '09:00') {
@@ -325,13 +325,19 @@ export function WeeklyTimetableEditor() {
         usersQuery.isLoading ||
         seriesQuery.isLoading ||
         breaksQuery.isLoading));
-  const loadError =
-    semestersQuery.error ??
-    offeringsQuery.error ??
-    resourcesQuery.error ??
-    usersQuery.error ??
-    seriesQuery.error ??
-    breaksQuery.error;
+  const failedQuery = ([
+    ['semester list', semestersQuery.error],
+    ['course offerings', offeringsQuery.error],
+    ['rooms and labs', resourcesQuery.error],
+    ['instructors', usersQuery.error],
+    ['weekly classes', seriesQuery.error],
+    ['breaks', breaksQuery.error],
+  ] as const).find(([, error]) => error);
+  const loadError = failedQuery?.[1] ?? null;
+  const displayedError = editorError ?? loadError;
+  const normalizedError = displayedError
+    ? normalizeApiError(displayedError)
+    : null;
 
   return (
     <section className="glass-panel space-y-5 rounded-2xl p-5 sm:p-6">
@@ -376,9 +382,24 @@ export function WeeklyTimetableEditor() {
         </label>
       </div>
 
-      {editorError || loadError ? (
+      {displayedError ? (
         <div role="alert" className="rounded-xl border border-[#f0836d]/40 bg-[#361613]/75 p-3 text-sm text-[#ffd7ce]">
-          {editorError ?? normalizeApiError(loadError).message}
+          <p className="font-semibold">
+            {editorError
+              ? 'The schedule change could not be saved.'
+              : `Could not load ${String(failedQuery?.[0] ?? 'schedule data')}.`}
+          </p>
+          <p className="mt-1">{normalizedError?.message}</p>
+          {normalizedError?.requestId ? (
+            <p className="mt-1 font-technical text-xs text-[#ffd7ce]/75">
+              Support reference: {normalizedError.requestId}
+            </p>
+          ) : null}
+          {editorError ? (
+            <p className="mt-1 text-xs text-[#ffd7ce]/80">
+              Your entries are still here. Correct anything needed and try again.
+            </p>
+          ) : null}
         </div>
       ) : null}
       {loading ? (
@@ -797,12 +818,11 @@ export function WeeklyTimetableEditor() {
                           ((minutes(item.startsAt) - GRID_START_MINUTES) /
                             SLOT_MINUTES) *
                           SLOT_HEIGHT;
-                        const height = Math.max(
-                          SLOT_HEIGHT,
+                        const height =
                           ((minutes(item.endsAt) - minutes(item.startsAt)) /
                             SLOT_MINUTES) *
-                            SLOT_HEIGHT,
-                        );
+                          SLOT_HEIGHT;
+                        const compact = height < 56;
                         return (
                           <button
                             key={item.id}
@@ -817,24 +837,28 @@ export function WeeklyTimetableEditor() {
                             }}
                             onClick={() => editSeries(item)}
                             aria-label={`${offering?.courseCode ?? 'Class'} with ${userById.get(item.professorUserId) ?? 'instructor'} in ${resource?.code ?? 'room'}, ${day.label} ${displayTime(item.startsAt)} to ${displayTime(item.endsAt)}`}
-                            className="absolute left-1 right-1 z-10 overflow-hidden rounded-lg border border-teal-200/30 bg-[#17645d]/95 p-2 text-left text-white shadow-lg hover:bg-[#1b766c]"
+                            className={`timetable-event absolute left-1 right-1 z-10 overflow-hidden rounded-lg border border-teal-200/30 bg-[#17645d]/95 text-left text-white shadow-lg hover:bg-[#1b766c] ${compact ? 'px-1 py-0' : 'p-2'}`}
                             style={{ top: `${top}px`, height: `${height}px` }}
-                            title={`${item.startsOn} through ${item.endsOn}`}
+                            title={`${item.startsOn} through ${item.endsOn} · ${displayTime(item.startsAt)}–${displayTime(item.endsAt)}`}
                           >
-                            <span className="block truncate text-[11px] font-bold">
+                            <span className={`block truncate font-bold ${compact ? 'text-[10px] leading-3' : 'text-[11px]'}`}>
                               {offering?.courseCode ?? 'Course'} · Sec{' '}
                               {offering?.sectionCode ?? ''}
                             </span>
-                            <span className="block truncate text-[10px] text-white/85">
-                              {item.title}
-                            </span>
-                            <span className="mt-1 block truncate text-[9px] text-white/70">
+                            {!compact ? (
+                              <span className="block truncate text-[10px] text-white/85">
+                                {item.title}
+                              </span>
+                            ) : null}
+                            <span className={`block truncate text-[9px] text-white/75 ${compact ? 'leading-3' : 'mt-1'}`}>
                               {displayTime(item.startsAt)}–{displayTime(item.endsAt)}
                             </span>
-                            <span className="block truncate text-[9px] text-white/70">
-                              {userById.get(item.professorUserId) ?? 'Instructor'} ·{' '}
-                              {resource?.code ?? 'Room / lab'}
-                            </span>
+                            {!compact ? (
+                              <span className="block truncate text-[9px] text-white/70">
+                                {userById.get(item.professorUserId) ?? 'Instructor'} ·{' '}
+                                {resource?.code ?? 'Room / lab'}
+                              </span>
+                            ) : null}
                           </button>
                         );
                       })}
@@ -843,12 +867,11 @@ export function WeeklyTimetableEditor() {
                           ((minutes(item.startsAt) - GRID_START_MINUTES) /
                             SLOT_MINUTES) *
                           SLOT_HEIGHT;
-                        const height = Math.max(
-                          SLOT_HEIGHT,
+                        const height =
                           ((minutes(item.endsAt) - minutes(item.startsAt)) /
                             SLOT_MINUTES) *
-                            SLOT_HEIGHT,
-                        );
+                          SLOT_HEIGHT;
+                        const compact = height < 40;
                         return (
                           <button
                             key={item.id}
@@ -863,16 +886,19 @@ export function WeeklyTimetableEditor() {
                             }}
                             onClick={() => editBreak(item)}
                             aria-label={`${item.title}, ${day.label} ${displayTime(item.startsAt)} to ${displayTime(item.endsAt)}`}
-                            className="absolute left-1 right-1 z-20 overflow-hidden rounded-lg border border-amber-200/30 bg-[#75521e]/95 p-2 text-left text-white shadow-lg hover:bg-[#896127]"
+                            className={`timetable-event absolute left-1 right-1 z-20 overflow-hidden rounded-lg border border-amber-200/30 bg-[#75521e]/95 text-left text-white shadow-lg hover:bg-[#896127] ${compact ? 'px-1 py-0' : 'p-2'}`}
                             style={{ top: `${top}px`, height: `${height}px` }}
+                            title={`${item.startsOn} through ${item.endsOn} · ${displayTime(item.startsAt)}–${displayTime(item.endsAt)}`}
                           >
-                            <span className="flex items-center gap-1 truncate text-[11px] font-bold">
-                              <Coffee className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span className={`flex items-center gap-1 truncate font-bold ${compact ? 'text-[9px] leading-3' : 'text-[11px]'}`}>
+                              {!compact ? <Coffee className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
                               {item.title}
                             </span>
-                            <span className="block truncate text-[9px] text-white/75">
-                              {displayTime(item.startsAt)}–{displayTime(item.endsAt)}
-                            </span>
+                            {!compact ? (
+                              <span className="block truncate text-[9px] text-white/75">
+                                {displayTime(item.startsAt)}–{displayTime(item.endsAt)}
+                              </span>
+                            ) : null}
                             <span className="sr-only">
                               {item.startsOn} through {item.endsOn}
                             </span>

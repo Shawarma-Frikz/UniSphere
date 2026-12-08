@@ -56,7 +56,7 @@ const PROFESSOR_NAV: WorkspaceNavItem[] = [
 ];
 
 const fieldClass =
-  'mt-1.5 w-full rounded-xl border border-[#d8d3c7] bg-[#fffdf7] px-3 py-2.5 text-sm text-(--text-secondary) outline-none text-(--accent-mist)';
+  'mt-1.5 w-full rounded-xl border border-white/15 bg-[#0e1c23] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-(--accent-mist)';
 
 function formatDateTime(iso: string): string {
   const parsed = new Date(iso);
@@ -224,7 +224,7 @@ function OfferingCommunicationTools({ offering }: { offering: Offering }) {
                 required
                 type="file"
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png"
-                className={`${fieldClass} file:mr-3 file:rounded-md file:border file:border-[#d8d3c7] file:bg-[#f2efe7] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-(--text-primary)`}
+                className={`${fieldClass} file:mr-3 file:rounded-md file:border file:border-white/15 file:bg-white/10 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-white`}
               />
             </label>
             <p className="text-[11px] text-(--text-secondary)">

@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.MDC;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +32,7 @@ import com.unisphere.grading.application.GradingException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ApiExceptionHandler.class);
     private final ObjectProvider<MeterRegistry> meterRegistry;
 
     public ApiExceptionHandler(ObjectProvider<MeterRegistry> meterRegistry) {
@@ -126,6 +129,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception exception, HttpServletRequest request) {
+        LOGGER.error("Unhandled API exception (requestId={}, method={}, path={})",
+                MDC.get("requestId"), request.getMethod(), request.getRequestURI(), exception);
         ProblemDetail problem = problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "INTERNAL_ERROR", request);
         problem.setDetail("The server could not complete the request.");
         return ResponseEntity.internalServerError().body(problem);
